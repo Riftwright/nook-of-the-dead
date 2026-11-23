@@ -233,7 +233,7 @@ public final class Ending {
             if (day >= 12500 || day < 500) {
                 var server = level.getServer();
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withSuppressedOutput(),
-                        "time set 1000");
+                        "time add " + Math.floorMod(1000L - day, 24000L));   // on to the morning, the day count kept
             }
         } else if (t == WHITE + 10) {
             gone(level);

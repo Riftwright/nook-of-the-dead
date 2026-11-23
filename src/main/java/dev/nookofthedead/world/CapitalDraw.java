@@ -37,6 +37,22 @@ final class CapitalDraw {
     static final int TOWER_H = 21;
     static final int WALL_TOWERS = 26;
 
+    /** What hangs on a wall - a clock, a picture - held back till the chunk's columns are drawn (null when not holding). */
+    private static final ThreadLocal<java.util.List<Runnable>> HUNG = new ThreadLocal<>();
+
+    /**
+     * Hangs {@code r} once every column of the chunk is drawn: the wall behind may be a column drawn after this one (east,
+     * south), and only then is it there to look at. Run at once outside a chunk's drawing.
+     */
+    static void hang(Runnable r) {
+        java.util.List<Runnable> later = HUNG.get();
+        if (later != null) {
+            later.add(r);
+        } else {
+            r.run();
+        }
+    }
+
     static void decorate(WorldGenLevel level, BoundingBox box) {
         long seed = level.getSeed();
         Capital.Site s = Capital.site(seed);
@@ -62,6 +78,7 @@ final class CapitalDraw {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         Diaries.at(Diaries.Place.CAPITAL);
         Markers.defer(true);
+        HUNG.set(new java.util.ArrayList<>());
         try {
             for (int a = 1; a <= 16; a++) {
                 for (int b = 1; b <= 16; b++) {
@@ -124,7 +141,12 @@ final class CapitalDraw {
                 Town.tidy(level, Math.max(box.minX(), x0 + 1), Math.min(box.maxX(), x0 + 16), Math.max(level.getMinY() + 1, low - 12),
                         Math.min(level.getMaxY() - 1, high + 72), Math.max(box.minZ(), z0 + 1), Math.min(box.maxZ(), z0 + 16), box);
             }
+            // the clocks and pictures, every wall of the chunk standing now
+            java.util.List<Runnable> hung = HUNG.get();
+            HUNG.remove();
+            hung.forEach(Runnable::run);
         } finally {
+            HUNG.remove();
             Markers.defer(false);                                           // the bodies last, every wall round them drawn
             Diaries.at(Diaries.Place.TOWN);
         }

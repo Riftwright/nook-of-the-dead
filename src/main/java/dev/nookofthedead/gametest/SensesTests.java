@@ -386,6 +386,10 @@ final class SensesTests {
                 extra.removeAll(keys.get("en_us"));
                 check(helper, missing.isEmpty() && extra.isEmpty(), entry.getKey() + ": missing " + missing + ", extra " + extra);
             }
+            // every biome of ours has its name (the review, 2026-11-23: the stratosphere had none, in any language)
+            helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElementIds()
+                    .map(net.minecraft.resources.ResourceKey::identifier).filter(id -> id.getNamespace().equals(dev.nookofthedead.NookOfTheDead.MODID))
+                    .forEach(id -> check(helper, keys.get("en_us").contains("biome." + id.getNamespace() + "." + id.getPath()), "no name for the biome " + id));
             helper.succeed();
         });
 

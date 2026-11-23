@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.2.4 - 2026-11
+
+Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.
+
+Fixes from a full read of the code. Most of them are in how the If is drawn, so they show in parts of the If made from
+now on; parts already made stay as they are (`/nookworks if reset` makes the If again).
+
+- **Grass in the open country again**: the wilds and the farmland had nothing growing between their trees and fields
+  (a change in Minecraft 26.3 made every grass block read as bare ground). Grass, ferns, flowers and thickets are back.
+- **A crash on Peaceful**: dying in the If on Peaceful no longer crashes the server.
+- **The sky base laboratory**: its benches and the two notes that tell where the launch keys are stood through the wall
+  over the drop; they are inside now. The dead waiting in the base no longer stand on its machines or over the void.
+- **The covered market** no longer sits a block deep in its ground; the booths on its east side face the aisle.
+- **The Vandal** is hurt only by your own blows: lingering potions, TNT and end crystals no longer wear it down from afar.
+  Sentry golems can no longer be bottled or leashed.
+- **The dead break more of what is soft**: wool slabs and stairs, straw beds, shelves and bamboo blocks.
+- **Makeshift Grenades** can be fired from a dispenser.
+- **Splash and lingering suppressant** can be brewed straight from a splash or lingering Awkward Potion.
+- **The ending** no longer sets the world's day count back to the first day. A vaccine tank left full by leaving during
+  the ending empties when you come back to it.
+- **Buildings drawn the same whatever order the world loads in**: cables in the machine rooms join across chunk edges,
+  and the traces left in rooms, books on shelves and things hung on walls are no longer cut or lost at chunk edges.
+- **The Fallen Capital**: the keep's chapel has its altar, the chancery its hearth, the chains across two-wide lanes hang
+  from both walls, clocks and pictures hang on every wall, the crag and the courtyard keep their grass.
+- Smaller ones: dry fields in the desert keep their furrows, the shelters' bodies lie on their beds, tunnel hideouts get
+  their books, sewers get no pits that cut their channel, rubble no longer floats over holes, one in five buildings
+  meant to be repainted now is, an enraged Vandal keeps its purple bar after a reload, a fallen player's zombie comes
+  alone on Hard too, the stratosphere has a name.
+- `/nzw start strong` also gives a Velarium pickaxe and a stack of oak logs.
+
 ## 1.2.3 - 2026-11
 
 Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.

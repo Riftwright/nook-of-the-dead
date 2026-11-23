@@ -193,7 +193,8 @@ public final class ZwCommands {
     /**
      * The strong start: Nookworks' Velarium armour on (netherite if Nookworks has none), Protection IV and the rest, and
      * in hand its sword with Smite V, Sweeping Edge III, Fire Aspect II, Looting III; a shield; suppressants to drink and
-     * to throw, ender pearls, a stack of stone, grenades, food and torches.
+     * to throw, ender pearls, a stack of stone, grenades, food and torches; and its pickaxe, with a stack of oak logs (the
+     * user, 2026-11-22: "原木1スタックとヴェラリウムのツルハシも持たせてほしい").
      */
     /** {@code stack} put on in {@code slot}, what was there given back rather than lost (the review, 2026-10-19). */
     private static void wear(ServerPlayer player, EquipmentSlot slot, ItemStack stack) {
@@ -218,10 +219,14 @@ public final class ZwCommands {
         List<ItemStack> kit = new java.util.ArrayList<>(List.of(
                 enchanted(book, velarium("sword", Items.NETHERITE_SWORD), Enchantments.SMITE, 5, Enchantments.SWEEPING_EDGE, 3,
                         Enchantments.FIRE_ASPECT, 2, Enchantments.LOOTING, 3, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1),
-                new ItemStack(ZwItems.GRENADE.get(), 16), new ItemStack(ZwItems.GRENADE.get(), 16),
+                new ItemStack(ZwItems.GRENADE.get(), 8), new ItemStack(ZwItems.GRENADE.get(), 8), // they stack to 8
+                new ItemStack(ZwItems.GRENADE.get(), 8), new ItemStack(ZwItems.GRENADE.get(), 8),
                 new ItemStack(Items.ENDER_PEARL, 16), new ItemStack(Items.STONE, 64),
                 new ItemStack(Items.COOKED_BEEF, 64), new ItemStack(Items.GOLDEN_CARROT, 64), new ItemStack(Items.GOLDEN_APPLE, 16),
-                new ItemStack(Items.TORCH, 64)));
+                new ItemStack(Items.TORCH, 64),
+                enchanted(book, velarium("pickaxe", Items.NETHERITE_PICKAXE), Enchantments.EFFICIENCY, 5, Enchantments.FORTUNE, 3,
+                        Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1),
+                new ItemStack(Items.OAK_LOG, 64)));
         for (int i = 0; i < 6; i++) {
             kit.add(ZwEffects.bottle(Items.POTION));                   // to drink: the infection held back
         }
@@ -257,19 +262,45 @@ public final class ZwCommands {
         if (!NookOfTheDead.fallen(level) || IfMirrors.standing(level) != null) {
             return;
         }
+        BlockPos feet = player.blockPosition();
+        // rings outward, so leaves, water or a slab on the nearest tiles do not lose the way home (the review, r4)
+        for (int r = 2; r <= 6; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    BlockPos at = feet.offset(dx, 0, dz);
+                    at = at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ())); // under a tree, not on its top
+                    if (level.getBlockState(at).canBeReplaced() && level.getBlockState(at.above()).canBeReplaced()
+                            && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) { // not on a slab or fence, to drop
+                        standMirror(level, at, Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.WEST : Direction.EAST)
+                                : (dz > 0 ? Direction.NORTH : Direction.SOUTH));
+                        return;
+                    }
+                }
+            }
+        }
+        // nowhere to stand (open water, a slab roof): a block of its own beside the player, the mirror on it
         Direction facing = player.getDirection();
         for (Direction side : new Direction[] {facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite()}) {
-            BlockPos at = player.blockPosition().relative(side, 2);
-            at = at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ())); // on top of a tree's leaves, not in them
-            if (level.getBlockState(at).canBeReplaced() && level.getBlockState(at.above()).canBeReplaced()
-                    && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) { // not on a slab or fence, to drop
-                BlockState mirror = ModTravel.IF_MIRROR.get().defaultBlockState().setValue(IfMirrorBlock.FACING, side.getOpposite());
-                level.setBlock(at, mirror, 3);
-                level.setBlock(at.above(), mirror.setValue(IfMirrorBlock.HALF, DoubleBlockHalf.UPPER), 3);
-                IfMirrors.placed(level, at);
+            BlockPos at = feet.relative(side);
+            if (level.getBlockState(at).canBeReplaced() && level.getBlockState(at.above()).canBeReplaced()) {
+                if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+                    level.setBlock(at.below(), Blocks.COBBLESTONE.defaultBlockState(), 3);
+                }
+                standMirror(level, at, side.getOpposite());
                 return;
             }
         }
+    }
+
+    /** The If's mirror standing at {@code at}, its face {@code toward} the player. */
+    private static void standMirror(ServerLevel level, BlockPos at, Direction toward) {
+        BlockState mirror = ModTravel.IF_MIRROR.get().defaultBlockState().setValue(IfMirrorBlock.FACING, toward);
+        level.setBlock(at, mirror, 3);
+        level.setBlock(at.above(), mirror.setValue(IfMirrorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+        IfMirrors.placed(level, at);
     }
 
     private static int enter(ServerPlayer player) throws CommandSyntaxException {
@@ -867,7 +898,8 @@ public final class ZwCommands {
         int x = player.getBlockX();
         int z = player.getBlockZ();
         Town.Plan plan = Town.plan(seed, x - 8, z - 8);
-        StringBuilder out = new StringBuilder("at " + x + " " + z + " " + dev.nookofthedead.world.Region.at(seed, x, z) + " "
+        StringBuilder out = new StringBuilder("at " + x + " " + z + " " + dev.nookofthedead.world.Region.at(seed, x, z) + " (looks "
+                + dev.nookofthedead.world.Region.looks(seed, x, z) + ") "
                 + dev.nookofthedead.world.District.of(seed, Math.floorDiv(x, Town.BLOCK), Math.floorDiv(z, Town.BLOCK)) + ":");
         for (Town.Lot lot : plan.lots()) {
             if (lot.covers(x, z)) {

@@ -221,7 +221,8 @@ public class SewerBloom extends Monster implements Quiet {
                 || source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
             return false;
         }
-        boolean shot = source.getDirectEntity() instanceof Projectile;
+        // a lingering cloud is no blade either: kept off as a shot is (the review, r4)
+        boolean shot = source.getDirectEntity() instanceof Projectile || source.getDirectEntity() instanceof AreaEffectCloud;
         float taken = amount * (shot ? (this.open() ? 0.25F : 0.0F) : this.open() ? 1.0F : 0.25F);
         if (source.is(DamageTypeTags.IS_FIRE)) {
             taken = amount * (this.open() ? 2.0F : 0.25F);       // shut, the fire gets no more in than a blade (the review, 2026-10-19)
@@ -231,7 +232,8 @@ public class SewerBloom extends Monster implements Quiet {
             return false;
         }
         boolean hurt = super.hurtServer(level, source, taken);
-        if (hurt && this.sporesIn == 0 && this.getRandom().nextInt(3) > 0) {
+        if (hurt && this.sporesIn == 0 && this.getRandom().nextInt(3) > 0
+                && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL) {     // no sickness on peaceful
             this.sporesIn = SPORES_EVERY;
             this.spores(level);
         }
@@ -251,7 +253,8 @@ public class SewerBloom extends Monster implements Quiet {
         cloud.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 7, 0));
         level.addFreshEntity(cloud);
         level.playSound(null, this.blockPosition(), SoundEvents.CREAKING_SWAY, SoundSource.HOSTILE, 1.4F, 0.5F);
-        List<ServerPlayer> near = level.getEntitiesOfClass(ServerPlayer.class, new AABB(this.blockPosition()).inflate(4.0));
+        List<ServerPlayer> near = level.getEntitiesOfClass(ServerPlayer.class, new AABB(this.blockPosition()).inflate(4.0),
+                p -> !p.isSpectator() && !p.isCreative());
         for (ServerPlayer player : near) {
             dev.nookofthedead.infection.Infection.bitten(player);
         }

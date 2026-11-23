@@ -77,11 +77,12 @@ public final class SkyBase {
                 column(level, seed, box, x, z, dx, dz, b);
             }
         }
+        Diaries.Place was = Diaries.here();
         Diaries.at(Diaries.Place.SKY);                                  // its diaries are of up here
         try {
             furnish(level, seed, site, box, c, b);
         } finally {
-            Diaries.at(Diaries.Place.TOWN);
+            Diaries.at(was);
         }
     }
 
@@ -281,8 +282,9 @@ public final class SkyBase {
         workshop(level, box, c, f);
         // the dead: everywhere (the user: "ゾンビの巣窟"); and some who did not get out
         int[][] dead = {{6, 6, 2}, {-6, 6, 2}, {-6, -6, 3}, {7, -2, 2}, {0, 11, 2}, {11, 0, 2}, {-11, 0, 2},
-                {16, -4, 3}, {18, 3, 2}, {17, 7, 2}, {-17, -3, 3}, {-19, 5, 2}, {-3, 16, 2}, {4, 19, 3}, {-5, -16, 3},
-                {5, -17, 3}, {-3, -20, 2}, {3, -20, 2}, {20, 12, 2}, {-20, -12, 2}, {12, 20, 2}, {-12, -20, 2}};
+                {16, -4, 3}, {18, 3, 2}, {17, 7, 2}, {-17, 2, 3}, {-19, 2, 2}, {-3, 16, 2}, {4, 19, 3}, {-4, -15, 3},
+                {5, -17, 3}, {-5, -20, 2}, {5, -20, 2}, {20, 12, 2}, {-20, -12, 2}, {12, 20, 2}, {-6, -19, 2}};
+        // each on a free floor: off the workshop, the cold store, the dais, the benches; none over the fallen deck
         for (int[] d : dead) {
             put(level, box, c.getX() + d[0], f, c.getZ() + d[1], ZombieMarkerBlock.of(d[2], false));
         }
@@ -327,7 +329,7 @@ public final class SkyBase {
             }
         }
         for (int dx = -5; dx <= 5; dx += 2) {                               // the benches down the hall, what was brewed on them
-            for (int dz = 5; dz <= 8; dz++) {
+            for (int dz = 4; dz <= 6; dz++) {                               // w + 5 .. w + 7: inside the south wall
                 put(level, box, v.getX() + dx, f, w + dz + 1, Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
             }
             Dress.brewingStand(level, box, new BlockPos(v.getX() + dx, f + 1, w + 7), h ^ dx);
@@ -348,16 +350,16 @@ public final class SkyBase {
         RandomSource random = RandomSource.create(h ^ 0x9A9E5L);
         java.util.function.Supplier<net.minecraft.world.item.ItemStack> books = () -> Props.studied(level, Notes.BASE, random);
         int w = c.getZ() - HALF + 3;                                        // the lab's row along the glass, as lab() has it
-        for (int dx = -5; dx <= 5; dx += 2) {                               // its benches, w + 6 .. w + 9 (lab())
-            for (int dz = 6; dz <= 9; dz++) {
+        for (int dx = -5; dx <= 5; dx += 2) {                               // its benches, w + 5 .. w + 7 (lab())
+            for (int dz = 5; dz <= 7; dz++) {
                 if (Math.floorMod(Town.hash(seed, dx, dz, 207), 4) == 0) {
                     Props.pile(level, box, new BlockPos(c.getX() + dx, f + 1, w + dz), 1 + Math.floorMod(dx + dz, 3), random.nextFloat() * 360, random, books);
                 }
             }
         }
-        Props.pile(level, box, new BlockPos(c.getX() + 3, f + 1, w + 9), 2, 90, random, () -> Notes.book(Notes.BASE.get(0)));
+        Props.pile(level, box, new BlockPos(c.getX() + 3, f + 1, w + 6), 2, 90, random, () -> Notes.book(Notes.BASE.get(0)));
         // where the keys were (the story's review, 2026-10-23), on the bench by the console
-        Props.pile(level, box, new BlockPos(c.getX() - 3, f + 1, w + 9), 1, 270, random, () -> Notes.book(Notes.KEYS));
+        Props.pile(level, box, new BlockPos(c.getX() - 3, f + 1, w + 6), 1, 270, random, () -> Notes.book(Notes.KEYS));
         Props.pile(level, box, new BlockPos(c.getX() + 21, f + 1, c.getZ() - 5), 1, 270, random, () -> Diaries.book(random));
         // the key-holders: the chief in the laboratory, shut in it; the director in their room upstairs (SkyBaseRooms)
         holder(level, box, new BlockPos(c.getX(), f, w + 6), h ^ 0x4E1);
@@ -412,7 +414,7 @@ public final class SkyBase {
         int[] zs = {0, -3};
         Direction[] faces = {Direction.SOUTH, Direction.NORTH};
         java.util.List<BlockPos> cables = new java.util.ArrayList<>();
-        java.util.List<net.minecraft.world.level.block.Block> machines = new java.util.ArrayList<>();
+        java.util.Set<BlockPos> machines = new java.util.HashSet<>();
         for (int r = 0; r < 2; r++) {
             for (int i = 0; i < 5; i++) {
                 BlockPos at = new BlockPos(c.getX() - 20 + i, f, c.getZ() + zs[r]);
@@ -421,26 +423,15 @@ public final class SkyBase {
                     state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, faces[r]);
                 }
                 put(level, box, at.getX(), at.getY(), at.getZ(), state);
-                machines.add(rows[r][i]);
+                machines.add(at);
                 cables.add(at.above());
             }
         }
         cables.add(new BlockPos(c.getX() - 20, f + 1, c.getZ() - 1));
         cables.add(new BlockPos(c.getX() - 20, f + 1, c.getZ() - 2));
+        java.util.Set<BlockPos> line = new java.util.HashSet<>(cables);  // joined from the plan, not from the world (a chunk's edge)
         for (BlockPos at : cables) {
-            put(level, box, at.getX(), at.getY(), at.getZ(), dev.nookworks.registry.ModBlocks.ENERGY_CABLE.get().defaultBlockState());
-        }
-        for (BlockPos at : cables) {
-            if (!box.isInside(at)) {
-                continue;
-            }
-            BlockState state = level.getBlockState(at);
-            for (Direction d : Direction.values()) {
-                BlockState next = level.getBlockState(at.relative(d));
-                boolean join = next.getBlock() instanceof dev.nookworks.block.EnergyCableBlock || machines.contains(next.getBlock());
-                state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d), join);
-            }
-            level.setBlock(at, state, 2);
+            put(level, box, at.getX(), at.getY(), at.getZ(), Refuge.cable(line, machines, at));
         }
         BlockPos coal = new BlockPos(c.getX() - 21, f, c.getZ() - 1);
         if (box.isInside(coal)) {
@@ -611,6 +602,12 @@ public final class SkyBase {
         BlockPos v = vaccine(Ascent.site(level.getSeed()));
         if (player.blockPosition().distSqr(v) > REFIT_FROM * REFIT_FROM || !level.hasChunksAt(v.offset(-8, -2, -3), v.offset(8, 8, 3))) {
             return;
+        }
+        // a vessel still full in a cured If, its ending cut short before the drain (the review, 2026-11-23: the world saved
+        // and left in the ending's first seconds) - emptied now, unless an ending is being watched and drains it itself
+        if (dev.nookofthedead.ending.Cure.released(level.getServer())
+                && level.getServer().getPlayerList().getPlayers().stream().noneMatch(dev.nookofthedead.ending.Film::watching)) {
+            drain(level, 99);
         }
         Refuge.Retrofitted done = level.getServer().getDataStorage().computeIfAbsent(Refuge.Retrofitted.TYPE);
         String key = "vessel:" + dev.nookworks.ifworld.IfWorld.get(level.getServer()).number();

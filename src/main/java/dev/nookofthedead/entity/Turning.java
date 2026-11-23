@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Whoever dies in the fallen world gets up again as one of them (the films' friend who turns): a mutated zombie with
@@ -31,9 +32,12 @@ public final class Turning {
         }
     }
 
-    /** One of them, named for {@code player}, where they are. */
-    public static MutatedZombie turn(ServerLevel level, ServerPlayer player) {
+    /** One of them, named for {@code player}, where they are; null when none can be made (Peaceful refuses monsters). */
+    public static @Nullable MutatedZombie turn(ServerLevel level, ServerPlayer player) {
         MutatedZombie risen = ZwEntities.MUTATED_ZOMBIE.get().create(level, EntitySpawnReason.CONVERSION);
+        if (risen == null) {
+            return null;
+        }
         risen.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
         risen.finalizeSpawn(level, level.getCurrentDifficultyAt(player.blockPosition()), EntitySpawnReason.CONVERSION, null);
         risen.setCustomName(player.getName().copy());
@@ -52,7 +56,9 @@ public final class Turning {
     static void onConverted(net.neoforged.neoforge.event.entity.living.LivingConversionEvent.Post event) {
         if (!(event.getEntity() instanceof net.minecraft.world.entity.npc.villager.Villager)
                 || !(event.getOutcome() instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager plain) || plain instanceof Mutated
-                || !(plain.level() instanceof ServerLevel level) || !NookOfTheDead.fallen(level)) {
+                || !(plain.level() instanceof ServerLevel level) || !NookOfTheDead.fallen(level)
+                // once cured, Cure.onJoin turns the mutated one away - leave the plain one standing rather than lose both
+                || dev.nookofthedead.ending.Cure.cured(level.getServer())) {
             return;
         }
         plain.convertTo(ZwEntities.MUTATED_ZOMBIE_VILLAGER.get(), net.minecraft.world.entity.ConversionParams.single(plain, true, true), z -> {

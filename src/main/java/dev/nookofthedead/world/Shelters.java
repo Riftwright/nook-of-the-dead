@@ -349,7 +349,8 @@ public final class Shelters {
                             .setValue(BlockStateProperties.LEVEL_CAULDRON, 1));
                     this.container(bx - across.getStepX(), f + 1, bz - across.getStepZ(), Blocks.CHEST.defaultBlockState()
                             .setValue(ChestBlock.FACING, back.getOpposite()), "medical");
-                    this.remains(rx + across.getStepX() * 2 + back.getStepX() * 2, f + 2, rz + across.getStepZ() * 2 + back.getStepZ() * 2, back.getOpposite());
+                    // on the bed itself: laid at the bed's own block, seated on its top
+                    this.remains(rx + across.getStepX() * 2 + back.getStepX() * 2, f + 1, rz + across.getStepZ() * 2 + back.getStepZ() * 2, back.getOpposite());
                     this.marker(rx - across.getStepX(), f + 1, rz - across.getStepZ(), 1);
                 }
                 case PRAYER -> {
@@ -373,7 +374,8 @@ public final class Shelters {
                             stand.setBook(Diaries.book(RandomSource.create(this.s.seed() ^ 0x9A7L)));
                         }
                     }
-                    this.remains(rx, f + 1, rz - back.getStepZ() * 2 - back.getStepX() * 0, back);
+                    this.remains(rx - back.getStepX() * 2, f + 1, rz - back.getStepZ() * 2, back);
+
                 }
                 case WATER -> {
                     for (int dx = -1; dx <= 1; dx++) {                       // the pool they dug down to the water

@@ -410,7 +410,9 @@ public class Vandal extends Zombie implements Quiet {
         if (type.map(id -> id.getNamespace().equals("nookworks")).orElse(false)) {
             return type.get().getPath().equals("laser");
         }
-        return source.getEntity() instanceof net.minecraft.world.entity.player.Player;
+        // and the player's own hand (a blow, a sweep, thorns): not a cloud, TNT or a crystal they set off (the review, r4)
+        return source.getEntity() instanceof net.minecraft.world.entity.player.Player
+                && source.getDirectEntity() instanceof net.minecraft.world.entity.player.Player;
     }
 
     /** Its institute, and which of its Vandals it is ({@link dev.nookofthedead.world.VandalKeeper}); null till it is given one. */
@@ -459,6 +461,10 @@ public class Vandal extends Zombie implements Quiet {
         this.count = input.getIntOr("Count", 0);
         if (this.hasCustomName()) {
             this.bar.setName(this.getDisplayName());
+        }
+        // enraged before the save: its bar as it was, not red again (the modifier is kept with its attributes)
+        if (this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ENRAGED)) {
+            this.bar.setColor(BossEvent.BossBarColor.PURPLE);
         }
     }
 

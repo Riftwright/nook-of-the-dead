@@ -117,30 +117,34 @@ public final class Props {
 
     /**
      * A Bookend at {@code at} - spines facing {@code spines}, its upright at {@code hinge} - and {@code count} books
-     * standing in a row from it, five a block, on as far as there is floor; how many stood.
+     * standing in a row from it, five a block, on as far as there is floor; how many stood inside {@code box}. A row
+     * running across the box's edge is drawn in its part here, the rest left to the chunk it runs into (which draws the
+     * same row, given the same {@code at}): never cut short at the edge.
      */
     public static int row(WorldGenLevel level, BoundingBox box, BlockPos at, Direction spines, DoorHingeSide hinge, int count,
             Supplier<ItemStack> books) {
-        if (!box.isInside(at) || !floorFor(level, at)) {
-            return 0;
-        }
         BlockState end = ModBlocks.BOOKEND.get().defaultBlockState().setValue(BookendBlock.FACING, spines).setValue(BookendBlock.HINGE, hinge);
         Direction along = BookendBlock.along(end);
         int stood = 0;
+        int drawn = 0;
         BlockPos pos = at;
         boolean first = true;
         while (stood < count) {
-            if (!first && (!box.isInside(pos) || !floorFor(level, pos))) {
-                break;
+            boolean inside = box.isInside(pos);
+            if (inside && !floorFor(level, pos)) {
+                break;                                                   // no floor for it here: the row ends
             }
             int here = Math.min(BookendBlock.MAX, count - stood);
-            BlockState state = (first ? end : ModBlocks.BOOK_ROW.get().defaultBlockState().setValue(BookendBlock.FACING, spines)
-                    .setValue(BookendBlock.HINGE, hinge)).setValue(BookendBlock.BOOKS, here);
-            level.setBlock(pos, state, 2);
-            if (level.getBlockEntity(pos) instanceof BookendBlockEntity row) {
-                for (int i = 0; i < here; i++) {
-                    row.add(books.get());
+            if (inside) {
+                BlockState state = (first ? end : ModBlocks.BOOK_ROW.get().defaultBlockState().setValue(BookendBlock.FACING, spines)
+                        .setValue(BookendBlock.HINGE, hinge)).setValue(BookendBlock.BOOKS, here);
+                level.setBlock(pos, state, 2);
+                if (level.getBlockEntity(pos) instanceof BookendBlockEntity row) {
+                    for (int i = 0; i < here; i++) {
+                        row.add(books.get());
+                    }
                 }
+                drawn += here;
             }
             stood += here;
             first = false;
@@ -149,7 +153,13 @@ public final class Props {
             }
             pos = pos.relative(along);
         }
-        return stood;
+        return drawn;
+    }
+
+    /** The last block of the row {@link #row} would stand from {@code at}, floor allowing. */
+    static BlockPos rowEnd(BlockPos at, Direction spines, DoorHingeSide hinge, int count) {
+        BlockState end = ModBlocks.BOOKEND.get().defaultBlockState().setValue(BookendBlock.FACING, spines).setValue(BookendBlock.HINGE, hinge);
+        return at.relative(BookendBlock.along(end), (Math.max(1, count) - 1) / BookendBlock.MAX);
     }
 
     // --- scrap ----------------------------------------------------------------------------------------------------------
@@ -245,13 +255,34 @@ public final class Props {
                 || BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("nookworks") && path.endsWith("_desk");
     }
 
+    /** The desks and bookshelves of the registry, looked for once (it is frozen by the time a world is made). */
+    private static volatile List<Block> surfaceBlocks;
+
+    private static List<Block> surfaceBlocks() {
+        List<Block> found = surfaceBlocks;
+        if (found == null) {
+            List<Block> all = new java.util.ArrayList<>();
+            for (Block block : BuiltInRegistries.BLOCK) {
+                if ((desk(block) || block == Blocks.BOOKSHELF) && !all.contains(block)) {
+                    all.add(block);
+                }
+            }
+            found = List.copyOf(all);
+            surfaceBlocks = found;
+        }
+        return found;
+    }
+
+    /** A desk or bookshelf of a template: where it is in the template, and where it is put. */
+    private record Surface(BlockPos local, BlockPos at, Block block) {}
+
     /** The desks and bookshelves a template holds, where they are put. */
-    private static List<StructureTemplate.StructureBlockInfo> surfaces(StructureTemplate template, BlockPos origin, StructurePlaceSettings settings) {
-        List<StructureTemplate.StructureBlockInfo> all = new java.util.ArrayList<>();
-        java.util.Set<Block> seen = new java.util.HashSet<>();
-        for (Block block : BuiltInRegistries.BLOCK) {
-            if ((desk(block) || block == Blocks.BOOKSHELF) && seen.add(block)) {
-                all.addAll(template.filterBlocks(origin, settings, block));
+    private static List<Surface> surfaces(StructureTemplate template, BlockPos origin, StructurePlaceSettings settings) {
+        List<Surface> all = new java.util.ArrayList<>();
+        StructurePlaceSettings plain = new StructurePlaceSettings();
+        for (Block block : surfaceBlocks()) {
+            for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, plain, block)) {
+                all.add(new Surface(info.pos(), StructureTemplate.calculateRelativePosition(settings, info.pos()).offset(origin), block));
             }
         }
         return all;
@@ -309,9 +340,10 @@ public final class Props {
                     if (!floorFor(level, at) || !level.getBlockState(at.above()).isAir() || !level.getBlockState(at.above(2)).isAir()) {
                         continue;
                     }
+                    // a wall in the next chunk is not counted: it may not stand yet (and is the same either way round)
                     boolean wall = false;
                     for (Direction d : Direction.Plane.HORIZONTAL) {
-                        wall |= level.getBlockState(at.relative(d)).isFaceSturdy(level, at.relative(d), d.getOpposite());
+                        wall |= box.isInside(at.relative(d)) && level.getBlockState(at.relative(d)).isFaceSturdy(level, at.relative(d), d.getOpposite());
                     }
                     if (wall) {
                         level.setBlock(at, bale(h >> 10), 2);
@@ -369,7 +401,8 @@ public final class Props {
                     int walls = 0;
                     for (Direction d : Direction.Plane.HORIZONTAL) {
                         BlockPos side = at.relative(d);
-                        if (level.getBlockState(side).isFaceSturdy(level, side, d.getOpposite())) {
+                        // a wall in the next chunk is not counted: it may not stand yet, so its corner is passed by from here
+                        if (box.isInside(side) && level.getBlockState(side).isFaceSturdy(level, side, d.getOpposite())) {
                             walls++;
                             wall = d;
                         }
@@ -395,25 +428,46 @@ public final class Props {
     static void books(WorldGenLevel level, StructureTemplate template, BlockPos origin, StructurePlaceSettings settings, BoundingBox box,
             long seed, int deskChance, int rowChance, int fallChance, int most, Supplier<ItemStack> books, RandomSource random) {
         int placed = 0;
-        for (StructureTemplate.StructureBlockInfo info : surfaces(template, origin, settings)) {
-            BlockPos at = info.pos();
-            if (placed >= most || !box.isInside(at.above()) || level.getBlockState(at).getBlock() != info.state().getBlock()) {
-                continue;
-            }
+        Furnish.Grid grid = Furnish.blocks(template);
+        for (Surface info : surfaces(template, origin, settings)) {
+            BlockPos at = info.at();
             long h = Town.hash(seed, at.getX(), at.getY(), at.getZ());
             int roll = (int) Math.floorMod(h >> 7, 100L);
-            if (info.state().is(Blocks.BOOKSHELF)) {
-                if (roll < rowChance) {                                         // a row on top, its spines to a side open to the room
-                    for (Direction out : Direction.Plane.HORIZONTAL) {
-                        if (level.getBlockState(at.relative(out)).isAir()) {
-                            DoorHingeSide hinge = (h & 1) == 0 ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT;
-                            if (row(level, box, at.above(), out, hinge, 2 + (int) Math.floorMod(h >> 3, 6L), books) > 0) {
-                                placed++;
-                            }
-                            break;
-                        }
+            boolean shelf = info.block() == Blocks.BOOKSHELF;
+            if (shelf && roll < rowChance) {
+                // a row on top, its spines to a side open to the room - the side read from the template, so the chunk the
+                // row runs on into draws its part of the same row
+                Direction out = null;
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockState open = grid.get(info.local().relative(side));
+                    if (open != null && open.isAir()) {
+                        out = settings.getRotation().rotate(settings.getMirror().mirror(side));
+                        break;
                     }
-                } else if (roll < rowChance + fallChance) {                                  // fallen off it to the floor before it
+                }
+                if (out == null) {
+                    continue;
+                }
+                DoorHingeSide hinge = (h & 1) == 0 ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT;
+                int count = 2 + (int) Math.floorMod(h >> 3, 6L);
+                boolean first = box.isInside(at.above());
+                boolean last = box.isInside(rowEnd(at.above(), out, hinge, count));
+                if (!first && !last || first && level.getBlockState(at).getBlock() != info.block()) {
+                    continue;                                                   // not here, or the shelf gone
+                }
+                if (first && last && placed >= most) {
+                    continue;                                                   // (one across the edge both chunks draw, always)
+                }
+                if (row(level, box, at.above(), out, hinge, count, books) > 0) {
+                    placed++;
+                }
+                continue;
+            }
+            if (placed >= most || !box.isInside(at.above()) || level.getBlockState(at).getBlock() != info.block()) {
+                continue;
+            }
+            if (shelf) {
+                if (roll < rowChance + fallChance) {                                         // fallen off it to the floor before it
                     for (Direction out : Direction.Plane.HORIZONTAL) {
                         if (pile(level, box, at.relative(out), 1 + (int) Math.floorMod(h >> 5, 3L), random.nextFloat() * 360, random, books)) {
                             placed++;

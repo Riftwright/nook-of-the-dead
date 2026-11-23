@@ -78,6 +78,7 @@ public final class Buildings implements ResourceManagerReloadListener {
         }
         District.extend(added);
         Town.forget();
+        Variants.forget();
         if (read > 0) {
             NookOfTheDead.LOGGER.info("Added {} building(s) from data packs to the town", read);
         }

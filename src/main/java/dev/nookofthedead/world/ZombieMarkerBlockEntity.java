@@ -45,9 +45,9 @@ public class ZombieMarkerBlockEntity extends BlockEntity {
      * through the walls. One in {@link dev.nookofthedead.entity.Horde#VILLAGERS} was a villager.
      */
     public static void release(ServerLevel level, BlockPos pos, BlockState state, Player prey) {
-        // one more on Hard, one fewer on Easy, never none (Hardness, 2026-10-23)
-        int count = Math.max(1, state.getValue(ZombieMarkerBlock.COUNT) + dev.nookofthedead.entity.Hardness.of(level).marked());
         boolean elite = state.getValue(ZombieMarkerBlock.ELITE);
+        // one more on Hard, one fewer on Easy, never none (Hardness, 2026-10-23) - but a fallen player is one, whatever
+        int count = elite ? 1 : Math.max(1, state.getValue(ZombieMarkerBlock.COUNT) + dev.nookofthedead.entity.Hardness.of(level).marked());
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         for (int i = 0; i < count; i++) {
             BlockPos at = roomNear(level, pos, i);

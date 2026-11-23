@@ -183,7 +183,7 @@ public final class Horde {
     /** Up to {@link #PER_WAVE} twice over of the dead far from every player and after nobody, gone; how many. */
     public static int thin(ServerLevel level, List<ServerPlayer> players) {
         int gone = 0;
-        for (Zombie zombie : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Zombie.class), z -> z instanceof Mutated)) {
+        for (Zombie zombie : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Zombie.class), z -> z instanceof Mutated && !(z instanceof ThinAirZombie))) { // the sky base's own stay
             if (gone >= PER_WAVE * 2) {
                 break;
             }
@@ -200,6 +200,16 @@ public final class Horde {
             }
         }
         return gone;
+    }
+
+    /** Whether a player other than {@code player}, not a spectator, is within {@link #NEAR} + 16 of {@code zombie}. */
+    private static boolean nearOther(ServerLevel level, ServerPlayer player, Zombie zombie) {
+        for (ServerPlayer other : level.players()) {
+            if (other != player && !other.isSpectator() && zombie.distanceToSqr(other) <= (NEAR + 16) * (NEAR + 16)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** One wave round {@code player}: how many came. */
@@ -251,8 +261,11 @@ public final class Horde {
         want = Math.max((int) Math.round(want * hardness.calmFloor()), want - calm(level, player));
         boolean sheltered = sheltered(level, player);
         // the ones held in a boat, on a lead, named are not counted: they keep no others away (Unkept)
-        List<Zombie> near = level.getEntitiesOfClass(Zombie.class, new AABB(player.blockPosition()).inflate(NEAR),
-                z -> z instanceof Mutated && !Unkept.held(z));
+        // down to the lowest street a wave comes from (hiddenSpot), so one high up a tower counts the runners below too
+        AABB round = new AABB(player.blockPosition()).inflate(NEAR);
+        round = round.setMinY(Math.min(round.minY, Math.min(player.getBlockY() - 6,
+                dev.nookofthedead.world.Town.SURFACE - dev.nookofthedead.world.Town.HILL - 1)));
+        List<Zombie> near = level.getEntitiesOfClass(Zombie.class, round, z -> z instanceof Mutated && !Unkept.held(z));
         if (hardness.smellsBlood() && player.getHealth() <= player.getMaxHealth() / 2 && !sheltered) {
             // on Hard, one bleeding draws the idle ones round them, seen or not
             for (Zombie idle : near) {
@@ -271,7 +284,8 @@ public final class Horde {
                 }
                 Vec3 off = runner.position().subtract(player.position());
                 if (off.x * heading.x + off.z * heading.z < -hardness.behind() && (runner.getTarget() == null || runner.getTarget() == player)
-                        && !runner.isPersistenceRequired() && !seen(level, player, eyes, runner.blockPosition())) {
+                        && !runner.isPersistenceRequired() && !seen(level, player, eyes, runner.blockPosition())
+                        && !nearOther(level, player, runner)) {          // behind this one, maybe before another (as thin)
                     runner.discard();
                     lost++;
                 }

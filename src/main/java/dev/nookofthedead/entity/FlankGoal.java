@@ -85,6 +85,9 @@ public class FlankGoal extends Goal {
     Vec3 side(LivingEntity prey) {
         Vec3 off = prey.position().subtract(this.mob.position());
         double far = Math.sqrt(off.x * off.x + off.z * off.z);
+        if (far < 1.0E-4) {
+            return prey.position();                              // right on them: no line to be square to
+        }
         double sign = (this.mob.getId() & 1) == 0 ? 1 : -1;
         double wide = Math.min(WIDE, far * 0.5) * sign;
         // a little short of them, and out to the side

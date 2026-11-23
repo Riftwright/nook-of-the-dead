@@ -136,5 +136,11 @@ public final class Variants {
         return new BlockPos(xyz.getIntOr(0, 0), xyz.getIntOr(1, 0), xyz.getIntOr(2, 0));
     }
 
+    /** What was looked up forgotten, on a data pack reload: a pack's new or changed variants are found again. */
+    public static void forget() {
+        FOUND.clear();
+        CHANGED.clear();
+    }
+
     private Variants() {}
 }

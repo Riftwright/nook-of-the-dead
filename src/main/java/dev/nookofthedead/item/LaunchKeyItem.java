@@ -14,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 
 /**
  * A launch key of the vaccine's console ({@link dev.nookofthedead.ending.VaccineBlock}). The end of the road waits on four
@@ -138,5 +139,22 @@ public class LaunchKeyItem extends Item {
             }
             return false;
         });
+    }
+
+    /**
+     * A key picked up by any other mob (a plain zombie, a fox) is let fall again at once: only the key-holders are kept
+     * from going, so one in other hands would go with them on peaceful, or with a despawn (the review, r4).
+     */
+    @SubscribeEvent
+    static void onEquip(LivingEquipmentChangeEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.Mob mob) || !(mob.level() instanceof ServerLevel level)
+                || mob.entityTags().contains(HOLDER) || !event.getTo().is(ZwItems.LAUNCH_KEY.get())) {
+            return;
+        }
+        ItemStack key = event.getTo().copy();                      // the stack itself is still read by the equipment sync
+        mob.setItemSlot(event.getSlot(), ItemStack.EMPTY);
+        ItemEntity dropped = new ItemEntity(level, mob.getX(), mob.getY() + 0.5, mob.getZ(), key);
+        dropped.setPickUpDelay(40);
+        level.addFreshEntity(dropped);
     }
 }

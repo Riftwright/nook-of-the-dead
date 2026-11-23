@@ -1355,6 +1355,9 @@ public final class Town {
         if (!half && r < 25 * neglect) {                                // a crack the weeds came up through
             top = r % 2 == 0 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
         }
+        if (half && top == Blocks.DIRT_PATH) {
+            top = Blocks.COARSE_DIRT;                                   // a path sits low: no slab stands on it
+        }
         level.setBlock(at.set(x, y, z), top.defaultBlockState(), 2);
         Block slab = half ? slab(top) : null;
         if (half && slab == null) {
@@ -1373,7 +1376,7 @@ public final class Town {
             level.setBlock(at.set(x, y + 1, z), Blocks.MOSS_CARPET.defaultBlockState(), 2);
             return;                                                     // moss creeping over the stones
         }
-        if (noise(seed, x, z, 7.0, 93) > 0.9 - neglect * 0.08 && r < 650) {
+        if (top != Blocks.DIRT_PATH && noise(seed, x, z, 7.0, 93) > 0.9 - neglect * 0.08 && r < 650) {
             // a heap of what came down: stones and broken slabs, higher in its middle
             BlockState stone = r < 260 ? Blocks.COBBLESTONE.defaultBlockState() : r < 420 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState()
                     : r < 540 ? Blocks.COBBLESTONE_SLAB.defaultBlockState() : Blocks.STONE_BRICK_SLAB.defaultBlockState();
@@ -1864,8 +1867,8 @@ public final class Town {
      * What lost its hold once the building was worn, fallen in and dressed, taken away (the audit, 2026-11-15: lanterns
      * hung under a ceiling the wear took, a shelf on a wall gone, a carpet over a hole, grass on a stone floor): every small
      * thing - a lantern, a candle, a torch, an oil lamp, a carpet, a ladder, a wall shelf, a tap, a button, a plant - in
-     * the building that could not stand where it is now. What leans on a wall across the chunk's edge is left to that
-     * chunk: the wall may not be there yet.
+     * the building that could not stand where it is now. What leans on a wall across the chunk's edge is judged by
+     * whichever of the two chunks is decorated second, from either side ({@link #settled}): the wall may not be there yet.
      */
     static void tidy(WorldGenLevel level, BoundingBox building, BoundingBox box) {
         tidy(level, Math.max(building.minX(), box.minX()), Math.min(building.maxX(), box.maxX()), building.minY(), building.maxY(),
@@ -1874,20 +1877,35 @@ public final class Town {
 
     /**
      * As {@link #tidy(WorldGenLevel, BoundingBox, BoundingBox)}, over the columns {@code x0..x1}, {@code z0..z1} from
-     * {@code y0} to {@code y1} (all in {@code box}). What can be kept is: a ladder with nothing behind it gets a board there
+     * {@code y0} to {@code y1} (all in {@code box}, and what hangs into it from just outside). What can be kept is: a ladder with nothing behind it gets a board there
      * (a way up is not taken away), a lantern that could hang where it stands, or stand where it hangs, is turned so, a
      * bell is hung however it can be.
      */
     static void tidy(WorldGenLevel level, int x0, int x1, int y0, int y1, int z0, int z1, BoundingBox box) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int x = x0; x <= x1; x++) {
-            for (int z = z0; z <= z1; z++) {
+        // the ring just outside the box too, where the columns reach its edge: what hangs there on a wall inside it
+        int rx0 = x0 == box.minX() ? x0 - 1 : x0;
+        int rx1 = x1 == box.maxX() ? x1 + 1 : x1;
+        int rz0 = z0 == box.minZ() ? z0 - 1 : z0;
+        int rz1 = z1 == box.maxZ() ? z1 + 1 : z1;
+        for (int x = rx0; x <= rx1; x++) {
+            for (int z = rz0; z <= rz1; z++) {
+                boolean outX = x < x0 || x > x1;
+                boolean outZ = z < z0 || z > z1;
+                if (outX && outZ) {
+                    continue;                                            // a corner: nothing there leans into the box
+                }
+                boolean ring = outX || outZ;
                 for (int y = y0; y <= y1; y++) {
                     BlockState state = level.getBlockState(at.set(x, y, z));
                     if (state.isAir() || !hangsOn(state)) {
                         continue;
                     }
                     net.minecraft.world.level.block.Block block = state.getBlock();
+                    java.util.List<BlockPos> holds = holds(state, at);
+                    if (ring && holds.stream().noneMatch(p -> columnIn(box, p))) {
+                        continue;                                        // nothing of ours holds it: not ours to judge
+                    }
                     // crops, stems, saplings and mushrooms answer to the light, which is not worked out yet while the world is
                     // made (the review): let be
                     if (block instanceof net.minecraft.world.level.block.CropBlock || block instanceof net.minecraft.world.level.block.StemBlock
@@ -1895,20 +1913,9 @@ public final class Town {
                             || state.canSurvive(level, at)) {
                         continue;
                     }
-                    if (block instanceof net.minecraft.world.level.block.BellBlock) {
-                        var facing = state.getValue(net.minecraft.world.level.block.BellBlock.FACING);
-                        if (!box.isInside(at.relative(facing)) || !box.isInside(at.relative(facing.getOpposite()))) {
-                            continue;                                    // its wall may be the next chunk's
-                        }
-                    }
-                    // what leans on a wall across the chunk's edge is the next chunk's to judge: that wall may not stand yet; a
-                    // vine may hang on any side
-                    if (state.getBlock() instanceof net.minecraft.world.level.block.VineBlock
-                            && (x == box.minX() || x == box.maxX() || z == box.minZ() || z == box.maxZ())) {
-                        continue;
-                    }
-                    if (wallHung(state)
-                            && !box.isInside(at.relative(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite()))) {
+                    // what leans on a wall across the chunk's edge waits for the second of the two chunks: the wall may not
+                    // stand yet
+                    if (!settled(level, box, at, holds)) {
                         continue;
                     }
                     if (state.getBlock() instanceof net.minecraft.world.level.block.LadderBlock) {
@@ -1958,6 +1965,50 @@ public final class Town {
                 }
             }
         }
+    }
+
+    /**
+     * What beside it {@code state} at {@code at} may hang on, off its own column: the wall behind a wall-hung thing, a bell's
+     * two sides, a vine's four. Empty for what stands on or hangs from its own column.
+     */
+    private static java.util.List<BlockPos> holds(BlockState state, BlockPos at) {
+        if (state.getBlock() instanceof net.minecraft.world.level.block.BellBlock) {
+            Direction facing = state.getValue(net.minecraft.world.level.block.BellBlock.FACING);
+            return java.util.List.of(at.relative(facing), at.relative(facing.getOpposite()));
+        }
+        if (state.getBlock() instanceof net.minecraft.world.level.block.VineBlock) {
+            return java.util.List.of(at.north(), at.south(), at.east(), at.west());
+        }
+        if (wallHung(state)) {
+            return java.util.List.of(at.relative(state.getValue(
+                    net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite()));
+        }
+        return java.util.List.of();
+    }
+
+    private static boolean columnIn(BoundingBox box, BlockPos p) {
+        return p.getX() >= box.minX() && p.getX() <= box.maxX() && p.getZ() >= box.minZ() && p.getZ() <= box.maxZ();
+    }
+
+    /**
+     * Whether what is at {@code at}, held by {@code holds}, can be judged now: every chunk of it and its holds outside
+     * {@code box} already decorated. Of two chunks the second to be decorated judges it, the same either way round - never
+     * the first, whose neighbour's wall may not stand yet.
+     */
+    private static boolean settled(WorldGenLevel level, BoundingBox box, BlockPos at, java.util.List<BlockPos> holds) {
+        java.util.List<BlockPos> all = new java.util.ArrayList<>(holds);
+        all.add(at.immutable());
+        for (BlockPos p : all) {
+            if (columnIn(box, p)) {
+                continue;
+            }
+            net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(p.getX() >> 4, p.getZ() >> 4,
+                    net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false);
+            if (chunk == null || !chunk.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether {@code state} hangs on the wall behind it (its facing's back): a ladder, a wall torch, a wall shelf, a sconce, a tap, a wall button or lever. */

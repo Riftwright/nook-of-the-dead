@@ -54,7 +54,7 @@ public final class Furnish {
     private static final Map<StructureTemplate, Grid> BLOCKS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Map<Block, Boolean> TABLES = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static Grid blocks(StructureTemplate template) {
+    static Grid blocks(StructureTemplate template) {
         Grid found = BLOCKS.get(template);
         if (found != null) {
             return found;

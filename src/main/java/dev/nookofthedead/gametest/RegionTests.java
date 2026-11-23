@@ -216,6 +216,53 @@ final class RegionTests {
         });
     }
 
+    /**
+     * Registered from {@link #register}: the farmland's open ground grown over, not bare lawn (the user, 2026-11-22: round a
+     * lake and between the fields there was nothing at all, decades after the end).
+     */
+    static void overgrowth() {
+        test("open_farmland_is_grown_over", 600, helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            IfWorld world = IfWorld.get(server);
+            while (!world.rolled()) {
+                world.addThrow(1 + helper.getLevel().getRandom().nextInt(6));
+            }
+            ServerLevel ifLevel = IfLevel.open(server);
+            long seed = ifLevel.getSeed();
+            int looked = 0;
+            int grown = 0;
+            StringBuilder bare = new StringBuilder();
+            for (int r = 0; r <= 9000 && looked < 160; r += 37) {
+                for (int k = 0; k < 8 && looked < 160; k++) {
+                    int x = (int) Math.round(r * Math.cos(k * Math.PI / 4 + r * 0.01));
+                    int z = (int) Math.round(r * Math.sin(k * Math.PI / 4 + r * 0.01));
+                    if (Region.at(seed, x, z) != Region.FARMLAND || Region.looks(seed, x, z) != Region.FARMLAND
+                            || Terrain.sea(seed, x, z) != null) {
+                        continue;
+                    }
+                    Town.Plan plan = Town.plan(seed, x - 8, z - 8);
+                    if (plan.kind()[8][8] != Town.Ground.LOT || plan.built()[8][8] || plan.water()[8][8] > 0) {
+                        continue;
+                    }
+                    int t = plan.top()[8][8];
+                    ifLevel.getChunk(new BlockPos(x, t, z));
+                    looked++;
+                    if (!ifLevel.getBlockState(new BlockPos(x, t + 1, z)).isAir()) {
+                        grown++;
+                    } else if (bare.length() < 600) {
+                        bare.append(" [").append(x).append(' ').append(z).append(" t=").append(t).append(' ')
+                                .append(ifLevel.getBlockState(new BlockPos(x, t, z)).getBlock()).append(" above ")
+                                .append(ifLevel.getBlockState(new BlockPos(x, t + 1, z)).getBlock()).append(" surface ")
+                                .append(ifLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z)).append(']');
+                    }
+                }
+            }
+            check(helper, looked >= 30, "open farmland found: " + looked);
+            check(helper, grown * 10 >= looked * 6, "most of it grown over: " + grown + " of " + looked + ";" + bare);
+            helper.succeed();
+        });
+    }
+
     /** Registered from {@link #register}: the underground and the remains. */
     static void underground() {
         // the galleries: dug in some patches only, never under an institute; in the If a gallery is hollow at its floor, a

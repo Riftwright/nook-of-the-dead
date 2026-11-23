@@ -131,7 +131,8 @@ public final class Infection {
      */
     public static void bitten(ServerPlayer player) {
         // in the refuge it stands still, bites and all (the review, 2026-10-19)
-        if (infected(player) && !player.isCreative() && !dev.nookofthedead.world.Refuge.inside(player.level(), player.blockPosition())) {
+        if (infected(player) && !player.isCreative() && !player.isSpectator()
+                && !dev.nookofthedead.world.Refuge.inside(player.level(), player.blockPosition())) {
             int bite = dev.nookofthedead.entity.Hardness.of(player.level()).bite();
             player.setData(LEFT, Math.min(left(player), Math.max(20, left(player) - bite)));
         }

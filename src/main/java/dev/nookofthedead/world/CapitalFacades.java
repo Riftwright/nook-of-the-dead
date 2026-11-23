@@ -25,22 +25,27 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 final class CapitalFacades {
     static void draw(WorldGenLevel level, Capital.Site s, Capital.Column[][] w, int a, int b, Capital.Column c, int x, int z, BoundingBox box,
             BlockPos.MutableBlockPos at) {
-        int street = c.ground();
         // across a narrow lane, a chain from wall to wall, a lantern under some
         for (Direction d : new Direction[] {Direction.EAST, Direction.SOUTH}) {
             Capital.Column one = w[a + d.getStepX()][b + d.getStepZ()];
             Capital.Column other = w[a - d.getStepX()][b - d.getStepZ()];
-            boolean wallOne = one != null && one.kind() == Capital.Kind.BUILDING;
-            boolean wallOther = other != null && other.kind() == Capital.Kind.BUILDING;
-            // a lane one or two wide: walls both sides, or a wall and the lane's other column with the wall past it
-            int fa = a - 2 * d.getStepX();
-            int fb = b - 2 * d.getStepZ();
-            boolean twoWide = other != null && other.kind() == Capital.Kind.STREET && fa >= 0 && fb >= 0 && fa < w.length && fb < w.length
-                    && w[fa][fb] != null && w[fa][fb].kind() == Capital.Kind.BUILDING;
-            if (wallOne && (wallOther || twoWide)) {
-                long h = Town.hash(s.seed(), Math.floorDiv(x, 5), Math.floorDiv(z, 5), d == Direction.EAST ? 400 : 401);
-                if (Math.floorMod(h, 100L) < 22 && c.upper() <= 0) {
-                    int y = street + 7 + (int) Math.floorMod(h >> 8, 4L);
+            boolean wallOne = isWall(one);
+            boolean wallOther = isWall(other);
+            // a lane one or two wide: walls both sides, or a wall and the lane's other column with the wall past it - both
+            // columns of a two-wide lane hung alike, so the chain runs wall to wall
+            int dx = d.getStepX();
+            int dz = d.getStepZ();
+            boolean secondOfTwo = wallOne && isStreet(c) && isStreet(other) && isWall(at2(s, w, a - 2 * dx, b - 2 * dz, x - 2 * dx, z - 2 * dz));
+            boolean firstOfTwo = wallOther && isStreet(c) && isStreet(one) && isWall(at2(s, w, a + 2 * dx, b + 2 * dz, x + 2 * dx, z + 2 * dz));
+            if (wallOne && wallOther || secondOfTwo || firstOfTwo) {
+                // keyed on the lane's first column across, so both its columns roll the same chain
+                int lx = secondOfTwo ? x - dx : x;
+                int lz = secondOfTwo ? z - dz : z;
+                long h = d == Direction.EAST ? Town.hash(s.seed(), lx, Math.floorDiv(z, 5), 400) : Town.hash(s.seed(), Math.floorDiv(x, 5), lz, 401);
+                Capital.Column first = secondOfTwo ? other : c;
+                Capital.Column partner = secondOfTwo ? other : firstOfTwo ? one : c;
+                if (Math.floorMod(h, 100L) < 22 && c.upper() <= 0 && partner.upper() <= 0) {
+                    int y = first.ground() + 7 + (int) Math.floorMod(h >> 8, 4L);
                     BlockState chain = Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, d.getAxis());
                     placeIfAir(level, box, at.set(x, y, z), chain);
                     if (Math.floorMod(h >> 12, 3L) == 0 && (d.getAxis() == Direction.Axis.X ? x : z) % 2 == 0) {
@@ -143,6 +148,19 @@ final class CapitalFacades {
             }
             return;
         }
+    }
+
+    private static boolean isWall(Capital.Column c) {
+        return c != null && c.kind() == Capital.Kind.BUILDING;
+    }
+
+    private static boolean isStreet(Capital.Column c) {
+        return c != null && c.kind() == Capital.Kind.STREET;
+    }
+
+    /** The column two over: from the window when it is in it, else worked out (the same either way). */
+    private static Capital.Column at2(Capital.Site s, Capital.Column[][] w, int a, int b, int x, int z) {
+        return a >= 0 && b >= 0 && a < w.length && b < w[a].length ? w[a][b] : Capital.column(s.seed(), x, z);
     }
 
     static void placeIfAir(WorldGenLevel level, BoundingBox box, BlockPos at, BlockState state) {

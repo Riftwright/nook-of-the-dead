@@ -266,7 +266,8 @@ public final class Ascent {
             for (int dz = -HALF_Z; dz <= HALF_Z; dz++) {
                 int x = site.x + dx;
                 int z = site.z + dz;
-                if (!box.isInside(x, g, z)) {
+                // a column beyond the box too: the vines and moss at an outer wall's foot fall a step outside it (put clips)
+                if (g < box.minY() || g > box.maxY() || x < box.minX() - 1 || x > box.maxX() + 1 || z < box.minZ() - 1 || z > box.maxZ() + 1) {
                     continue;
                 }
                 boolean outer = Math.abs(dx) == HALF_X || Math.abs(dz) == HALF_Z;
@@ -491,6 +492,8 @@ public final class Ascent {
         for (int[] body : new int[][] {{-14, -6}, {13, 6}}) {
             BlockPos at = new BlockPos(cx + body[0], f, cz + body[1]);
             if (box.isInside(at)) {
+                put(level, box, at.getX(), f, at.getZ(), Blocks.AIR.defaultBlockState());   // clear of what came down (building())
+                put(level, box, at.getX(), f + 1, at.getZ(), Blocks.AIR.defaultBlockState());
                 Markers.remains(level, at, body[0] < 0 ? Direction.EAST : Direction.WEST, RandomSource.create(h ^ body[0] ^ (long) body[1] << 8),
                         new net.minecraft.world.item.ItemStack(dev.nookofthedead.registry.ZwItems.LAUNCH_KEY.get()));   // their keys still on them
             }

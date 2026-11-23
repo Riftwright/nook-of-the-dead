@@ -233,7 +233,7 @@ public final class Tunnels {
         if (r < BARRICADED) {
             barricade(level, seed, box, mx, mz, across);
         } else if (r < BARRICADED + TRAPPED) {
-            if (((h >> 16) & 1) == 0) {
+            if (((h >> 16) & 1) == 0 || sewer(seed, gx, gz)) {         // a pit would cut a sewer's channel
                 arrows(level, box, mx, mz, along, across);
             } else {
                 pit(level, box, mx, mz, along, across, seed);
@@ -401,7 +401,9 @@ public final class Tunnels {
         put(level, box, inside(cx, cz, along, side, bedAt, 4), Blocks.POTTED_DEAD_BUSH.defaultBlockState());
         // what they read and wrote, on the barrel by the stores (0.3, Nookworks 1.1's books): a diary, one of their notes
         RandomSource random = RandomSource.create(h ^ 0xB00CL);
-        Props.pile(level, box, inside(cx, cz, along, side, other, 5).relative(along, other < 0 ? -1 : 1).above(2), 1 + (int) Math.floorMod(h >> 24, 3L),
+        BlockPos niche = inside(cx, cz, along, side, other, 5).relative(along, other < 0 ? -1 : 1).above(2);
+        put(level, box, niche, Blocks.CAVE_AIR.defaultBlockState());     // the barrel stands in a cut in the wall: room over it
+        Props.pile(level, box, niche, 1 + (int) Math.floorMod(h >> 24, 3L),
                 random.nextFloat() * 360, random, () -> switch (random.nextInt(5)) {
                     case 0, 1 -> Notes.any(Notes.CAMP, random);
                     case 2 -> Diaries.book(random);
@@ -470,7 +472,8 @@ public final class Tunnels {
                     put(level, box, floor, (r < 15 ? Blocks.MOSS_CARPET : Blocks.PALE_MOSS_CARPET).defaultBlockState());
                 } else if (!wet && !clear && r < 34) {
                     Dress.bones(level, box, floor, Town.hash(h, dx, dz, 167), true);   // what it caught, lying
-                } else if (!wet && !clear && r < 37) {
+                } else if (!wet && !clear && r < 37 && level.getBlockState(floor.below()).is(net.minecraft.tags.BlockTags.SUPPORTS_BIG_DRIPLEAF)) {
+                    // only where it can root: on pale moss or brick it would drop at the first update
                     put(level, box, floor, Blocks.BIG_DRIPLEAF.defaultBlockState()
                             .setValue(net.minecraft.world.level.block.BigDripleafBlock.FACING, Direction.from2DDataValue((int) (r & 3))));
                 }

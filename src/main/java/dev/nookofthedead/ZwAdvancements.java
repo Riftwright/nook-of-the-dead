@@ -2,6 +2,7 @@ package dev.nookofthedead;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The fallen world's advancement tab ({@code data/nookofthedead/advancement/}, off {@code nookofthedead:root}; the user,
@@ -24,12 +25,34 @@ public final class ZwAdvancements {
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 
-    /** A suppressant just brewed is marked so ({@link dev.nookofthedead.registry.ZwEffects#BREWED}). */
+    /** The stand's bottles and reagent as a brew began (the server's thread only: Pre and Post come one after the other). */
+    private static ItemStack[] before;                          // null between brews
+    private static boolean flesh;
+
+    @net.neoforged.bus.api.SubscribeEvent
+    static void onBrewing(net.neoforged.neoforge.event.brewing.PotionBrewEvent.Pre event) {
+        before = new ItemStack[3];
+        for (int i = 0; i < 3 && i < event.getLength(); i++) {
+            before[i] = event.getItem(i).copy();
+        }
+        flesh = event.getLength() > 3 && event.getItem(3).is(dev.nookofthedead.registry.ZwItems.CLEANSED_FLESH.get());
+    }
+
+    /**
+     * A suppressant just brewed from cleansed flesh is marked so ({@link dev.nookofthedead.registry.ZwEffects#BREWED}):
+     * only the bottles the brew changed, not one found and set in beside them (the review, r4: any looted one got it).
+     */
     @net.neoforged.bus.api.SubscribeEvent
     static void onBrew(net.neoforged.neoforge.event.brewing.PotionBrewEvent.Post event) {
-        for (int i = 0; i < event.getLength(); i++) {
-            if (dev.nookofthedead.registry.ZwEffects.isSuppressant(event.getItem(i))) {
-                dev.nookofthedead.registry.ZwEffects.brewed(event.getItem(i));
+        ItemStack[] was = before;
+        before = null;
+        if (was == null || !flesh) {
+            return;
+        }
+        for (int i = 0; i < was.length && i < event.getLength(); i++) {
+            ItemStack now = event.getItem(i);
+            if (was[i] != null && !ItemStack.matches(was[i], now) && dev.nookofthedead.registry.ZwEffects.isSuppressant(now)) {
+                dev.nookofthedead.registry.ZwEffects.brewed(now);
             }
         }
     }

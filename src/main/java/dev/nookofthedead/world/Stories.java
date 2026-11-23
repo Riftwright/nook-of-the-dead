@@ -18,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What happened in a building, over the building as its builder made it (1.2, the user, 2026-11-15: 「細部やバリエーション」;
@@ -150,7 +152,7 @@ public final class Stories {
         if (rooms.floors().isEmpty()) {
             return;
         }
-        Place place = new Place(level, template, origin, settings, box, seed, rooms);
+        Place place = new Place(level, template, origin, settings, box, seed, rooms, Furnish.blocks(template));
         switch (story) {
             case RANSACKED -> place.ransacked();
             case BARRICADED -> place.barricaded();
@@ -159,9 +161,12 @@ public final class Stories {
         }
     }
 
-    /** One building's story being drawn. */
+    /**
+     * One building's story being drawn. Where a wall is, and so where a thing goes, is read from the template's own blocks
+     * ({@code grid}), never the world: a wall across the chunk's edge may not be drawn yet, and every chunk must choose alike.
+     */
     private record Place(WorldGenLevel level, StructureTemplate template, BlockPos origin, StructurePlaceSettings settings, BoundingBox box,
-            long seed, Rooms rooms) {
+            long seed, Rooms rooms, Furnish.Grid grid) {
         BlockPos world(BlockPos local) {
             return StructureTemplate.calculateRelativePosition(settings, local).offset(origin);
         }
@@ -191,25 +196,42 @@ public final class Stories {
             }
         }
 
-        /** The way out from the wall beside {@code at}, if one is there; else a way from the place's number. */
-        Direction offWall(BlockPos at, long h) {
+        /** The side (in the template) of {@code local} a wall of the building's own stands on, if one does. */
+        @Nullable Direction wallSide(BlockPos local) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos behind = at.relative(side);
-                if (level.getBlockState(behind).isFaceSturdy(level, behind, side.getOpposite())) {
-                    return side.getOpposite();
+                BlockState behind = grid.get(local.relative(side));
+                if (behind != null && behind.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, side.getOpposite())) {
+                    return side;
                 }
             }
-            return Direction.from2DDataValue((int) Math.floorMod(h, 4L));
+            return null;
         }
 
-        boolean byWall(BlockPos at) {
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos behind = at.relative(side);
-                if (level.getBlockState(behind).isFaceSturdy(level, behind, side.getOpposite())) {
-                    return true;
-                }
-            }
-            return false;
+        /** The way out (in the template) from the wall beside {@code local}, if one is there; else a way from the place's number. */
+        Direction localOff(BlockPos local, long h) {
+            Direction wall = wallSide(local);
+            return wall != null ? wall.getOpposite() : Direction.from2DDataValue((int) Math.floorMod(h, 4L));
+        }
+
+        /** As {@link #localOff}, in the world. */
+        Direction offWall(BlockPos local, long h) {
+            return world(localOff(local, h));
+        }
+
+        boolean byWall(BlockPos local) {
+            return wallSide(local) != null;
+        }
+
+        boolean air(BlockPos local) {
+            BlockState s = grid.get(local);
+            return s != null && s.isAir();
+        }
+
+        /** Whether one can set something down at {@code local} by the template: one of its floors, over a full top face. */
+        boolean ground(BlockPos local) {
+            BlockState below = grid.get(local.below());
+            return rooms.under().contains(local) && below != null
+                    && below.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, Direction.UP);
         }
 
         /** {@code n} places of {@code from} picked by the lot (the same from every chunk), by walls if {@code walled} can be. */
@@ -235,20 +257,19 @@ public final class Stories {
             for (BlockPos local : pick(from, n, salt)) {
                 BlockPos at = world(local);
                 if (free(at) && level.getBlockState(at.above()).isAir()) {
-                    Markers.make(level, at, offWall(at, h(local, salt)), "[zombie " + (1 + Math.floorMod(h(local, salt) >> 4, 2L)) + "]",
+                    Markers.make(level, at, offWall(local, h(local, salt)), "[zombie " + (1 + Math.floorMod(h(local, salt) >> 4, 2L)) + "]",
                             RandomSource.create(h(local, salt ^ 0xDEADL)));
                 }
             }
         }
 
-        /** One ground-floor door broken in: its leaves gone, blood just inside it. */
+        /** One ground-floor door broken in: its leaves gone, blood just inside it (each chunk its own part of either). */
         void brokenIn(Door door, long salt) {
             BlockPos at = world(door.at());
-            if (!box.isInside(at) || !(level.getBlockState(at).getBlock() instanceof DoorBlock)) {
-                return;
+            if (box.isInside(at) && level.getBlockState(at).getBlock() instanceof DoorBlock) {
+                put(at.above(), Blocks.AIR.defaultBlockState());
+                put(at, Blocks.AIR.defaultBlockState());
             }
-            put(at.above(), Blocks.AIR.defaultBlockState());
-            put(at, Blocks.AIR.defaultBlockState());
             BlockPos in = door.at().relative(door.in());
             for (BlockPos near : BlockPos.betweenClosed(in.offset(-2, 0, -2), in.offset(2, 0, 2))) {
                 if (rooms.under().contains(near) && chance(near, salt, 700)) {
@@ -332,19 +353,30 @@ public final class Stories {
             List<BlockPos> rest = rooms.top().isEmpty() ? rooms.ground() : rooms.top();
             List<BlockPos> walled = new ArrayList<>();
             for (BlockPos local : rest) {
-                if (byWall(world(local))) {
+                if (byWall(local)) {
                     walled.add(local);
                 }
             }
             for (BlockPos local : pick(walled.isEmpty() ? rest : walled, 1, salt ^ 5)) {
                 BlockPos at = world(local);
-                Direction out = offWall(at, h(local, salt));
                 Block bed = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("straw_bed"));
-                Direction along = out.getClockWise();
+                Direction localAlong = localOff(local, h(local, salt)).getClockWise();
+                Direction along = world(localAlong);
                 BlockPos foot = at.relative(along);
-                if (free(at) && free(foot) && bed.defaultBlockState().hasProperty(BedBlock.PART)) {
-                    put(at, bed.defaultBlockState().setValue(BedBlock.FACING, along.getOpposite()).setValue(BedBlock.PART, BedPart.HEAD));
-                    put(foot, bed.defaultBlockState().setValue(BedBlock.FACING, along.getOpposite()).setValue(BedBlock.PART, BedPart.FOOT));
+                // the bed where the template has a floor for both halves; each half drawn by the chunk it is in (in one
+                // chunk, both or neither)
+                if (ground(local) && ground(local.relative(localAlong)) && bed.defaultBlockState().hasProperty(BedBlock.PART)) {
+                    boolean head = free(at);
+                    boolean tail = free(foot);
+                    if (!(box.isInside(at) && box.isInside(foot)) || head && tail) {
+                        BlockState laid = bed.defaultBlockState().setValue(BedBlock.FACING, along.getOpposite());
+                        if (head) {
+                            put(at, laid.setValue(BedBlock.PART, BedPart.HEAD));
+                        }
+                        if (tail) {
+                            put(foot, laid.setValue(BedBlock.PART, BedPart.FOOT));
+                        }
+                    }
                 }
                 BlockPos store = at.relative(along.getOpposite());
                 if (free(store)) {
@@ -371,18 +403,20 @@ public final class Stories {
                 if (chance(local, salt ^ 1, 18) && free(at)) {
                     Dress.bones(level, box, at, h(local, salt ^ 2), false);
                 }
-                // webs up in the corners: the top of the room over it, where two walls meet
+                // webs up in the corners: the top of the room over it, where two walls meet (by the template's blocks)
                 if (chance(local, salt ^ 3, 120)) {
-                    BlockPos up = at;
-                    for (int i = 0; i < 6 && box.isInside(up.above()) && level.getBlockState(up.above()).isAir(); i++) {
+                    BlockPos up = local;
+                    for (int i = 0; i < 6 && air(up.above()); i++) {
                         up = up.above();
                     }
                     int walls = 0;
                     for (Direction side : Direction.Plane.HORIZONTAL) {
-                        walls += level.getBlockState(up.relative(side)).isFaceSturdy(level, up.relative(side), side.getOpposite()) ? 1 : 0;
+                        BlockState s = grid.get(up.relative(side));
+                        walls += s != null && s.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, side.getOpposite()) ? 1 : 0;
                     }
-                    if (walls >= 2 && !up.equals(at) && level.getBlockState(up).isAir()) {
-                        put(up, Blocks.COBWEB.defaultBlockState());
+                    BlockPos web = world(up);
+                    if (walls >= 2 && !up.equals(local) && level.getBlockState(web).isAir()) {
+                        put(web, Blocks.COBWEB.defaultBlockState());
                     }
                 }
             }
@@ -394,43 +428,47 @@ public final class Stories {
             List<BlockPos> up = rooms.top().isEmpty() ? rooms.ground() : rooms.top();
             List<BlockPos> walled = new ArrayList<>();
             for (BlockPos local : up) {
-                if (byWall(world(local))) {
+                if (byWall(local)) {
                     walled.add(local);
                 }
             }
-            // the first place there is room in, in the lot's order, by a wall where one is (a place taken by what was put there
-            // is passed by)
+            // the first place with room for their kit beside it, by the template (the same from every chunk), in the lot's
+            // order, by a wall where one is; each chunk draws its own part - the body, the kit, the blood
             List<BlockPos> order = new ArrayList<>(pick(walled, walled.size(), salt));
             order.addAll(pick(up, up.size(), salt));
             for (BlockPos local : order) {
-                BlockPos at = world(local);
-                if (!box.isInside(at)) {
-                    break;                                                  // another chunk's to draw: never two bodies
-                }
-                if (!free(at) || !level.getBlockState(at.above()).isAir()) {
+                if (!ground(local)) {
                     continue;
                 }
-                Direction out = offWall(at, h(local, salt));
-                BlockPos kit = null;                                        // room for their kit beside them, or another place
+                Direction wall = wallSide(local);
+                BlockPos kitLocal = null;                                   // room for their kit beside them, or another place
                 for (Direction side : Direction.Plane.HORIZONTAL) {
-                    if (side != out.getOpposite() && free(at.relative(side))) {
-                        kit = at.relative(side);
+                    if (side != wall && ground(local.relative(side))) {
+                        kitLocal = local.relative(side);
                         break;
                     }
                 }
-                if (kit == null) {
+                if (kitLocal == null) {
                     continue;
                 }
+                BlockPos at = world(local);
+                BlockPos kit = world(kitLocal);
+                Direction out = offWall(local, h(local, salt));
                 RandomSource random = RandomSource.create(h(local, salt ^ 1));
                 ItemStack[] weapons = {new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_SPEAR), new ItemStack(Items.IRON_AXE),
                         new ItemStack(Items.CROSSBOW), new ItemStack(Items.COPPER_SWORD)};
                 ItemStack weapon = weapons[random.nextInt(weapons.length)];
                 weapon.setDamageValue(weapon.getMaxDamage() * (6 + random.nextInt(3)) / 10);
-                put(kit, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));   // the kit first: the body lies clear of it
-                if (level.getBlockEntity(kit) instanceof RandomizableContainer barrel) {
-                    barrel.setLootTable(Markers.table("stash_guard"), random.nextLong());
+                long loot = random.nextLong();                              // drawn either way: the body's random the same in both chunks
+                if (free(kit)) {
+                    put(kit, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));   // the kit first: the body lies clear of it
+                    if (level.getBlockEntity(kit) instanceof RandomizableContainer barrel) {
+                        barrel.setLootTable(Markers.table("stash_guard"), loot);
+                    }
                 }
-                Markers.remains(level, at, out, random, weapon);
+                if (free(at) && level.getBlockState(at.above()).isAir()) {
+                    Markers.remains(level, at, out, random, weapon);
+                }
                 for (BlockPos near : BlockPos.betweenClosed(local.offset(-3, 0, -3), local.offset(3, 0, 3))) {
                     if (rooms.under().contains(near)) {
                         blood(near.immutable(), salt ^ 2);

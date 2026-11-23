@@ -88,7 +88,7 @@ public final class ZwEntities {
     /** The small things the plague took: a bat that bites, sized as vanilla's; a rat, as small as a silverfish. */
     public static final Supplier<EntityType<dev.nookofthedead.entity.InfectedBat>> INFECTED_BAT = ENTITY_TYPES.register("infected_bat",
             () -> EntityType.Builder.<dev.nookofthedead.entity.InfectedBat>of(dev.nookofthedead.entity.InfectedBat::new, MobCategory.MONSTER)
-                    .sized(0.5F, 0.9F).eyeHeight(0.45F).clientTrackingRange(5).notInPeaceful()
+                    .noLootTable().sized(0.5F, 0.9F).eyeHeight(0.45F).clientTrackingRange(5).notInPeaceful()
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookOfTheDead.id("infected_bat"))));
     /**
      * The capital's crows (CapitalCrow): small, flying, ambient - brought only by their own flocking over the capital
@@ -96,16 +96,16 @@ public final class ZwEntities {
      */
     public static final Supplier<EntityType<dev.nookofthedead.entity.CapitalCrow>> CAPITAL_CROW = ENTITY_TYPES.register("capital_crow",
             () -> EntityType.Builder.<dev.nookofthedead.entity.CapitalCrow>of(dev.nookofthedead.entity.CapitalCrow::new, MobCategory.AMBIENT)
-                    .sized(0.5F, 0.45F).eyeHeight(0.3F).clientTrackingRange(10)
+                    .noLootTable().sized(0.5F, 0.45F).eyeHeight(0.3F).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookOfTheDead.id("capital_crow"))));
     /** A village's cat the plague took: a cat's size. */
     public static final Supplier<EntityType<dev.nookofthedead.entity.InfectedCat>> INFECTED_CAT = ENTITY_TYPES.register("infected_cat",
             () -> EntityType.Builder.<dev.nookofthedead.entity.InfectedCat>of(dev.nookofthedead.entity.InfectedCat::new, MobCategory.MONSTER)
-                    .sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8).notInPeaceful()
+                    .noLootTable().sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8).notInPeaceful()
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookOfTheDead.id("infected_cat"))));
     public static final Supplier<EntityType<dev.nookofthedead.entity.InfectedRat>> INFECTED_RAT = ENTITY_TYPES.register("infected_rat",
             () -> EntityType.Builder.<dev.nookofthedead.entity.InfectedRat>of(dev.nookofthedead.entity.InfectedRat::new, MobCategory.MONSTER)
-                    .sized(0.4F, 0.3F).eyeHeight(0.13F).passengerAttachments(0.2375F).clientTrackingRange(8).notInPeaceful()
+                    .noLootTable().sized(0.4F, 0.3F).eyeHeight(0.13F).passengerAttachments(0.2375F).clientTrackingRange(8).notInPeaceful()
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookOfTheDead.id("infected_rat"))));
 
     /** The sewers' mini-boss ({@link dev.nookofthedead.entity.SewerBloom}): rooted, big, drawn twice its model's size. */

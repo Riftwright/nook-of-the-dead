@@ -99,6 +99,11 @@ public final class Diaries {
         HERE.set(place == null ? Place.TOWN : place);
     }
 
+    /** Where diaries set down now on this thread are: to put back after setting another place for a while. */
+    public static Place here() {
+        return HERE.get();
+    }
+
     /** The mark on an unread diary of where it was found. */
     public static final String PLACE = "nookofthedead_place";
 

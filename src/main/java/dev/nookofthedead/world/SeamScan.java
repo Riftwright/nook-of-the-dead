@@ -155,7 +155,7 @@ public final class SeamScan {
     }
 
     static boolean isGround(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
+        return state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.MOSSY_COBBLESTONE)
                 || state.is(Blocks.SANDSTONE) || state.is(Blocks.SMOOTH_SANDSTONE) || state.is(Blocks.CLAY) || state.is(Blocks.SNOW_BLOCK)
                 || state.is(Blocks.PACKED_MUD) || state.is(Blocks.MUD) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.FARMLAND)

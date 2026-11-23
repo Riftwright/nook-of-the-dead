@@ -103,6 +103,7 @@ public final class RefugeRooms {
     static void draw(WorldGenLevel level, BlockPos under, StructurePlaceSettings settings, BoundingBox box, boolean seal) {
         RefugeRooms rooms = new RefugeRooms(level, under, settings, box);
         rooms.seal = seal;
+        Diaries.Place was = Diaries.here();                             // the institute's LAB, as Town.place set it
         Diaries.at(Diaries.Place.REFUGE);
         try {
             rooms.door(false);
@@ -116,7 +117,7 @@ public final class RefugeRooms {
             rooms.specimens();
             rooms.washroom();
         } finally {
-            Diaries.at(Diaries.Place.TOWN);
+            Diaries.at(was);
         }
     }
 
@@ -211,11 +212,18 @@ public final class RefugeRooms {
         this.set(x, y, z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
     }
 
+    /** Bottles standing, the bottles in them (an empty block of them drops nothing). */
     void bottles(int x, int y, int z) {
         long h = this.hash(x, y, z);
-        BlockState state = dev.nookworks.registry.ModBlocks.PLACED_BOTTLES.get().defaultBlockState()
-                .setValue(dev.nookworks.decor.PlacedBottlesBlock.BOTTLES, 1 + (int) Math.floorMod(h, 4L));
-        this.set(x, y, z, state);
+        CapitalRooms.bottles(this.level, this.box, this.at(x, y, z), 1 + (int) Math.floorMod(h, 4L), RandomSource.create(h));
+    }
+
+    /** A few books lying at ({@code x}, {@code y}, {@code z}), the top one's way {@code facing} (an empty pile shows nothing). */
+    void books(int x, int y, int z, Direction facing) {
+        long h = this.hash(x, y, z);
+        RandomSource random = RandomSource.create(h);
+        Props.pile(this.level, this.box, this.at(x, y, z), 1 + (int) Math.floorMod(h >> 3, 3L), this.turned(facing).toYRot(), random,
+                () -> Props.found(this.level, random));
     }
 
     void lectern(int x, int y, int z, Direction facing, ItemStack book) {
@@ -520,8 +528,7 @@ public final class RefugeRooms {
         this.bottles(43, LOW + 1, 53);
         this.bottles(46, LOW + 1, 54);
         this.set(45, LOW + 1, 53, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 4));
-        this.set(48, LOW + 1, 54, dev.nookworks.registry.ModBlocks.PLACED_BOOKS.get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        this.books(48, LOW + 1, 54, Direction.NORTH);
         Dress.brewingStand(this.level, this.box, this.at(47, LOW + 1, 53), this.hash(47, 0, 53));
         for (int z = 50; z <= 52; z++) {
             this.set(55, LOW, z, dev.nookworks.registry.ModBlocks.CRATE.get());
@@ -543,7 +550,12 @@ public final class RefugeRooms {
 
     /** A row of machines along {@code z} from {@code x0}, facing {@code facing}, a line of Energy Cable before them along {@code cableZ}. */
     void row(Block[] machines, int x0, int z, Direction facing, int cableZ) {
-        List<BlockPos> cables = new java.util.ArrayList<>();
+        Set<BlockPos> line = new HashSet<>();                               // the whole row as planned, either side of any chunk's edge
+        Set<BlockPos> placed = new HashSet<>();
+        for (int i = 0; i < machines.length; i++) {
+            line.add(this.at(x0 + i, LOW, cableZ));
+            placed.add(this.at(x0 + i, LOW, z));
+        }
         for (int i = 0; i < machines.length; i++) {
             BlockState state = machines[i].defaultBlockState();
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
@@ -551,20 +563,9 @@ public final class RefugeRooms {
             }
             this.set(x0 + i, LOW, z, state);
             BlockPos cable = this.at(x0 + i, LOW, cableZ);
-            if (this.box.isInside(cable)) {
-                this.level.setBlock(cable, dev.nookworks.registry.ModBlocks.ENERGY_CABLE.get().defaultBlockState(), 2);
-                cables.add(cable);
+            if (this.box.isInside(cable)) {                                 // joined to each other and to the machines, as set by hand
+                this.level.setBlock(cable, Refuge.cable(line, placed, cable), 2);
             }
-        }
-        java.util.List<Block> kinds = java.util.Arrays.asList(machines);
-        for (BlockPos cable : cables) {                                     // joined to each other and to the machines, as set by hand
-            BlockState state = this.level.getBlockState(cable);
-            for (Direction d : Direction.values()) {
-                Block next = this.level.getBlockState(cable.relative(d)).getBlock();
-                boolean join = next instanceof dev.nookworks.block.EnergyCableBlock || kinds.contains(next);
-                state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d), join);
-            }
-            this.level.setBlock(cable, state, 2);
         }
     }
 
@@ -588,10 +589,8 @@ public final class RefugeRooms {
             this.set(x, LOW, 44, this.stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, false));
             this.set(x, LOW, 48, this.stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false));
         }
-        this.set(11, LOW + 1, 45, dev.nookworks.registry.ModBlocks.PLACED_BOOKS.get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        this.set(15, LOW + 1, 47, dev.nookworks.registry.ModBlocks.PLACED_BOOKS.get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        this.books(11, LOW + 1, 45, Direction.SOUTH);
+        this.books(15, LOW + 1, 47, Direction.NORTH);
         this.set(13, LOW + 1, 45, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3));
         this.bottles(14, LOW + 1, 47);
         this.lectern(17, LOW, 45, Direction.WEST, Diaries.book(RandomSource.create(this.hash(17, LOW, 45))));

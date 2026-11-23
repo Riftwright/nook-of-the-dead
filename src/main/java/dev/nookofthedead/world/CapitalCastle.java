@@ -142,14 +142,14 @@ final class CapitalCastle {
         // the rock's face: grass and moss where it lies flat enough, a shrub, vines down the cliffs
         long r = Math.floorMod(Town.hash(s.seed(), x, z, 352), 1000L);
         double cover = Town.noise(s.seed(), x, z, 5.0, 353);
+        for (int y = top + 1; y <= Capital.TOP + 4; y++) {
+            set(level, box, at.set(x, y, z), Blocks.AIR.defaultBlockState());
+        }
         if (cover < 0.4) {
             set(level, box, at.set(x, top, z), (cover < 0.25 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK).defaultBlockState());
             if (r < 90) {
                 set(level, box, at.set(x, top + 1, z), (r < 30 ? Blocks.FERN : r < 60 ? Blocks.SHORT_GRASS : Blocks.SWEET_BERRY_BUSH).defaultBlockState());
             }
-        }
-        for (int y = top + 1; y <= Capital.TOP + 4; y++) {
-            set(level, box, at.set(x, y, z), Blocks.AIR.defaultBlockState());
         }
     }
 
@@ -570,7 +570,13 @@ final class CapitalCastle {
             return;
         }
         if (ground.is(Blocks.GRASS_BLOCK) && h < 160) {
-            set(level, box, at.set(x, top + 1, z), (h < 60 ? Blocks.TALL_GRASS : h < 120 ? Blocks.SHORT_GRASS : Blocks.FERN).defaultBlockState());
+            // a tall tuft both its halves, or a short one where there is no room over it
+            boolean tall = h < 60 && level.getBlockState(at.set(x, top + 2, z)).isAir();
+            set(level, box, at.set(x, top + 1, z), (tall ? Blocks.TALL_GRASS : h < 120 ? Blocks.SHORT_GRASS : Blocks.FERN).defaultBlockState());
+            if (tall) {
+                set(level, box, at.set(x, top + 2, z), Blocks.TALL_GRASS.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+            }
         } else if (h > 994) {
             Markers.remains(level, at.set(x, top + 1, z).immutable(), Direction.Plane.HORIZONTAL.getRandomDirection(random), random);
         }

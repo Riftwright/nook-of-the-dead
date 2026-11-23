@@ -69,6 +69,12 @@ public class SentryGolem extends IronGolem implements RangedAttackMob, Quiet {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    /** A guard of the place, not led off it on a lead as an iron golem can be (the review, r4). */
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
     boolean close() {
         LivingEntity target = this.getTarget();
         return target != null && this.distanceToSqr(target) < CLOSE * CLOSE;

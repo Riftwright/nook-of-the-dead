@@ -11,7 +11,8 @@
             "minecraft:entity_type": [
               "nookofthedead:mutated_zombie",
               "nookofthedead:mutated_zombie_villager",
-              "nookofthedead:mutated_husk"
+              "nookofthedead:mutated_husk",
+              "nookofthedead:thin_air_zombie"
             ]
           }
         }

@@ -136,9 +136,12 @@ public final class Terrain {
         // gone toward a mountain's top, which is its own bare rock and snow (in game: a crag sat on the summit, and the
         // snow showed only on one shoulder beside it)
         Peak peak = high <= 0 ? null : peak(seed, x, z);
-        double fade = peak == null ? 1 : Math.max(0, Math.min(1, (0.72 - peak.up(x, z)) / 0.12));
+        double fade = peak == null ? 1 : Math.max(0, Math.min(1, (0.72 - peak.up(x, z)) / 0.12));   // whole to PEAK_ROCK
         return high <= 0 ? 0 : high * room(seed, x, z) * fade;
     }
+
+    /** How far up a mountain ({@link Peak#up}) the rocks start to fade into its own bare top: gone 0.12 higher. */
+    static final double PEAK_ROCK = 0.6;
 
     /** How far from a track a rock comes down to it, the same all round. */
     static final int TAPER = 6;
@@ -406,8 +409,18 @@ public final class Terrain {
             int x = bx * Town.BLOCK + Town.BLOCK / 2 + (int) Math.floorMod(h >> 20, 15L) - 7;
             int z = bz * Town.BLOCK + Town.BLOCK / 2 + (int) Math.floorMod(h >> 30, 15L) - 7;
             Direction mouth = Direction.from2DDataValue((int) Math.floorMod(h >> 40, 4L));
+            int radius = 7 + (int) Math.floorMod(h >> 44, 3L);
+            // none high up a mountain: rock() fades its hill out from PEAK_ROCK up, and a hollow there stood roofless
+            Peak peak = peak(seed, x, z);
+            if (peak != null) {
+                for (int[] p : new int[][] {{x, z}, {x + radius + 1, z}, {x - radius - 1, z}, {x, z + radius + 1}, {x, z - radius - 1}}) {
+                    if (peak.up(p[0], p[1]) > PEAK_ROCK) {
+                        return NONE;
+                    }
+                }
+            }
             int floor = (int) Math.round(Town.height(seed, x, z));
-            return new Cave(x, z, floor, 7 + (int) Math.floorMod(h >> 44, 3L), mouth);
+            return new Cave(x, z, floor, radius, mouth);
         });
         trim();
         return found instanceof Cave cave ? cave : null;

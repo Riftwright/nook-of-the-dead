@@ -12,10 +12,12 @@ import dev.nookofthedead.registry.ZwEntities;
 import dev.nookofthedead.registry.ZwItems;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /**
  * Nook of the Dead: Nookworks' If remade as a world whose civilisation fell to a zombie plague overnight.
@@ -41,6 +43,9 @@ public final class NookOfTheDead {
         Infection.ATTACHMENT_TYPES.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.SYNCED, ZwConfig.SPEC, "nookofthedead-server.toml");
         registerGameTests(modEventBus);
+        // a dispenser throws the grenade as the item says it can (the review, r4: it only dropped them)
+        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(
+                () -> DispenserBlock.registerProjectileBehavior(ZwItems.GRENADE.get())));
     }
 
     /** The GameTests are in the dev build only (the jar leaves their package out): looked up by name, not linked. */

@@ -100,7 +100,13 @@ public final class Desert {
                 || state.is(Blocks.GRAVEL) || state.is(Blocks.MOSS_BLOCK);
     }
 
+    /** The dry earth {@link #dryField} turns its furrows with: on a field, left as it is, not made sand. */
+    private static boolean furrow(BlockState state) {
+        return state.is(Blocks.COARSE_DIRT) || state.is(Blocks.ROOTED_DIRT);
+    }
+
     /** Whether {@code state} is a plant (grass, a flower, a fern) the desert leaves nothing of. */
+
     private static boolean green(BlockState state) {
         return !state.isAir() && state.canBeReplaced() && state.getFluidState().isEmpty() && !state.is(Blocks.DEAD_BUSH);
     }
@@ -126,11 +132,13 @@ public final class Desert {
                     continue;
                 }
                 boolean building = false;
+                boolean field = false;
                 boolean onLot = false;
                 for (Town.Lot lot : plan.lots()) {
                     if (lot.covers(x, z)) {
                         onLot = true;
                         building |= lot.use() == Town.Use.BUILDING;
+                        field |= lot.use() == Town.Use.FIELD;
                     }
                 }
                 if (building) {
@@ -143,7 +151,7 @@ public final class Desert {
                 }
                 for (int y = t - 3; y <= t; y++) {
                     BlockState state = level.getBlockState(at.set(x, y, z));
-                    if (earth(state)) {
+                    if (earth(state) && !(field && furrow(state))) {     // a dry field's furrows kept (traces drew them first)
                         level.setBlock(at, (y >= t - 1 ? Blocks.SAND : Blocks.SANDSTONE).defaultBlockState(), 2);
                     }
                 }
@@ -651,7 +659,9 @@ public final class Desert {
     /** A shaft sunk into the ground: three across, a ladder down it to the depth they got to, a track to it, the cart left. */
     private static void shaft(WorldGenLevel level, Town.Lot lot, BoundingBox box, int cx, int cz, java.util.function.IntBinaryOperator ground, long h) {
         int depth = 10 + (int) Math.floorMod(h >> 10, 8L);
-        int floor = ground.applyAsInt(cx, cz);                           // the shaft's own level, its middle's ground
+        // the shaft's own level, its middle's ground as the chunk round the middle makes it: the same from every chunk
+        // (ground() falls back to the lot's corner outside its chunk's window)
+        int floor = Town.plan(level.getSeed(), cx - 8, cz - 8).top()[8][8];
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 boolean rim = Math.abs(dx) == 2 || Math.abs(dz) == 2;

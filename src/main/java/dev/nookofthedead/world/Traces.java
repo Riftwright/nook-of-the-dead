@@ -609,8 +609,9 @@ public final class Traces {
                 }
                 double heap = 1.0 - d / fall.reach();
                 int r = (int) Math.floorMod(Town.hash(lot.seed(), x, z, 203), 100L);
-                if (heap > 0.25 && level.getBlockState(at.set(x, floor + 1, z)).isAir()) {
-                    level.setBlock(at, rubble(r).defaultBlockState(), 2);
+                if (heap > 0.25 && level.getBlockState(at.set(x, floor + 1, z)).isAir()
+                        && level.getBlockState(at.set(x, floor, z)).isFaceSturdy(level, at, net.minecraft.core.Direction.UP)) {
+                    level.setBlock(at.set(x, floor + 1, z), rubble(r).defaultBlockState(), 2);
                     if (heap > 0.55 && level.getBlockState(at.set(x, floor + 2, z)).isAir()) {
                         level.setBlock(at, (r < 50 ? Blocks.COBBLESTONE_SLAB : Blocks.SPRUCE_SLAB).defaultBlockState(), 2);
                     }

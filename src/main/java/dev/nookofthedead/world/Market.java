@@ -78,7 +78,7 @@ public final class Market {
         this.level = level;
         this.lot = lot;
         this.box = box;
-        this.y0 = lot.corner().getY() - 1;                                  // the floor: the ground's own level, as a template's
+        this.y0 = lot.corner().getY();                                      // the floor: the ground's own level, as a template's
         this.turn = Arrays.stream(Rotation.values()).filter(r -> r.rotate(Direction.NORTH) == lot.front()).findFirst()
                 .orElse(lot.rotation());
     }
@@ -169,15 +169,21 @@ public final class Market {
                     }
                 }
                 // the roof: planks on beams, holes where it fell in (the rafters left), a skylight over the aisle
-                boolean fell = Town.noise(this.lot.seed(), this.at(x, 0, z).getX(), this.at(x, 0, z).getZ(), 5.0, 192) > 0.62;
                 boolean beam = (z - Z0) % 6 == 0;
-                if (!fell || beam || wall) {
+                if (this.roofed(x, z)) {
                     this.set(x, HIGH + 1, z, (beam || wall ? Blocks.SPRUCE_PLANKS : Blocks.SPRUCE_SLAB).defaultBlockState());
                 } else if (r < 50) {                                        // what fell lies under the hole
                     this.set(x, 1, z, r < 25 ? Blocks.SPRUCE_SLAB.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
                 }
             }
         }
+    }
+
+    /** Whether the roof stands over ({@code x}, {@code z}) inside the hall: on its beams and walls always, else where it did not fall. */
+    boolean roofed(int x, int z) {
+        boolean wall = x == X0 || x == X1 || z == Z0 || z == Z1;
+        boolean fell = Town.noise(this.lot.seed(), this.at(x, 0, z).getX(), this.at(x, 0, z).getZ(), 5.0, 192) > 0.62;
+        return !fell || (z - Z0) % 6 == 0 || wall;
     }
 
     /** One booth: on the west side ({@code west}) or the east, from {@code z0} four deep, what it sold. */
@@ -215,18 +221,23 @@ public final class Market {
     void goods(Trade trade, int back, int in, int front, int z0, long h) {
         RandomSource random = RandomSource.create(h);
         int z1 = z0 + 3;
+        Direction out = in > 0 ? Direction.EAST : Direction.WEST;          // off the back wall, toward the aisle
         switch (trade) {
             case BAKER -> {
-                this.set(back, 1, z0, Blocks.SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+                this.set(back, 1, z0, Blocks.SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out));
                 this.set(back, 1, z0 + 1, Blocks.HAY_BLOCK);
                 this.set(back, 2, z0 + 1, Blocks.HAY_BLOCK);
                 this.barrel(back, 1, z1, "food");
                 this.set(front, 2, z0 + 2, Blocks.DECORATED_POT);
             }
             case BUTCHER -> {
-                this.set(back, 1, z0, Blocks.SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-                for (int z = z0 + 1; z <= z1 - 1; z++) {
-                    this.set(back, 3, z, Blocks.IRON_CHAIN);
+                this.set(back, 1, z0, Blocks.SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+                for (int z = z0 + 1; z <= z1 - 1; z++) {                     // the hooks' chains, hung from the roof where it stands
+                    if (this.roofed(back, z)) {
+                        for (int up = 3; up <= HIGH; up++) {
+                            this.set(back, up, z, Blocks.IRON_CHAIN);
+                        }
+                    }
                 }
                 this.set(back + in, 1, z0 + 2, Blocks.BONE_BLOCK);
                 this.barrel(back, 1, z1, "food");
@@ -243,8 +254,7 @@ public final class Market {
                 Dress.brewingStand(this.level, this.box, this.at(back, 1, z0), h ^ 0xA9L);
                 this.set(back, 1, z0 + 1, Blocks.FLOWER_POT);
                 this.set(back, 1, z0 + 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 1));
-                this.set(front, 2, z0 + 2, dev.nookworks.registry.ModBlocks.PLACED_BOTTLES.get().defaultBlockState()
-                        .setValue(dev.nookworks.decor.PlacedBottlesBlock.BOTTLES, 1 + random.nextInt(4)));
+                CapitalRooms.bottles(this.level, this.box, this.at(front, 2, z0 + 2), 1 + random.nextInt(4), random);
                 this.barrel(back, 1, z1, "medical");
             }
             case SMITH -> {
@@ -256,7 +266,7 @@ public final class Market {
                 this.barrel(back, 1, z1, "tools");
             }
             case TAILOR -> {
-                this.set(back, 1, z0, Blocks.LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+                this.set(back, 1, z0, Blocks.LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out));
                 this.set(back, 1, z0 + 1, Blocks.WOOL.white());
                 this.set(back, 2, z0 + 1, Blocks.WOOL.lightGray());
                 this.set(back, 1, z0 + 2, Blocks.WOOL.brown());
@@ -284,8 +294,8 @@ public final class Market {
                         stand.setBook(Diaries.book(RandomSource.create(h ^ 0xB00CL)));
                     }
                 }
-                this.set(front, 2, z0 + 2, dev.nookworks.registry.ModBlocks.PLACED_BOOKS.get().defaultBlockState()
-                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                Props.pile(this.level, this.box, this.at(front, 2, z0 + 2), 1 + random.nextInt(3), this.turn.rotate(Direction.NORTH).toYRot(),
+                        random, () -> Props.found(this.level, random));
             }
             case POTTER -> {
                 for (int z = z0; z <= z0 + 2; z++) {
@@ -300,7 +310,7 @@ public final class Market {
                 for (int z = z0; z <= z1; z++) {
                     this.set(back, 1, z, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
                     if (z != z1) {
-                        this.set(back, 2, z, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.EAST));
+                        this.set(back, 2, z, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, out));
                     }
                 }
                 this.set(back + in, 1, z0 + 1, Blocks.STRIPPED_OAK_LOG);

@@ -249,7 +249,12 @@ final class CapitalStory {
                     }
                 }
                 case 3 -> {                                                    // the chancery: shelves of records
-                    if (byWall && r < 760) {
+                    if (one(kf, -9) && one(kl, 0)) {
+                        // the hearth the petitions went into, and their ash (before the shelves, so it is always there)
+                        set(level, box, at.set(x, y, z), Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
+                    } else if (one(kf, -8) && Math.abs(kl) < 1.6) {
+                        set(level, box, at.set(x, y, z), Blocks.CARPET.lightGray().defaultBlockState());
+                    } else if (byWall && r < 760) {
                         // the records to the ceiling, some shelves of the bound sort, some of the ledgers in their slots
                         Direction into = CapitalCastleRooms.into(s, kf, kl);
                         for (int k = 0; k < 3; k++) {
@@ -276,11 +281,6 @@ final class CapitalStory {
                     } else if (one(kf, 1) && one(kl, 2)) {
                         set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.CHAIRS.get("dark_oak").get().defaultBlockState()
                                 .setValue(BlockStateProperties.HORIZONTAL_FACING, CapitalCastle.forward(s).getOpposite()));
-                    } else if (one(kf, -9) && one(kl, 0)) {
-                        // the hearth the petitions went into, and their ash
-                        set(level, box, at.set(x, y, z), Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
-                    } else if (one(kf, -8) && Math.abs(kl) < 1.6) {
-                        set(level, box, at.set(x, y, z), Blocks.CARPET.lightGray().defaultBlockState());
                     }
                 }
                 case 4 -> courtRoom(level, s, x, y, z, kf, kl, byWall, r, box, at, random);   // the room where he gave audience
@@ -288,8 +288,8 @@ final class CapitalStory {
                     if (one(kf, 6) && one(kl, -8)) {
                         // at the foot of the last ladder, under the shut hatch: the one who came up with the key, knocking
                         set(level, box, at.set(x, y, z), ZombieMarkerBlock.of(1, false));
-                    } else if (!byWall) {
-                        // the household's chapel: benches either side of the aisle, the altar at the back
+                    } else if (!byWall || kf < -7.5 && Math.abs(kl) <= 7.5) {
+                        // the household's chapel: benches either side of the aisle, the altar at the back (the back wall's row)
                         CapitalCastleRooms.chapelFloor(level, s, x, z, kf + 12, kl, y - 1, box, at, random);   // its altar the row by the back wall
                     }
                 }

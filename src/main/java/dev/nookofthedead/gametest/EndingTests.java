@@ -62,10 +62,13 @@ final class EndingTests {
         test("the_plague_is_not_bottled", helper -> {
             check(helper, dev.nookofthedead.registry.ZwEntities.VANDAL.get().builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES),
                     "the Vandal a boss");
-            for (var type : java.util.List.of(dev.nookofthedead.registry.ZwEntities.MUTATED_ZOMBIE.get(),
-                    dev.nookofthedead.registry.ZwEntities.THIN_AIR_ZOMBIE.get(), dev.nookofthedead.registry.ZwEntities.ZOMBIE_COW.get(),
-                    dev.nookofthedead.registry.ZwEntities.VANDAL.get())) {
-                check(helper, type.builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.CAPTURING_NOT_SUPPORTED), "not to be bottled: " + type);
+            // every creature of ours, the grenade aside (the review, 2026-11-23: the Sentry Golem and the remains were left out)
+            for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+                var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                if (!id.getNamespace().equals(dev.nookofthedead.NookOfTheDead.MODID) || type == dev.nookofthedead.registry.ZwEntities.GRENADE.get()) {
+                    continue;
+                }
+                check(helper, type.builtInRegistryHolder().is(net.neoforged.neoforge.common.Tags.EntityTypes.CAPTURING_NOT_SUPPORTED), "not to be bottled: " + id);
             }
             helper.succeed();
         });

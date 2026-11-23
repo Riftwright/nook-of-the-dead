@@ -176,15 +176,16 @@ public final class Refuge {
             if (level.getBlockEntity(note) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern) {
                 lectern.setBook(note());
             }
-            // a light left beside it for whoever came: a barrel, candles lit on it (the visual review, 2026-10-19)
-            BlockPos stand = StructureTemplate.calculateRelativePosition(settings, CANDLES).offset(under);
-            if (box.isInside(stand) && level.getBlockState(stand).isAir() && level.getBlockState(stand.above()).isAir()) {
-                level.setBlock(stand, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.BarrelBlock.FACING, net.minecraft.core.Direction.UP), 2);
-                level.setBlock(stand.above(), net.minecraft.world.level.block.Blocks.CANDLE.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 3)
-                        .setValue(net.minecraft.world.level.block.CandleBlock.LIT, true), 2);
-            }
+        }
+        // a light left beside it for whoever came: a barrel, candles lit on it (the visual review, 2026-10-19); its own
+        // chunk's to set, when the note's is another
+        BlockPos stand = StructureTemplate.calculateRelativePosition(settings, CANDLES).offset(under);
+        if (box.isInside(stand) && level.getBlockState(stand).isAir() && level.getBlockState(stand.above()).isAir()) {
+            level.setBlock(stand, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.BarrelBlock.FACING, net.minecraft.core.Direction.UP), 2);
+            level.setBlock(stand.above(), net.minecraft.world.level.block.Blocks.CANDLE.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 3)
+                    .setValue(net.minecraft.world.level.block.CandleBlock.LIT, true), 2);
         }
         if (box.isInside(chest) && level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity stash) {
             Ascent.Site site = Ascent.site(level.getSeed());
@@ -410,6 +411,21 @@ public final class Refuge {
     }
 
     /**
+     * An Energy Cable at {@code at} joined on each side where the plan has another of {@code cables} or one of
+     * {@code machines}: worked out from the plan, not read from the world, so a line cut by a chunk's edge is joined
+     * the same whichever side is made first.
+     */
+    static net.minecraft.world.level.block.state.BlockState cable(java.util.Set<BlockPos> cables, java.util.Set<BlockPos> machines, BlockPos at) {
+        net.minecraft.world.level.block.state.BlockState state = dev.nookworks.registry.ModBlocks.ENERGY_CABLE.get().defaultBlockState();
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            BlockPos next = at.relative(d);
+            state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d),
+                    cables.contains(next) || machines.contains(next));
+        }
+        return state;
+    }
+
+    /**
      * The machine hall's empty north half made a workshop (the user, 2026-10-20: the refuge's circuit "もっとゴージャス", and
      * there "好きな機械を置きまくっていい"): along its north wall, between the two ways in, Nookworks' machines of 1.1 and
      * before - two Generators and a third at the end, Electric Furnaces, Crushers, Compressors, a Printing Press, a Repair
@@ -427,7 +443,12 @@ public final class Refuge {
                 dev.nookworks.registry.ModBlocks.PRINTING_PRESS.get(), dev.nookworks.registry.ModBlocks.REPAIR_BOX.get(),
                 dev.nookworks.registry.ModRecycling.RECYCLER.get(), dev.nookworks.registry.ModRecycling.RECYCLER.get(),
                 dev.nookworks.registry.ModBlocks.GENERATOR.get()};
-        java.util.List<BlockPos> cables = new java.util.ArrayList<>();
+        java.util.Set<BlockPos> line = new java.util.HashSet<>();           // the whole row as planned, either side of any chunk's edge
+        java.util.Set<BlockPos> machines = new java.util.HashSet<>();
+        for (int i = 0; i < row.length; i++) {
+            line.add(StructureTemplate.calculateRelativePosition(settings, new BlockPos(34 + i, 2, 49)).offset(under));
+            machines.add(StructureTemplate.calculateRelativePosition(settings, new BlockPos(34 + i, 2, 48)).offset(under));
+        }
         for (int i = 0; i < row.length; i++) {
             BlockPos at = StructureTemplate.calculateRelativePosition(settings, new BlockPos(34 + i, 2, 48)).offset(under);
             net.minecraft.world.level.block.state.BlockState state = row[i].defaultBlockState();
@@ -442,22 +463,9 @@ public final class Refuge {
                 }
             }
             BlockPos cable = StructureTemplate.calculateRelativePosition(settings, new BlockPos(34 + i, 2, 49)).offset(under);
-            if (box.isInside(cable) && level.getBlockState(cable).isAir()) {
-                level.setBlock(cable, dev.nookworks.registry.ModBlocks.ENERGY_CABLE.get().defaultBlockState(), 2);
-                cables.add(cable);
+            if (box.isInside(cable) && level.getBlockState(cable).isAir()) {   // joined to each other and to the machines, as set by hand
+                level.setBlock(cable, cable(line, machines, cable), 2);
             }
-        }
-        for (BlockPos cable : cables) {                                     // joined to each other and to the machines, as set by hand
-            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(cable);
-            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
-                net.minecraft.world.level.block.state.BlockState next = level.getBlockState(cable.relative(d));
-                boolean join = next.getBlock() instanceof dev.nookworks.block.EnergyCableBlock
-                        || java.util.Arrays.asList(row).contains(next.getBlock())
-                        && !(next.getBlock() instanceof dev.nookworks.recycling.RecyclerBlock
-                        && next.getValue(dev.nookworks.recycling.RecyclerBlock.HALF) != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
-                state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d), join);
-            }
-            level.setBlock(cable, state, 2);
         }
         BlockPos coal = StructureTemplate.calculateRelativePosition(settings, new BlockPos(33, 2, 48)).offset(under);
         if (box.isInside(coal) && level.getBlockState(coal).isAir()) {

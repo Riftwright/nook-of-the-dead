@@ -336,15 +336,22 @@ final class CapitalRooms {
                 set(level, box, at.set(x, y, z), ModBlocks.UNLIT_LANTERN.get().defaultBlockState().setValue(BlockStateProperties.HANGING, true));
             } else if (r < 18 && anyWall(h, 0, 0) != null) {
                 set(level, box, at.set(x, y, z), Blocks.COBWEB.defaultBlockState());
-            } else if (room == Room.LIVING && r >= 900 && r < 940 && r % 5 != 4 && box.isInside(at.set(x, y, z)) && level.getBlockState(at).isAir()) {
+            } else if (room == Room.LIVING && r >= 900 && r < 940 && r % 5 != 4 && box.isInside(at.set(x, y, z))) {
                 Direction hung = sharedWall(h, 0, 0);
-                BlockPos behind = hung == null ? null : at.relative(hung);
-                if (hung != null && box.isInside(behind) && level.getBlockState(behind).isFaceSturdy(level, behind, hung.getOpposite())) {
-                    // the clock on the wall, stopped (an item frame with a clock in it); silent as it is put up, off the game's thread
-                    var frame = new net.minecraft.world.entity.decoration.ItemFrame(level.getLevel(), at.immutable(), hung.getOpposite());
-                    frame.setSilent(true);
-                    frame.setItem(new ItemStack(Items.CLOCK), false);
-                    level.addFreshEntity(frame);
+                BlockPos spot = at.immutable();
+                BlockPos behind = hung == null ? null : spot.relative(hung);
+                if (hung != null && box.isInside(behind)) {
+                    // looked at once the chunk is drawn: the wall behind may be a column drawn after this one
+                    CapitalDraw.hang(() -> {
+                        if (!level.getBlockState(spot).isAir() || !level.getBlockState(behind).isFaceSturdy(level, behind, hung.getOpposite())) {
+                            return;
+                        }
+                        // the clock on the wall, stopped (an item frame with a clock in it); silent as it is put up, off the game's thread
+                        var frame = new net.minecraft.world.entity.decoration.ItemFrame(level.getLevel(), spot, hung.getOpposite());
+                        frame.setSilent(true);
+                        frame.setItem(new ItemStack(Items.CLOCK), false);
+                        level.addFreshEntity(frame);
+                    });
                 }
             }
         }
@@ -501,7 +508,8 @@ final class CapitalRooms {
                     // or a small picture over it, now and then in a frame (1.2: the reviews' "posters", Nookworks 1.7's frames)
                     Direction hung = sharedWall(h, 0, 0);
                     if (hung != null) {
-                        Furnish.picture(level, box, here.above(), hung.getOpposite(), r >> 4);
+                        BlockPos pic = here.above();
+                        CapitalDraw.hang(() -> Furnish.picture(level, box, pic, hung.getOpposite(), r >> 4));   // once its wall is drawn
                     }
                 }
             }

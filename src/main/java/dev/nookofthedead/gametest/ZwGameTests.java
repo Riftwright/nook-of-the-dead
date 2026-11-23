@@ -45,6 +45,7 @@ public final class ZwGameTests {
         SensesTests.register();
         RegionTests.register();
         RegionTests.underground();
+        RegionTests.overgrowth();
         BossTests.register();
         ShelterTests.register();
         PropsTests.register();

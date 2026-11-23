@@ -45,7 +45,13 @@ final class CapitalOutside {
         if (c.kind() == Capital.Kind.BERM) {
             set(level, box, at.set(x, ground, z), Blocks.GRASS_BLOCK.defaultBlockState());
             if (h < 120) {
-                set(level, box, at.set(x, ground + 1, z), (h < 40 ? Blocks.TALL_GRASS : Blocks.SHORT_GRASS).defaultBlockState());
+                // a tall tuft both its halves, or a short one where there is no room over it
+                boolean tall = h < 40 && level.getBlockState(at.set(x, ground + 2, z)).isAir();
+                set(level, box, at.set(x, ground + 1, z), (tall ? Blocks.TALL_GRASS : Blocks.SHORT_GRASS).defaultBlockState());
+                if (tall) {
+                    set(level, box, at.set(x, ground + 2, z), Blocks.TALL_GRASS.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+                            net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+                }
             } else if (h < 140) {
                 set(level, box, at.set(x, ground + 1, z), Blocks.COBBLESTONE.defaultBlockState());      // fallen from the wall
             }

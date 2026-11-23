@@ -520,8 +520,11 @@ public final class FilmCamera {
 
     /** How clear the If's air is now, for {@code CuredSky}: by the film while the ending plays, else by the cure. */
     public static float fogClear(float partial) {
+        if (kind != Film.Kind.ENDING || !playing()) {
+            return Cure.clientCured ? 1 : 0;                     // no film's shot worked out for nothing, each frame
+        }
         View v = view(partial);
-        if (v != null && kind == Film.Kind.ENDING) {
+        if (v != null) {
             return v.fogClear();
         }
         return Cure.clientCured ? 1 : 0;

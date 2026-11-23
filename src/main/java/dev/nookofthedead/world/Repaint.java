@@ -100,7 +100,7 @@ public final class Repaint implements StructureProcessor {
                 turn(swaps, WOODS, WOOD_PARTS, w -> TONES.get(Math.max(0, Math.min(TONES.size() - 1, TONES.indexOf(w) + step))));
             }
             if (colours >= 2) {
-                int by = colours * 3 - 4;                                  // 2, 5, 8: a turn that moves every colour
+                int by = colours * 2 - 1;                                  // 3, 5, 7: odd, so every colour moves
                 turn(swaps, COLOURS, COLOUR_PARTS, c -> COLOURS.get((COLOURS.indexOf(c) + by) % COLOURS.size()));
             }
         }

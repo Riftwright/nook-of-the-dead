@@ -245,13 +245,20 @@ public final class Film {
     /** The server stopping: everyone watching put back before they are saved (else saved floating, far off). */
     @SubscribeEvent
     static void onStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        boolean ending = false;
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             Session session = SESSIONS.remove(player.getUUID());
             if (session != null) {
                 restore(player, session);
+                ending |= session.kind == Kind.ENDING;
             }
         }
         SESSIONS.clear();
+        // quit mid-ending: what it was to do done, as on Esc (the review, r4: the vessel was saved full in a cured If)
+        ServerLevel there = event.getServer().getLevel(dev.nookworks.ifworld.IfWorld.KEY);
+        if (ending && there != null) {
+            Ending.skipped(there);
+        }
         Ending.forget(event.getServer());
     }
 

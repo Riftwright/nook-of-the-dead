@@ -3,6 +3,9 @@
     "#minecraft:leaves",
     "#minecraft:wool",
     "#minecraft:beds",
+    "#minecraft:wool_slabs",
+    "#minecraft:wool_stairs",
+    "minecraft:straw_bed",
     "minecraft:glass",
     "minecraft:glass_pane",
     {

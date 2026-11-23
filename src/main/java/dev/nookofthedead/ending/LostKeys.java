@@ -85,10 +85,13 @@ public final class LostKeys extends SavedData {
             return;
         }
         BlockPos at = v.south();                                  // before the console, where one stands to use it
-        ItemEntity key = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
-                new ItemStack(ZwItems.LAUNCH_KEY.get(), keys.lost), 0, 0, 0);
-        key.setPickUpDelay(10);
-        level.addFreshEntity(key);
+        int max = new ItemStack(ZwItems.LAUNCH_KEY.get()).getMaxStackSize();
+        for (int left = keys.lost; left > 0; left -= max) {      // no stack past what one can hold
+            ItemEntity key = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
+                    new ItemStack(ZwItems.LAUNCH_KEY.get(), Math.min(left, max)), 0, 0, 0);
+            key.setPickUpDelay(10);
+            level.addFreshEntity(key);
+        }
         NookOfTheDead.LOGGER.info("{} lost launch key(s) set down again before the console at {}", keys.lost, at);
         keys.lost = 0;
         keys.setDirty();

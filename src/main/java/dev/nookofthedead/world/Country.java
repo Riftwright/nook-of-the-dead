@@ -204,7 +204,8 @@ public final class Country {
         double woods = Town.noise(seed, x, z, 55.0, 107) * 0.8 + Town.noise(seed, x, z, 13.0, 117) * 0.2;
         int trees = woods > 0.55 ? WOODS : woods > 0.42 ? EDGE : OPEN;
         boolean inside = x - box.minX() >= 2 && box.maxX() - x >= 2 && z - box.minZ() >= 2 && box.maxZ() - z >= 2;
-        if (r >= 994 && inside && woods > 0.42) {                          // a tree fallen long ago, mossy
+        // it runs on +x or +z, up to four long: room for all of it in this chunk
+        if (r >= 994 && inside && box.maxX() - x >= 3 && box.maxZ() - z >= 3 && woods > 0.42) {   // a tree fallen long ago, mossy
             fallen(level, seed, x, z, t, at);
             return;
         }
@@ -232,7 +233,9 @@ public final class Country {
             }
             return;
         }
-        if (!ground.is(net.minecraft.tags.BlockTags.DIRT)) {
+        // grass, dirt, moss and mud: since 26.3 the game's dirt tag no longer holds the grass block, and this read every
+        // grass block as bare (the user, 2026-11-22: the open country with nothing growing on it)
+        if (!ground.is(net.minecraft.tags.BlockTags.SUBSTRATE_OVERWORLD)) {
             return;                                                      // nothing grows on stone or a path
         }
         // the tall growth in thickets, not everywhere (the user, 2026-10-16: some cover for the dead to come out of
@@ -273,9 +276,11 @@ public final class Country {
         for (int i = 0; i < length; i++) {
             int lx = x + (alongX ? i : 0);
             int lz = z + (alongX ? 0 : i);
-            if (!level.getBlockState(at.set(lx, t + 1, lz)).canBeReplaced()) {
-                return;
+            if (!level.getBlockState(at.set(lx, t, lz)).isFaceSturdy(level, at, Direction.UP)
+                    || !level.getBlockState(at.set(lx, t + 1, lz)).canBeReplaced()) {
+                return;                                                  // the ground falls away or rises there: not lying on it
             }
+
         }
         for (int i = 0; i < length; i++) {
             int lx = x + (alongX ? i : 0);
@@ -294,7 +299,7 @@ public final class Country {
             return;
         }
         int r = (int) Math.floorMod(Town.hash(seed, x, z, 110), 1000);
-        if (!level.getBlockState(at.set(x, t, z)).is(net.minecraft.tags.BlockTags.DIRT)) {
+        if (!level.getBlockState(at.set(x, t, z)).is(net.minecraft.tags.BlockTags.SUBSTRATE_OVERWORLD)) {
             return;                                                      // the desert's sand, a path: no meadow grass on it
         }
         if (r < (thicket(seed, x, z) ? 700 : 90)) {

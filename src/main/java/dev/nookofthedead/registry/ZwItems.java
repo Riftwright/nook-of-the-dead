@@ -2,6 +2,8 @@ package dev.nookofthedead.registry;
 
 import dev.nookofthedead.NookOfTheDead;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -71,10 +73,17 @@ public final class ZwItems {
     public static final DeferredItem<SpawnEggItem> INFECTED_SCORPION_SPAWN_EGG = ITEMS.registerItem("infected_scorpion_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.INFECTED_SCORPION.get()));
 
+    private static ResourceKey<CreativeModeTab> tab(String namespace, String path) {
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(namespace, path));
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.nookofthedead"))
-                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    // After Nookworks' four tabs and Nook Technology's, not between them: NeoForge sorts tabs with the same
+                    // constraint by path first, so "main" alone landed between nookworks:kitchen and nookworks:workshop.
+                    // Tabs of mods not installed are skipped.
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS, tab("nookworks", "posters"), tab("nooktech", "main"))
                     .icon(() -> ZwEffects.bottle(Items.POTION))
                     .displayItems((parameters, output) -> {
                         output.accept(ZwEffects.bottle(Items.POTION));

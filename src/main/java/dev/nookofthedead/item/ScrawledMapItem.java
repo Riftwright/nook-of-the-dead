@@ -45,6 +45,9 @@ public class ScrawledMapItem extends Item {
         ItemStack map = MapItem.create(server, site.getX(), site.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(server, map);
         MapItemSavedData.addTargetDecoration(map, site, "+", MapDecorationTypes.RED_X);
+        if (player instanceof net.minecraft.server.level.ServerPlayer marker) {
+            dev.nookofthedead.ZwAdvancements.quest(marker, "map_marked");     // the quest book's, 2026-11-29
+        }
         map.set(DataComponents.ITEM_NAME, Component.translatable("item.nookofthedead.institute_map"));
         level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
         ItemStack held = player.getItemInHand(hand);

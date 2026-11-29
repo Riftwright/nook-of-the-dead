@@ -41,11 +41,14 @@ public final class NookOfTheDead {
         ZwItems.TABS.register(modEventBus);
         ZwEntities.ENTITY_TYPES.register(modEventBus);
         Infection.ATTACHMENT_TYPES.register(modEventBus);
+        ZwStats.STATS.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.SYNCED, ZwConfig.SPEC, "nookofthedead-server.toml");
         registerGameTests(modEventBus);
         // a dispenser throws the grenade as the item says it can (the review, r4: it only dropped them)
-        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(
-                () -> DispenserBlock.registerProjectileBehavior(ZwItems.GRENADE.get())));
+        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
+            DispenserBlock.registerProjectileBehavior(ZwItems.GRENADE.get());
+            ZwStats.formatters();
+        }));
     }
 
     /** The GameTests are in the dev build only (the jar leaves their package out): looked up by name, not linked. */

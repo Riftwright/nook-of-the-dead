@@ -232,6 +232,11 @@ public final class Mind {
         }
         if (prey == null || this.unseen > 40) {
             this.lead(at);
+            // sent off by a thing thrown to land away from the one who threw it (the quest book's decoy, 2026-11-29)
+            if (cause instanceof net.minecraft.world.entity.projectile.Projectile thrown && !(cause instanceof dev.nookofthedead.entity.Grenade)
+                    && thrown.getOwner() instanceof net.minecraft.server.level.ServerPlayer thrower) {
+                dev.nookofthedead.ZwAdvancements.quest(thrower, "decoy");
+            }
         }
     }
 
@@ -289,6 +294,9 @@ public final class Mind {
                 this.climbedFrom = this.mob.getY();
                 this.unreached = 1;
             } else if (++this.unreached > GIVES_UP) {
+                if (prey instanceof net.minecraft.server.level.ServerPlayer up && prey.getY() - this.mob.getY() >= 5) {
+                    dev.nookofthedead.ZwAdvancements.quest(up, "lost_them_up_high");
+                }
                 this.mob.setTarget(null);
                 this.lastPrey = null;
                 this.unreached = 0;
@@ -303,6 +311,9 @@ public final class Mind {
         }
     }
 
+    /** The tag on a screamer that has screamed: one killed without it was silenced ({@link dev.nookofthedead.Quests}). */
+    public static final String SCREAMED = "nookofthedead.screamed";
+
     /** How far a scream carries: every one of them within it comes. */
     public static final double SCREAM_REACH = 48.0;
 
@@ -311,6 +322,7 @@ public final class Mind {
      * {@link #SCREAM_REACH} not after someone already is after {@code prey} now, wherever they stood. How many came, for tests.
      */
     public int scream(ServerLevel level, Player prey) {
+        this.mob.addTag(SCREAMED);
         this.mob.getNavigation().stop();
         level.playSound(null, this.mob.blockPosition(), SoundEvents.GHAST_HURT, net.minecraft.sounds.SoundSource.HOSTILE, 3.0F, 0.55F);
         level.playSound(null, this.mob.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_AMBIENT, net.minecraft.sounds.SoundSource.HOSTILE, 3.0F, 1.6F);

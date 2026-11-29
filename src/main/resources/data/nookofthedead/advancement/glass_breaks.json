@@ -1,0 +1,26 @@
+{
+  "parent": "nookofthedead:root",
+  "criteria": {
+    "awarded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:glass_pane"
+    },
+    "title": {
+      "translate": "advancements.nookofthedead.glass_breaks.title"
+    },
+    "description": {
+      "translate": "advancements.nookofthedead.glass_breaks.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "awarded"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

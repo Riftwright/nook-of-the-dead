@@ -15,12 +15,15 @@
     "description": {
       "translate": "advancements.nookofthedead.close_call.description"
     },
-    "frame": "goal"
+    "frame": "challenge"
   },
   "requirements": [
     [
       "awarded"
     ]
   ],
+  "rewards": {
+    "experience": 100
+  },
   "sends_telemetry_event": false
 }

@@ -228,7 +228,14 @@ public class SmashMirrorGoal extends Goal {
         level.destroyBlockProgress(by != null ? by.getId() : 0, at, -1);
         level.playSound(null, at, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 2.0F, 0.6F);
         if (state.is(ModTravel.IF_MIRROR.get())) {
+            // the way home (the one mirror over there): everyone over there has lost it (the quest book's, 2026-11-29)
+            boolean home = at.equals(dev.nookworks.ifworld.IfWorld.get(level.getServer()).ifMirror())
+                    || at.below().equals(dev.nookworks.ifworld.IfWorld.get(level.getServer()).ifMirror());
             for (ServerPlayer player : level.players()) {
+                if (home && player.isAlive()) {
+                    dev.nookofthedead.ZwAdvancements.award(player, "glass_breaks");
+                    player.setData(dev.nookofthedead.Quests.MIRROR_LOST, true);
+                }
                 if (player.blockPosition().distSqr(at) > 32 * 32) {   // nearer, the smash itself is heard
                     player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.GLASS_BREAK),
                             SoundSource.AMBIENT, player.getX(), player.getY() + 8, player.getZ(), 0.35F, 0.5F, level.getRandom().nextLong()));

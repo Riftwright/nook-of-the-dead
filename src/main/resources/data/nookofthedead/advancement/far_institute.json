@@ -1,0 +1,25 @@
+{
+  "parent": "nookofthedead:vandal",
+  "criteria": {
+    "awarded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lodestone"
+    },
+    "title": {
+      "translate": "advancements.nookofthedead.far_institute.title"
+    },
+    "description": {
+      "translate": "advancements.nookofthedead.far_institute.description"
+    }
+  },
+  "requirements": [
+    [
+      "awarded"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

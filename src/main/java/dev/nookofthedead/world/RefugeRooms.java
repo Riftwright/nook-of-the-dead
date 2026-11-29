@@ -121,6 +121,34 @@ public final class RefugeRooms {
         }
     }
 
+    /**
+     * Whether the way into the refuge near {@code near}, once open, has been shut again by hand: every block of its plug's
+     * place solid and none the dead break - and none of the bulkhead's own, so it is not the plug as it first stood (the
+     * quest book's, 2026-11-29).
+     */
+    static boolean shutAgain(ServerLevel level, BlockPos near) {
+        int bx = Math.floorDiv(near.getX(), Town.BLOCK);
+        int bz = Math.floorDiv(near.getZ(), Town.BLOCK);
+        Town.Lot lot = Town.lots(level.getSeed(), bx, bz).stream().filter(l -> l.building().map(Town.INSTITUTE::equals).orElse(false))
+                .findFirst().orElse(null);
+        StructureTemplate deep = level.getServer().getStructureTemplateManager().get(Town.INSTITUTE_DEEP).orElse(null);
+        if (lot == null || deep == null) {
+            return false;
+        }
+        RefugeRooms rooms = new RefugeRooms(level, Town.deepOrigin(lot, deep),
+                new StructurePlaceSettings().setRotation(lot.rotation()).setMirror(lot.mirror()), BoundingBox.infinite());
+        for (int x = PLUG.minX(); x <= PLUG.maxX(); x++) {
+            for (int y = PLUG.minY(); y <= PLUG.maxY(); y++) {
+                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(rooms.at(x, y, PLUG.minZ()));
+                if (!state.isCollisionShapeFullBlock(level, rooms.at(x, y, PLUG.minZ())) || state.is(dev.nookofthedead.registry.ZwTags.SOFT)
+                        || state.is(dev.nookofthedead.registry.ZwTags.FRAGILE) || state.is(dev.nookofthedead.registry.ZwBlocks.BULKHEAD.get())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     // --- where things go -------------------------------------------------------------------------------------------------
 
     BlockPos at(int x, int y, int z) {

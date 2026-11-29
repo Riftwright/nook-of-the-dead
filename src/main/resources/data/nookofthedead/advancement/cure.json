@@ -1,0 +1,26 @@
+{
+  "parent": "nookofthedead:sky_base",
+  "criteria": {
+    "awarded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nookofthedead:launch_key"
+    },
+    "title": {
+      "translate": "advancements.nookofthedead.cure.title"
+    },
+    "description": {
+      "translate": "advancements.nookofthedead.cure.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "awarded"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,263 @@
+{
+  "parent": "nookofthedead:first_kill",
+  "criteria": {
+    "mutated_zombie": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:mutated_zombie"
+          }
+        }
+      }
+    },
+    "mutated_zombie_villager": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:mutated_zombie_villager"
+          }
+        }
+      }
+    },
+    "mutated_husk": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:mutated_husk"
+          }
+        }
+      }
+    },
+    "mutated_zombie_horse": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:mutated_zombie_horse"
+          }
+        }
+      }
+    },
+    "zombie_cow": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:zombie_cow"
+          }
+        }
+      }
+    },
+    "zombie_wolf": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:zombie_wolf"
+          }
+        }
+      }
+    },
+    "infected_cat": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:infected_cat"
+          }
+        }
+      }
+    },
+    "infected_rat": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:infected_rat"
+          }
+        }
+      }
+    },
+    "infected_bat": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:infected_bat"
+          }
+        }
+      }
+    },
+    "infected_camel": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:infected_camel"
+          }
+        }
+      }
+    },
+    "infected_scorpion": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:infected_scorpion"
+          }
+        }
+      }
+    },
+    "capital_crow": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:capital_crow"
+          }
+        }
+      }
+    },
+    "sewer_bloom": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:sewer_bloom"
+          }
+        }
+      }
+    },
+    "thin_air_zombie": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:thin_air_zombie"
+          }
+        }
+      }
+    },
+    "sentry_golem": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:sentry_golem"
+          }
+        }
+      }
+    },
+    "vandal": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "nookofthedead:vandal"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:zombie_head"
+    },
+    "title": {
+      "translate": "advancements.nookofthedead.bestiary.title"
+    },
+    "description": {
+      "translate": "advancements.nookofthedead.bestiary.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "mutated_zombie"
+    ],
+    [
+      "mutated_zombie_villager"
+    ],
+    [
+      "mutated_husk"
+    ],
+    [
+      "mutated_zombie_horse"
+    ],
+    [
+      "zombie_cow"
+    ],
+    [
+      "zombie_wolf"
+    ],
+    [
+      "infected_cat"
+    ],
+    [
+      "infected_rat"
+    ],
+    [
+      "infected_bat"
+    ],
+    [
+      "infected_camel"
+    ],
+    [
+      "infected_scorpion"
+    ],
+    [
+      "capital_crow"
+    ],
+    [
+      "sewer_bloom"
+    ],
+    [
+      "thin_air_zombie"
+    ],
+    [
+      "sentry_golem"
+    ],
+    [
+      "vandal"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  },
+  "sends_telemetry_event": false
+}

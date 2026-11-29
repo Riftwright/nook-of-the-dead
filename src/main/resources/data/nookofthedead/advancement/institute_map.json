@@ -1,15 +1,8 @@
 {
-  "parent": "nookofthedead:first_dose",
+  "parent": "nookofthedead:root",
   "criteria": {
-    "has": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "nookofthedead:scrawled_map"
-          }
-        ]
-      }
+    "awarded": {
+      "trigger": "minecraft:impossible"
     }
   },
   "display": {
@@ -25,7 +18,7 @@
   },
   "requirements": [
     [
-      "has"
+      "awarded"
     ]
   ],
   "sends_telemetry_event": false

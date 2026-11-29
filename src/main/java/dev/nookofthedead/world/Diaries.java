@@ -222,6 +222,13 @@ public final class Diaries {
             List<Integer> more = new ArrayList<>(seen);
             more.add(n);
             reader.setData(SEEN, List.copyOf(more));
+            if (reader instanceof net.minecraft.server.level.ServerPlayer player) {     // the quest book's (2026-11-29)
+                dev.nookofthedead.ZwStats.add(player, dev.nookofthedead.ZwStats.DIARIES_READ);
+                Place only = ONLY.get(n);
+                if (only != null && only.capital()) {
+                    dev.nookofthedead.ZwAdvancements.quest(player, "capital_diary");
+                }
+            }
         }
     }
 

@@ -296,7 +296,7 @@ final class SensesTests {
         // title and description in English and Japanese; a suppressant drunk gives "One More Day"
         test("advancements_are_whole", helper -> {
             var all = helper.getLevel().getServer().getAdvancements().getAllAdvancements();
-            String[] names = {"root", "first_kill", "first_dose", "close_call", "put_down", "cured", "till_morning", "familiar_face", "institute_map", "vandal", "brewed"};
+            String[] names = QuestTests.TAB.toArray(String[]::new);
             for (String name : names) {
                 var holder = helper.getLevel().getServer().getAdvancements().get(dev.nookofthedead.NookOfTheDead.id(name));
                 check(helper, holder != null, name + " did not load");
@@ -307,7 +307,8 @@ final class SensesTests {
                 }
             }
             long ours = all.stream().filter(a -> a.id().getNamespace().equals(dev.nookofthedead.NookOfTheDead.MODID)
-                    && !a.id().getPath().startsWith("recipes/")).count();          // the recipe book's unlocks show in no tab
+                    && !a.id().getPath().startsWith("recipes/") && !a.id().getPath().startsWith("quest/")).count();   // the recipe book's
+            // unlocks and the quest book's show in no tab
             check(helper, ours == names.length, "an advancement not checked here: " + ours);
             ServerPlayer drinker = player(helper, GameType.SURVIVAL);
             try {

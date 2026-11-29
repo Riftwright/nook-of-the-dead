@@ -77,7 +77,12 @@ public final class Hearing {
         if (event.getLevel() instanceof ServerLevel level && NookOfTheDead.fallen(level)) {
             Vec3 at = event.getEventPosition();
             if (event.getVanillaEvent().is(GameEvent.BLOCK_CHANGE) && level.getBlockState(net.minecraft.core.BlockPos.containing(at)).is(net.minecraft.world.level.block.Blocks.BELL)) {
-                toll(level, at);
+                int n = toll(level, at);
+                // five or more set off for it: a horde drawn (the quest book's, 2026-11-29)
+                Entity ringer = event.getCause() instanceof net.minecraft.world.entity.projectile.Projectile p ? p.getOwner() : event.getCause();
+                if (n >= 5 && ringer instanceof net.minecraft.server.level.ServerPlayer player) {
+                    dev.nookofthedead.ZwStats.add(player, dev.nookofthedead.ZwStats.BELL_DRAWS);
+                }
                 return;
             }
             sound(level, event.getVanillaEvent(), at, event.getCause(), event.getContext().affectedState());

@@ -106,6 +106,7 @@ public class Grenade extends ThrowableItemProjectile {
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4.0F, 0.9F + this.random.nextFloat() * 0.2F);
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.3, at.z, 6, 1.2, 0.6, 1.2, 0.0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.3, at.z, 20, 1.0, 0.5, 1.0, 0.02);
+        int killed = 0;
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(REACH),
                 e -> e.isAlive() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && !(e instanceof Remains))) {
             Vec3 middle = living.getBoundingBox().getCenter();
@@ -119,7 +120,13 @@ public class Grenade extends ThrowableItemProjectile {
             if (hurt > 0.5F && living.hurtServer(level, this.damageSources().explosion(this, this.getOwner()), hurt)) {
                 Vec3 away = middle.subtract(at).normalize().scale(0.6 * (1.0 - d / REACH));
                 living.push(away.x, 0.25 + away.y * 0.5, away.z);
+                if (living instanceof Mutated && living.isDeadOrDying()) {
+                    killed++;
+                }
             }
+        }
+        if (killed >= 3 && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer thrower) {
+            dev.nookofthedead.ZwAdvancements.quest(thrower, "grenade_crowd");   // the quest book's, 2026-11-29
         }
         level.gameEvent(this, GameEvent.EXPLODE, at);
         Hearing.toll(level, at);

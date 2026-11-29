@@ -1,0 +1,29 @@
+{
+  "parent": "nookofthedead:cure",
+  "criteria": {
+    "awarded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.nookofthedead.deathless.title"
+    },
+    "description": {
+      "translate": "advancements.nookofthedead.deathless.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "awarded"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  },
+  "sends_telemetry_event": false
+}

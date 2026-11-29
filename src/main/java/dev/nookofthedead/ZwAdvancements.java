@@ -19,14 +19,24 @@ public final class ZwAdvancements {
         }
     }
 
+    /**
+     * {@code player} given quest advancement {@code nookofthedead:quest/<name>}, if not already: none of them shows; the
+     * pack's quest book counts them (2026-11-29: what a quest asks that the game has no way to tell, the mod tells it).
+     */
+    public static void quest(ServerPlayer player, String name) {
+        award(player, "quest/" + name);
+    }
+
     /** Whether {@code player} has advancement {@code nookofthedead:<name>}. For tests. */
     public static boolean has(ServerPlayer player, String name) {
         AdvancementHolder advancement = player.level().getServer().getAdvancements().get(NookOfTheDead.id(name));
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 
+    /** The mark on a suppressant brewed and not yet taken out of its stand. */
+    private static final String FRESH = "nookofthedead_fresh";
     /** The stand's bottles and reagent as a brew began (the server's thread only: Pre and Post come one after the other). */
-    private static ItemStack[] before;                          // null between brews
+    private static ItemStack[] before;                         // null between brews
     private static boolean flesh;
 
     @net.neoforged.bus.api.SubscribeEvent
@@ -53,6 +63,8 @@ public final class ZwAdvancements {
             ItemStack now = event.getItem(i);
             if (was[i] != null && !ItemStack.matches(was[i], now) && dev.nookofthedead.registry.ZwEffects.isSuppressant(now)) {
                 dev.nookofthedead.registry.ZwEffects.brewed(now);
+                net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, now,
+                        tag -> tag.putBoolean(FRESH, true));
             }
         }
     }
@@ -63,6 +75,13 @@ public final class ZwAdvancements {
         if (event.getEntity() instanceof ServerPlayer player && dev.nookofthedead.registry.ZwEffects.isSuppressant(event.getStack())
                 && dev.nookofthedead.registry.ZwEffects.isBrewed(event.getStack())) {
             award(player, "brewed");
+            // counted once, as it first comes out of the stand: not again when set back in and taken out
+            net.minecraft.world.item.component.CustomData data = event.getStack().get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (data != null && data.copyTag().getBooleanOr(FRESH, false)) {
+                net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, event.getStack(),
+                        tag -> tag.remove(FRESH));
+                ZwStats.add(player, ZwStats.SUPPRESSANTS_BREWED, event.getStack().getCount());
+            }
         }
     }
 

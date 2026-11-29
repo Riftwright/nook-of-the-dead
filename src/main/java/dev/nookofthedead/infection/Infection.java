@@ -88,6 +88,7 @@ public final class Infection {
         }
         player.setData(LEFT, full());
         player.level().playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.PLAYERS, 0.8F, 0.8F);
+        dev.nookofthedead.Quests.firstIn(player);
         ZwAdvancements.award(player, "root");
     }
 

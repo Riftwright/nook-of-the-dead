@@ -64,6 +64,7 @@ public final class ZwGameTests {
         LootTests.register();
         StoryTests.register();
         InteriorTests.register();
+        QuestTests.register();
     }
 
     public static void register(IEventBus modEventBus) {

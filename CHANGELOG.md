@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0 - 2026-11
+
+Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.
+
+- **The advancements, made again from nothing**: sixteen and the tab's root, each a moment of the fallen world rather
+  than something crafted. The road now runs to its end: Seven Thousand Blocks Out (the second institute), Above the
+  Clouds (the sky base), The End of the Road (the vaccine spread) and Alive to Tell It (all of it without dying in the
+  If). New besides: The Sound of Breaking Glass (hidden), A Catalogue of the Dead (every kind of the dead and the
+  infected) and Where the King Waits (the top of the capital's castle). X Marks the Spot is now reaching the institute,
+  not crafting the map. Cutting It Close is a challenge, A Familiar Face a plain hidden one, At the Bottom of It a goal.
+  Back to Their Senses is gone: it was the game's own Zombie Doctor. Advancements already earned stay earned.
+- **Statistics of the If**: time spent there, nights seen through, containers searched, diaries read, regions visited,
+  hordes drawn by bells, the mutated turned back, screamers silenced, suppressants brewed and deaths there. Each grows
+  only over there.
+- **For quest books**: advancements of no display under `nookofthedead:quest/` for what a quest asks that the game
+  cannot tell by itself - the places of the If (a roof camp, the market, the galleries, the sewers, the capital and
+  more), the way home walled in, a night held out, the refuge's line at work, the tower's relays and others.
+- **The creative tab** now sits after Nookworks' four tabs and Nook Technology's, instead of between Nookworks'
+  Kitchen and Workshop tabs.
+
 ## 1.2.4 - 2026-11
 
 Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.

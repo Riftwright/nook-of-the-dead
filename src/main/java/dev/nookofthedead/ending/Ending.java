@@ -75,6 +75,7 @@ public final class Ending {
     /** The vaccine let go at {@code vaccine} by {@code by}, the first time: cured, and the film. */
     public static void start(ServerLevel level, ServerPlayer by, BlockPos vaccine) {
         Cure.cure(level.getServer());
+        cured(level);
         burnAll(level);
         Ascent.Site site = Ascent.site(level.getSeed());
         BlockPos c = Tower.centre(site);
@@ -99,9 +100,19 @@ public final class Ending {
                 BlockPos.containing(town.get(0)));
     }
 
+    /** The End of the Road for everyone over there as the vaccine goes out (and Alive to Tell It, for who never died there). */
+    private static void cured(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            if (player.isAlive() && !player.isSpectator()) {
+                dev.nookofthedead.Quests.cured(player);
+            }
+        }
+    }
+
     /** The console started again after it was stopped: cured again, at once, without the film. */
     public static void resume(ServerLevel level, ServerPlayer by, BlockPos vaccine) {
         Cure.cure(level.getServer());
+        cured(level);
         burnAll(level);
         level.playSound(null, vaccine, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0F, 0.6F);
         level.sendParticles(ParticleTypes.CLOUD, vaccine.getX() + 0.5, vaccine.getY() + 1.5, vaccine.getZ() + 0.5, 80, 2.0, 1.5, 2.0, 0.04);

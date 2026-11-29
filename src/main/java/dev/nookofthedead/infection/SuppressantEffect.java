@@ -41,12 +41,21 @@ public class SuppressantEffect extends InstantaneousMobEffect {
         if (mob instanceof ServerPlayer player) {
             Infection.suppress(player, amplification > 0 ? Infection.longDose() : Infection.full());   // the long one's level is 1
         } else if (mob instanceof Mutated && mob instanceof Zombie zombie && zombie.isAlive()) {
-            subdue(level, zombie);
+            Zombie plain = subdue(level, zombie);
+            if (plain instanceof ZombieVillager) {
+                plain.addTag(WAS_MUTATED);                                  // cured later, brought back (the quest book's)
+            }
             if (owner instanceof ServerPlayer thrower) {
                 dev.nookofthedead.ZwAdvancements.award(thrower, "put_down");
+                if (plain != null && dev.nookofthedead.NookOfTheDead.fallen(level)) {
+                    dev.nookofthedead.ZwStats.add(thrower, dev.nookofthedead.ZwStats.MUTATED_REVERTED);
+                }
             }
         }
     }
+
+    /** The tag on a zombie villager that was mutated till a suppressant put it down. */
+    public static final String WAS_MUTATED = "nookofthedead.was_mutated";
 
     /** {@code zombie}'s mutation put down: an ordinary zombie (or zombie villager) in its place, what it wore kept. */
     public static @Nullable Zombie subdue(ServerLevel level, Zombie zombie) {

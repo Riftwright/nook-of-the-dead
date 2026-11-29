@@ -15,7 +15,6 @@
     "description": {
       "translate": "advancements.nookofthedead.familiar_face.description"
     },
-    "frame": "challenge",
     "hidden": true
   },
   "requirements": [

@@ -1,0 +1,26 @@
+{
+  "parent": "nookofthedead:far_institute",
+  "criteria": {
+    "awarded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.nookofthedead.sky_base.title"
+    },
+    "description": {
+      "translate": "advancements.nookofthedead.sky_base.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "awarded"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -1731,7 +1731,8 @@ public final class Town {
         BlockPos origin = origin(lot, template);
         Traces.Fall fall = Traces.fall(lot, district);
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(lot.rotation()).setMirror(lot.mirror())
-                .setBoundingBox(box).setRandom(RandomSource.create(lot.seed())).addProcessor(WEAR);
+                .setBoundingBox(box).setRandom(RandomSource.create(lot.seed())).addProcessor(WEAR).addProcessor(Hanging.TURNED)
+                .addProcessor(Stocked.STOCKED);
         boolean vanilla = lot.building().map(Vanilla::is).orElse(false);
         if (!vanilla) {                                                  // its own timber, colours and state on this lot
             boolean fire = Traces.burning(level.getSeed(), lot.corner().getX() + lot.size() / 2, lot.corner().getZ() + lot.size() / 2);
@@ -1747,6 +1748,9 @@ public final class Town {
         }
         if (fall != null) {                                              // what fell in, never put up (Traces.collapse)
             settings.addProcessor(Traces.collapse(fall));
+        }
+        if (Traces.ruin(lot, district) == Traces.Ruin.GROWN) {            // nothing hung where a tree will grow through
+            settings.addProcessor(Traces.overgrown(lot, template, origin));
         }
         // where the sand took the town, all but its footings gone (Desert.erode); not the institute
         boolean desert = Desert.on(level.getSeed(), lot) && !lot.building().map(INSTITUTE::equals).orElse(false);
@@ -1788,7 +1792,8 @@ public final class Town {
                 // energy cables lost every join to a machine - nothing can be asked for power there - and the line stood
                 // dead (the Nookworks session, 2026-10-19). A box of rock, it has no edge to the ground to mend.
                 StructurePlaceSettings deeper = new StructurePlaceSettings().setRotation(lot.rotation()).setMirror(lot.mirror())
-                        .setBoundingBox(box).setRandom(RandomSource.create(lot.seed() ^ 0xDEE9)).setKnownShape(true);
+                        .setBoundingBox(box).setRandom(RandomSource.create(lot.seed() ^ 0xDEE9)).setKnownShape(true).addProcessor(Hanging.TURNED)
+                        .addProcessor(Stocked.STOCKED);
                 deep.placeInWorld(level, under, under, deeper, RandomSource.create(lot.seed() ^ 0xDEE9 ^ box.minX() * 31L ^ box.minZ()), 2);
                 Markers.apply(level, deep, under, deeper, box, lot.seed() ^ 0xDEE9);
                 Refuge.leftBehind(level, under, deeper, box);     // the note and the pearls at the back of the refuge (0.3)
@@ -1815,7 +1820,7 @@ public final class Town {
         // with its head in a block set down after it - a chair, a story's barricade, a shelf)
         Markers.defer(true);
         try {
-            Markers.hold(template, variant, origin, settings);
+            Markers.hold(template, variant, origin, settings, level.registryAccess());
             dressed(level, lot, template, origin, settings, box, fall, desert, vanilla, sheltered, variant, story);
         } finally {
             Markers.release();

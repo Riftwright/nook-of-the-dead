@@ -2,6 +2,7 @@ package dev.nookofthedead.world;
 
 import org.jspecify.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Objects;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
@@ -632,36 +633,96 @@ public final class Traces {
      */
     private static void growThrough(WorldGenLevel level, Town.Lot lot, StructureTemplate template, BlockPos origin, StructurePlaceSettings settings,
             BoundingBox box) {
-        BoundingBox foot = lot.footprint();
-        int trees = lot.size() >= Town.M_LOT ? 2 : 1;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         int floor = lot.corner().getY();
-        for (int t = 0; t < trees; t++) {
-            long h = Town.hash(lot.seed(), t, 0, 204);
-            int tx = foot.minX() + 5 + (int) Math.floorMod(h, (long) lot.size() - 10);
-            int tz = foot.minZ() + 5 + (int) Math.floorMod(h >> 16, (long) lot.size() - 10);
-            int top = Math.max(floor + 1, Town.roof(template, origin, settings, tx, tz));
-            int crown = Math.max(top + 3, floor + 8);
-            Block log = (h >> 32 & 1) == 0 ? Blocks.OAK_LOG : Blocks.DARK_OAK_LOG;
-            if (box.isInside(at.set(tx, floor, tz))) {
-                for (int y = floor + 1; y <= crown; y++) {
-                    level.setBlock(at.set(tx, y, tz), log.defaultBlockState(), 2);
+        for (Tree tree : trees(lot, template, origin, settings)) {
+            if (box.isInside(at.set(tree.x(), floor, tree.z()))) {
+                for (int y = floor + 1; y <= tree.crown(); y++) {
+                    level.setBlock(at.set(tree.x(), y, tree.z()), tree.log().defaultBlockState(), 2);
                 }
             }
-            BlockState leaves = ((h >> 33 & 1) == 0 ? Blocks.OAK_LEAVES : Blocks.DARK_OAK_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     for (int dy = -1; dy <= 2; dy++) {
-                        if (dx * dx + dz * dz + dy * dy * 2 > 11 || !box.isInside(at.set(tx + dx, crown + dy, tz + dz))) {
+                        if (!tree.leafy(lot, dx, dy, dz) || !box.isInside(at.set(tree.x() + dx, tree.crown() + dy, tree.z() + dz))) {
                             continue;
                         }
-                        if (level.getBlockState(at).isAir() && Math.floorMod(Town.hash(lot.seed(), tx + dx, tz + dz * 7 + dy, 205), 5L) != 0) {
-                            level.setBlock(at, leaves, 2);
+                        if (level.getBlockState(at).isAir()) {
+                            level.setBlock(at, tree.leaves(), 2);
                         }
                     }
                 }
             }
         }
+    }
+
+    /** One tree grown up through a building: its trunk's column, the top of its trunk, its wood and its leaves. */
+    record Tree(int x, int z, int crown, Block log, BlockState leaves) {
+        /** Whether a leaf grows {@code dx, dy, dz} from the top of its trunk (where there is room for one). */
+        boolean leafy(Town.Lot lot, int dx, int dy, int dz) {
+            return dx * dx + dz * dz + dy * dy * 2 <= 11 && Math.floorMod(Town.hash(lot.seed(), this.x + dx, this.z + dz * 7 + dy, 205), 5L) != 0;
+        }
+
+        /** Whether its trunk or its leaves take {@code pos}. */
+        boolean takes(Town.Lot lot, BlockPos pos) {
+            if (pos.getX() == this.x && pos.getZ() == this.z && pos.getY() > lot.corner().getY() && pos.getY() <= this.crown) {
+                return true;
+            }
+            int dx = pos.getX() - this.x;
+            int dy = pos.getY() - this.crown;
+            int dz = pos.getZ() - this.z;
+            return Math.abs(dx) <= 3 && Math.abs(dz) <= 3 && dy >= -1 && dy <= 2 && this.leafy(lot, dx, dy, dz);
+        }
+    }
+
+    /** The trees grown up through {@code lot}'s building, set down at {@code origin} as {@code settings} have it: one, or two on a big lot. */
+    static List<Tree> trees(Town.Lot lot, StructureTemplate template, BlockPos origin, StructurePlaceSettings settings) {
+        BoundingBox foot = lot.footprint();
+        int floor = lot.corner().getY();
+        List<Tree> out = new java.util.ArrayList<>();
+        for (int t = 0; t < (lot.size() >= Town.M_LOT ? 2 : 1); t++) {
+            long h = Town.hash(lot.seed(), t, 0, 204);
+            int tx = foot.minX() + 5 + (int) Math.floorMod(h, (long) lot.size() - 10);
+            int tz = foot.minZ() + 5 + (int) Math.floorMod(h >> 16, (long) lot.size() - 10);
+            int top = Math.max(floor + 1, Town.roof(template, origin, settings, tx, tz));
+            out.add(new Tree(tx, tz, Math.max(top + 3, floor + 8), (h >> 32 & 1) == 0 ? Blocks.OAK_LOG : Blocks.DARK_OAK_LOG,
+                    ((h >> 33 & 1) == 0 ? Blocks.OAK_LEAVES : Blocks.DARK_OAK_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)));
+        }
+        return out;
+    }
+
+    /**
+     * What keeps a building's frames and pictures out of the way of the trees grown up through it ({@link #growThrough}):
+     * one where a trunk or its leaves will be, not put up at all - it fell off as the town loaded (the audit, 2026-11-30:
+     * a frame pushed off by a trunk).
+     */
+    static StructureProcessor overgrown(Town.Lot lot, StructureTemplate template, BlockPos origin) {
+        return new StructureProcessor() {
+            private List<Tree> trees;
+
+            @Override
+            public StructureTemplate.StructureEntityInfo processEntity(net.minecraft.world.level.LevelReader level, BlockPos seed,
+                    StructureTemplate.StructureEntityInfo raw, StructureTemplate.StructureEntityInfo info, StructurePlaceSettings settings,
+                    StructureTemplate template2) {
+                if (info == null) {
+                    return null;
+                }
+                if (this.trees == null) {
+                    this.trees = trees(lot, template, origin, settings);
+                }
+                for (Tree tree : this.trees) {
+                    if (tree.takes(lot, info.blockPos)) {
+                        return null;
+                    }
+                }
+                return info;
+            }
+
+            @Override
+            public MapCodec<? extends StructureProcessor> codec() {
+                return MapCodec.unit(this);                               // made in place, never written out
+            }
+        };
     }
 
     // --- where fire went through ----------------------------------------------------------------------------------------

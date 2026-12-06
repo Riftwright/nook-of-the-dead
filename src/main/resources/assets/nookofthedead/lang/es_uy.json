@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "Mutados devueltos a la normalidad",
   "stat.nookofthedead.screamers_silenced": "Gritones silenciados",
   "stat.nookofthedead.suppressants_brewed": "Supresores destilados",
-  "stat.nookofthedead.if_deaths": "Muertes en el If"
+  "stat.nookofthedead.if_deaths": "Muertes en el If",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "Empezar en el mundo zombi",
+  "createWorld.nookofthedead.stranded.rules": "• Empiezas en una azotea de la ciudad muerta\n• No hay vuelta al mundo normal hasta dispersar la vacuna\n• Si mueres, despiertas en el If (sus camas sirven)\n• Puedes elegir que los muertos empeoren con los días\n• La infección nunca se detiene: los supresores te mantienen con vida",
+  "createWorld.nookofthedead.stranded.kit": "Lo que llevas al empezar",
+  "createWorld.nookofthedead.stranded.kit.none": "Nada",
+  "createWorld.nookofthedead.stranded.kit.chest": "En un cofre",
+  "createWorld.nookofthedead.stranded.rise": "Dificultad",
+  "createWorld.nookofthedead.stranded.rise.fixed": "Fija",
+  "createWorld.nookofthedead.stranded.rise.rising": "Sube con los días",
+  "createWorld.nookofthedead.stranded.pace": "Ritmo de subida",
+  "createWorld.nookofthedead.stranded.pace.slow": "Despacio",
+  "createWorld.nookofthedead.stranded.pace.normal": "A su ritmo",
+  "createWorld.nookofthedead.stranded.pace.fast": "Deprisa",
+  "selectWorld.nookofthedead.stranded": ", Atrapado en el If",
+  "message.nookofthedead.stranded.sealed": "El espejo solo muestra oscuridad. No hay camino a casa hasta salvar esta ciudad.",
+  "message.nookofthedead.stranded.opened": "En la azotea donde empezó todo hay ahora un espejo de vuelta a casa.",
+  "message.nookofthedead.stranded.worse": "Los muertos se sienten más cerca que antes."
 }

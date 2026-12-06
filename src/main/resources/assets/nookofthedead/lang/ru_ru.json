@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "Мутантов возвращено",
   "stat.nookofthedead.screamers_silenced": "Крикунов остановлено",
   "stat.nookofthedead.suppressants_brewed": "Сварено ингибиторов",
-  "stat.nookofthedead.if_deaths": "Смертей в Ифе"
+  "stat.nookofthedead.if_deaths": "Смертей в Ифе",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "Начать в мире зомби",
+  "createWorld.nookofthedead.stranded.rules": "• Вы начинаете на крыше мёртвого города\n• Пути в Верхний мир нет, пока не распылена вакцина\n• Умерев, вы очнётесь в Ифе (его кровати работают)\n• Можно выбрать, чтобы мертвецы крепли с каждым днём\n• Заражение не останавливается: ингибиторы держат вас в живых",
+  "createWorld.nookofthedead.stranded.kit": "Вещи на старте",
+  "createWorld.nookofthedead.stranded.kit.none": "Нет",
+  "createWorld.nookofthedead.stranded.kit.chest": "В сундуке",
+  "createWorld.nookofthedead.stranded.rise": "Сложность",
+  "createWorld.nookofthedead.stranded.rise.fixed": "Постоянная",
+  "createWorld.nookofthedead.stranded.rise.rising": "Растёт с днями",
+  "createWorld.nookofthedead.stranded.pace": "Скорость роста",
+  "createWorld.nookofthedead.stranded.pace.slow": "Медленно",
+  "createWorld.nookofthedead.stranded.pace.normal": "Как обычно",
+  "createWorld.nookofthedead.stranded.pace.fast": "Быстро",
+  "selectWorld.nookofthedead.stranded": ", Застрявшие в Ифе",
+  "message.nookofthedead.stranded.sealed": "В зеркале одна тьма. Пути домой нет, пока этот город не спасён.",
+  "message.nookofthedead.stranded.opened": "На крыше, где всё началось, появилось зеркало домой.",
+  "message.nookofthedead.stranded.worse": "Мертвецов вокруг будто стало больше."
 }

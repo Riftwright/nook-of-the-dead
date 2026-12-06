@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "되돌린 변이 좀비",
   "stat.nookofthedead.screamers_silenced": "비명 전에 처치한 죽은 자",
   "stat.nookofthedead.suppressants_brewed": "양조한 억제제",
-  "stat.nookofthedead.if_deaths": "이프에서 죽은 횟수"
+  "stat.nookofthedead.if_deaths": "이프에서 죽은 횟수",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "좀비 세계에서 시작하기",
+  "createWorld.nookofthedead.stranded.rules": "• 죽은 도시의 옥상에서 시작한다\n• 백신을 살포할 때까지 오버월드로 돌아갈 수 없다\n• 죽어도 이프에서 되살아난다 (이프의 침대를 쓸 수 있다)\n• 날이 갈수록 죽은 자가 많아지고 강해지게 할 수도 있다\n• 감염은 멈추지 않는다. 억제제가 생명줄이다",
+  "createWorld.nookofthedead.stranded.kit": "처음 물자",
+  "createWorld.nookofthedead.stranded.kit.none": "없음",
+  "createWorld.nookofthedead.stranded.kit.chest": "상자로 지급",
+  "createWorld.nookofthedead.stranded.rise": "난이도",
+  "createWorld.nookofthedead.stranded.rise.fixed": "고정",
+  "createWorld.nookofthedead.stranded.rise.rising": "날마다 상승",
+  "createWorld.nookofthedead.stranded.pace": "상승 속도",
+  "createWorld.nookofthedead.stranded.pace.slow": "천천히",
+  "createWorld.nookofthedead.stranded.pace.normal": "보통",
+  "createWorld.nookofthedead.stranded.pace.fast": "빠르게",
+  "selectWorld.nookofthedead.stranded": ", 돌아갈 수 없는 이프",
+  "message.nookofthedead.stranded.sealed": "거울 저편은 어둡기만 하다. 이 도시를 구하기 전까지 돌아갈 길은 없다.",
+  "message.nookofthedead.stranded.opened": "처음의 옥상에 돌아가는 길의 거울이 나타났다.",
+  "message.nookofthedead.stranded.worse": "죽은 자의 기척이 또 짙어졌다."
 }

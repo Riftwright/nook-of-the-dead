@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "Mutated Turned Back",
   "stat.nookofthedead.screamers_silenced": "Screamers Silenced",
   "stat.nookofthedead.suppressants_brewed": "Suppressants Brewed",
-  "stat.nookofthedead.if_deaths": "Deaths in the If"
+  "stat.nookofthedead.if_deaths": "Deaths in the If",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "Start in the Zombie World",
+  "createWorld.nookofthedead.stranded.rules": "• You start on a roof in the dead town\n• No way back to the Overworld until the vaccine is out\n• Die, and you wake in the If (its beds work)\n• The dead can be set to grow worse as the days go\n• The infection never stops: suppressants keep you alive",
+  "createWorld.nookofthedead.stranded.kit": "Things to Start With",
+  "createWorld.nookofthedead.stranded.kit.none": "None",
+  "createWorld.nookofthedead.stranded.kit.chest": "Given in a Chest",
+  "createWorld.nookofthedead.stranded.rise": "Difficulty",
+  "createWorld.nookofthedead.stranded.rise.fixed": "Fixed",
+  "createWorld.nookofthedead.stranded.rise.rising": "Rises with the Days",
+  "createWorld.nookofthedead.stranded.pace": "How Fast It Rises",
+  "createWorld.nookofthedead.stranded.pace.slow": "Slowly",
+  "createWorld.nookofthedead.stranded.pace.normal": "Steadily",
+  "createWorld.nookofthedead.stranded.pace.fast": "Fast",
+  "selectWorld.nookofthedead.stranded": ", Stranded in the If",
+  "message.nookofthedead.stranded.sealed": "The mirror shows only the dark. There is no way home until this town is saved.",
+  "message.nookofthedead.stranded.opened": "A mirror home now stands on the roof where it all began.",
+  "message.nookofthedead.stranded.worse": "The dead are thicker on the air than they were."
 }

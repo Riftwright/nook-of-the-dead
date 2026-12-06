@@ -113,6 +113,10 @@ public final class Horde {
 
     /** The game set to Hard, or Hardcore (whose difficulty is Hard and locked). */
     public static boolean hard(ServerLevel level) {
+        Hardness stranded = dev.nookofthedead.Stranded.hardness(level);
+        if (stranded != null) {
+            return stranded.smellsBlood();   // Stranded in the If: from when the days have made it Hard
+        }
         return level.getDifficulty() == net.minecraft.world.Difficulty.HARD || level.getLevelData().isHardcore();
     }
 

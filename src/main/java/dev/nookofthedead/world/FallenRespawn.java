@@ -19,7 +19,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 public final class FallenRespawn {
     @SubscribeEvent
     static void onSetSpawn(PlayerSetSpawnEvent event) {
-        if (event.getNewSpawn() != null && !event.isForced() && event.getSpawnLevel().equals(IfWorld.KEY)) {
+        if (event.getNewSpawn() != null && !event.isForced() && event.getSpawnLevel().equals(IfWorld.KEY)
+                && !dev.nookofthedead.Stranded.locked(event.getEntity().level().getServer())) {   // stranded: a bed there is the only one
             event.setCanceled(true);
         }
     }
@@ -27,6 +28,16 @@ public final class FallenRespawn {
     @SubscribeEvent
     static void onRespawn(PlayerRespawnPositionEvent event) {
         ServerPlayer player = (ServerPlayer) event.getEntity();
+        if (dev.nookofthedead.Stranded.locked(player.level().getServer())) {
+            // Stranded in the If: a bed there, or the roof camp everyone started on - never home
+            if (!event.getTeleportTransition().newLevel().dimension().equals(IfWorld.KEY)) {
+                TeleportTransition start = dev.nookofthedead.Stranded.respawn(player);
+                if (start != null) {
+                    event.setTeleportTransition(start);
+                }
+            }
+            return;
+        }
         ServerPlayer.RespawnConfig config = player.getRespawnConfig();
         if (event.getTeleportTransition().newLevel().dimension().equals(IfWorld.KEY) && (config == null || !config.forced())) {
             event.setTeleportTransition(TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING));

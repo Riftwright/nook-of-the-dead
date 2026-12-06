@@ -36,11 +36,36 @@ public record Hardness(double crowd, int perWave, int bite, double calmFloor, do
 
     /** How hard {@code level} is now. */
     public static Hardness of(Level level) {
+        Hardness stranded = dev.nookofthedead.Stranded.hardness(level);
+        if (stranded != null) {
+            return stranded;                 // Stranded in the If: by the days the world has gone on, not the difficulty
+        }
         if (level.getLevelData().isHardcore()) {
             return HARD;
         }
         Difficulty difficulty = level.getDifficulty();
         return difficulty == Difficulty.HARD ? HARD : difficulty == Difficulty.NORMAL ? NORMAL : EASY;
+    }
+
+    /** Part way from {@code a} to {@code b} ({@code t} from 0 to 1): the counts rounded, Hard's nose for blood from halfway. */
+    public static Hardness between(Hardness a, Hardness b, double t) {
+        double u = Math.clamp(t, 0.0, 1.0);
+        return new Hardness(lerp(a.crowd, b.crowd, u), (int) Math.round(lerp(a.perWave, b.perWave, u)), (int) Math.round(lerp(a.bite, b.bite, u)),
+                lerp(a.calmFloor, b.calmFloor, u), lerp(a.behind, b.behind, u), lerp(a.rare, b.rare, u), lerp(a.breakTime, b.breakTime, u),
+                lerp(a.hearing, b.hearing, u), lerp(a.boss, b.boss, u), lerp(a.roar, b.roar, u), (int) Math.round(lerp(a.marked, b.marked, u)),
+                u >= 0.5 ? b.smellsBlood : a.smellsBlood);
+    }
+
+    /** Past this, by {@code more} (0.6 at most: three-fifths more of the dead, keener, sooner through a door). */
+    public Hardness past(double more) {
+        double k = 1.0 + Math.clamp(more, 0.0, 0.6);
+        return new Hardness(this.crowd * k, (int) Math.round(this.perWave * k), (int) Math.round(this.bite * k), this.calmFloor,
+                Math.min(48.0, this.behind * k), this.rare * k, this.breakTime / k, this.hearing * (1 + (k - 1) / 2), this.boss * k,
+                this.roar / k, this.marked + (k >= 1.3 ? 1 : 0), this.smellsBlood);
+    }
+
+    private static double lerp(double a, double b, double t) {
+        return a + (b - a) * t;
     }
 
     /** The modifier a boss's health is kept at the difficulty with. */

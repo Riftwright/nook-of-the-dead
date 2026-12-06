@@ -73,6 +73,7 @@ public final class FilmCamera {
         anchors = payload.anchors();
         ticks = 0;
         EASED.reset();
+        HELD.reset();
         if (kind == Film.Kind.OPENING) {
             mc.getMusicManager().stopPlaying();                  // silence carries the words
         }
@@ -345,29 +346,40 @@ public final class FilmCamera {
         line(lines, t, 212, 335, "film.nookofthedead.opening.3");
         credit(lines, t, 365, 415, "film.nookofthedead.opening.4", 1);
         float black = (1 - fadeIn(t, 30, 60)) + cut(t, 192, 202, 212) + fadeIn(t, 340, 358) * (1 - fadeIn(t, 420, 445));
-        // what the ground and the ruins make of each shot (kept over them, raised till they see) is eased, never taken at
-        // once: taken frame by frame, it jumped a block at a time as the camera crossed the town's roofs and steps, and
-        // again as the ground came in (the user, 2026-10-21: "カクカクするときがある")
+        // what the ground and the ruins make of each shot (kept over them, raised till they see) is one height for the whole
+        // of the shot, found along all of its way ({@link Held}): taken where the camera was, frame by frame, it went up and
+        // down a block at a time as it crossed the town's roofs and steps, eased or not (the user, 2026-10-21: "カクカクする
+        // ときがある"; again 2026-12-06: "地形によっては上下にカクカクする…多少なら建物に視界を遮られても構わないから、もう少し
+        // 滑らかなカメラワークに"). A roof of the town may now pass before it for a moment; the camera does not bob.
         if (t < 202 && anchors.size() > 2) {                     // past a holdout's roof - its white rag - on toward them
             Vec3 camp = anchors.get(2);
             Vec3 away = camp.subtract(at).multiply(1, 0, 1).normalize();
             Vec3 side = new Vec3(-away.z, 0, away.x);
-            float k = easeSine(t / 195);
-            Vec3 pos = camp.add(away.scale(10)).add(side.scale(6)).add(0, 9, 0).lerp(camp.subtract(away.scale(6)).add(side.scale(3)).add(0, 5, 0), k);
-            double lift = EASED.to(1, t, Math.max(0, clear(pos, 3).y - pos.y), 6, true);
+            Vec3 a = camp.add(away.scale(10)).add(side.scale(6)).add(0, 9, 0);
+            Vec3 b = camp.subtract(away.scale(6)).add(side.scale(3)).add(0, 5, 0);
+            double lift = HELD.over(1, t, u -> overGround(a.lerp(b, u), 3));
+            Vec3 pos = a.lerp(b, easeSine(t / 195));
             return look(pos.add(0, lift, 0), camp.add(0, 1.5, 0).lerp(at.add(0, 2, 0), smooth((t - 40) / 150)), false, black, 0, 1, lines, 0);
         }
         if (t < 202) {                                           // a crane down the way they face
-            float k = easeSine(t / 195);
-            Vec3 pos = at.subtract(f.scale(26)).add(rgt.scale(20)).add(0, 30, 0).lerp(at.subtract(f.scale(12)).add(rgt.scale(12)).add(0, 20, 0), k);
-            double lift = EASED.to(1, t, Math.max(0, clear(pos, 3).y - pos.y), 6, true);
+            Vec3 a = at.subtract(f.scale(26)).add(rgt.scale(20)).add(0, 30, 0);
+            Vec3 b = at.subtract(f.scale(12)).add(rgt.scale(12)).add(0, 20, 0);
+            double lift = HELD.over(1, t, u -> overGround(a.lerp(b, u), 3));
+            Vec3 pos = a.lerp(b, easeSine(t / 195));
             return look(pos.add(0, lift, 0), at.add(f.scale(34)).add(0, 2, 0), false, black, 0, 1, lines, 0);
         }
         if (t < 420) {                                           // low, looking back at them small among the ruins
-            Vec3 pos = at.add(f.scale(28)).add(rgt.scale(-5 + 0.07 * (Math.min(t, 345) - 202)));
-            Vec3 seeing = sighted(clear(new Vec3(pos.x, ground(pos) + 2.2, pos.z), 0), at.add(0, 1.2, 0));
-            pos = new Vec3(pos.x, EASED.to(2, t, seeing.y, 6, true), pos.z);
-            return look(pos, at.add(0, 1.2, 0), true, black, 0, 1, lines, 0);
+            Vec3 from = at.add(f.scale(28)).add(rgt.scale(-5));
+            Vec3 drift = rgt.scale(0.07 * (345 - 202));
+            Vec3 target = at.add(0, 1.2, 0);
+            // one height all through it, that sees them from every point of its way (seeing them from only most of it, on a
+            // holdout's roof the camera stood against a house's wall with nothing else in the shot)
+            double y = HELD.over(2, t, u -> {
+                Vec3 p = from.add(drift.scale(u));
+                return sighted(clear(new Vec3(p.x, ground(p) + 2.2, p.z), 0), target).y;
+            });
+            Vec3 pos = from.add(drift.scale(Math.clamp((t - 202) / (345 - 202), 0, 1)));
+            return look(new Vec3(pos.x, y, pos.z), target, true, black, 0, 1, lines, 0);
         }
         Vec3 eye = at.add(0, 1.62, 0);
         float bars = 1 - smooth((t - 540) / 50);
@@ -422,6 +434,57 @@ public final class FilmCamera {
     }
 
     private static final Eased EASED = new Eased();
+
+    /**
+     * One height for the whole of a shot: what it must be over its whole way ({@code need} of each point of it, 0 its start
+     * to 1 its end, the most of them), not where the camera is now - so it never rises and falls with the roofs under it.
+     * Looked over again each tick, not each frame; should it change all the same (the ground coming in as the world loads),
+     * it goes there slowly, in the film's own time, and is set at once as each shot begins (under the black).
+     */
+    private static final class Held {
+        private static final int SAMPLES = 24;
+        private static final double TAU = 25;
+        private int shot = -1;
+        private int tick = Integer.MIN_VALUE;
+        private float last;
+        private double target;
+        private double value;
+
+        double over(int shot, float t, java.util.function.DoubleUnaryOperator need) {
+            int tick = Mth.floor(t);
+            boolean fresh = shot != this.shot || t < this.last;
+            if (fresh || tick != this.tick) {
+                double most = Double.NEGATIVE_INFINITY;
+                for (int i = 0; i <= SAMPLES; i++) {
+                    most = Math.max(most, need.applyAsDouble(i / (double) SAMPLES));
+                }
+                this.target = most;
+                this.tick = tick;
+            }
+            if (fresh) {
+                this.shot = shot;
+                this.last = t;
+                return this.value = this.target;
+            }
+            float dt = t - this.last;
+            if (dt > 0) {
+                this.value += (this.target - this.value) * (1 - Math.exp(-dt / TAU));
+                this.last = t;
+            }
+            return this.value;
+        }
+
+        void reset() {
+            this.shot = -1;
+        }
+    }
+
+    private static final Held HELD = new Held();
+
+    /** How far {@code pos} must rise to be {@code above} over the ground there (0 if it is already). */
+    private static double overGround(Vec3 pos, int above) {
+        return Math.max(0, clear(pos, above).y - pos.y);
+    }
 
     private static void line(List<Line> lines, float t, float from, float to, String key) {
         float a = fadeIn(t, from, from + 15) * (1 - fadeIn(t, to - 15, to));

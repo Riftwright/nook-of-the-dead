@@ -418,22 +418,60 @@ public final class Markers {
      */
     private static final ThreadLocal<java.util.Set<BlockPos>> TAKEN = ThreadLocal.withInitial(java.util.Set::of);
 
-    /** {@code template}'s hung things' places, placed at {@code origin} with {@code settings}, held as taken (until {@link #release}). */
-    static void hold(StructureTemplate template, BlockPos origin, StructurePlaceSettings settings) {
-        hold(template, java.util.Optional.empty(), origin, settings);
-    }
-
-    /** As {@link #hold}, with a variant's hung things too. */
-    static void hold(StructureTemplate template, java.util.Optional<StructureTemplate> variant, BlockPos origin, StructurePlaceSettings settings) {
+    /**
+     * {@code template}'s hung things' places - and a variant's - placed at {@code origin} with {@code settings}, held as
+     * taken (until {@link #release}). A poster or a painting takes every block it spans, as big as its design is (the
+     * audit, 2026-11-30: only its middle block was held, and a shelf and its bookend set beside it, on a poster three
+     * blocks wide, pushed it off as the town loaded).
+     */
+    static void hold(StructureTemplate template, java.util.Optional<StructureTemplate> variant, BlockPos origin, StructurePlaceSettings settings,
+            net.minecraft.core.RegistryAccess registries) {
         java.util.Set<BlockPos> taken = new java.util.HashSet<>();
         java.util.List<StructureTemplate> both = new java.util.ArrayList<>(java.util.List.of(template));
         variant.ifPresent(both::add);
         for (StructureTemplate t : both) {
             for (StructureTemplate.StructureEntityInfo info : ((dev.nookofthedead.mixin.StructureTemplateAccessor) t).nookofthedead$entities()) {
-                taken.add(StructureTemplate.calculateRelativePosition(settings, info.blockPos).offset(origin));
+                for (BlockPos local : spans(info, registries)) {
+                    taken.add(StructureTemplate.calculateRelativePosition(settings, local).offset(origin));
+                }
             }
         }
         TAKEN.set(taken);
+    }
+
+    /** The template's blocks a hung thing takes: a poster's or a painting's whole design, else its own block. */
+    public static java.util.List<BlockPos> spans(StructureTemplate.StructureEntityInfo info, net.minecraft.core.RegistryAccess registries) {
+        String id = info.nbt.getStringOr("id", "");
+        String name = info.nbt.getStringOr("variant", "");
+        int[] size = null;
+        if (id.equals("nookworks:poster") && !name.isEmpty()) {
+            size = registries.lookup(dev.nookworks.poster.PosterVariant.REGISTRY)
+                    .flatMap(r -> r.getOptional(net.minecraft.resources.Identifier.parse(name))).map(v -> new int[] {v.width(), v.height()}).orElse(null);
+        } else if (id.equals("minecraft:painting") && !name.isEmpty()) {
+            size = registries.lookup(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
+                    .flatMap(r -> r.getOptional(net.minecraft.resources.Identifier.parse(name))).map(v -> new int[] {v.width(), v.height()}).orElse(null);
+        }
+        if (size == null || size[0] * size[1] <= 1 || !info.nbt.contains("facing")) {
+            return java.util.List.of(info.blockPos);
+        }
+        net.minecraft.core.Direction facing = net.minecraft.core.Direction.from2DDataValue(info.nbt.getByteOr("facing", (byte) 0));
+        boolean acrossX = facing.getAxis() == net.minecraft.core.Direction.Axis.X;
+        net.minecraft.world.phys.AABB box = net.minecraft.world.phys.AABB.ofSize(info.pos, acrossX ? 0.0625 : size[0], size[1], acrossX ? size[0] : 0.0625)
+                .deflate(1.0E-3);
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        // through the wall's face, only its own block's depth: the design lies on the wall, not in it
+        BlockPos from = BlockPos.containing(box.minX, box.minY, box.minZ);
+        BlockPos to = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
+        if (acrossX) {
+            from = new BlockPos(info.blockPos.getX(), from.getY(), from.getZ());
+            to = new BlockPos(info.blockPos.getX(), to.getY(), to.getZ());
+        } else {
+            from = new BlockPos(from.getX(), from.getY(), info.blockPos.getZ());
+            to = new BlockPos(to.getX(), to.getY(), info.blockPos.getZ());
+        }
+        BlockPos.betweenClosed(from, to).forEach(at -> out.add(at.immutable()));
+        out.add(info.blockPos);
+        return out;
     }
 
     /** {@code at} taken while a building is dressed (a body held back to be laid there): nothing else is set down on it. */

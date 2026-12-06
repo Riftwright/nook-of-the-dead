@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.4.0 - 2026-12
+
+Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.
+
+- **Stranded in the If**, a mode of its own: the create-world screen has a fourth tab, "Nook of the Dead", where "Start
+  in the Zombie World" turns it on (the world list then says "Stranded in the If"). Everyone starts on a last
+  holdout's roof camp in the dead town, with a chest of bare things (three suppressants, a worn sword, bread, torches;
+  a handgun and rounds when Nook Arms is there) - or with nothing. Nothing crosses out of the If until the vaccine has
+  gone out over it once, and then a mirror home stands on that roof; a death wakes one on the roof, or at a bed in the
+  If. The difficulty is fixed (the game's own, as set) or rises with the days: about Easy for three days, Normal by
+  the sixth, Hard by the tenth, and on past it to a limit - slowly, steadily or fast, as chosen. Peaceful stays
+  peaceful.
+- **Fixed**: the opening film's camera bobbed up and down as it passed over the town's roofs and steps, and in its low
+  shot stood in against walls. Each shot now keeps one height all the way through.
+- **Fixed**: item frames on buildings set down both turned a quarter and mirrored faced away from their walls and fell
+  off as the town loaded (about one frame in twenty, a spyglass or a clock lying on a roof or in the street). The game
+  turns hanging things before mirroring them, the blocks the other way round; their facing is now given to match. The
+  game's paintings the same. Nor is anything hung where a tree will grow up through a building.
+- **Fixed**: things set down in the town's buildings that showed more than they held: bottles (180 of 299 stands),
+  chiseled bookshelves (54 of 166), set-down books (8 of 16) and bowls (8 of 13). Taken, one gave nothing and the
+  stand went, or the shelf's book was gone. Each now holds what it shows as it is set down, and one from before is
+  given it the first time it is touched or broken.
+- Two hung things with nothing hung on them are no longer set down (they failed to save each time).
+- **Fixed**: a big poster (two or three blocks across) now and then fell off as the town loaded: a room's wall shelf
+  and its bookend were set down over the part of it beside its middle. The whole of a poster or a painting is kept
+  clear as the rooms are dressed.
+
 ## 1.3.0 - 2026-11
 
 Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.

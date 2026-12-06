@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "ふつうに戻した変異ゾンビ",
   "stat.nookofthedead.screamers_silenced": "叫ばせずに倒した死者",
   "stat.nookofthedead.suppressants_brewed": "醸造した抑制薬",
-  "stat.nookofthedead.if_deaths": "イフで死んだ回数"
+  "stat.nookofthedead.if_deaths": "イフで死んだ回数",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "ゾンビの世界から開始する",
+  "createWorld.nookofthedead.stranded.rules": "・死んだ町の屋上から始まる\n・ワクチンを散布するまで、オーバーワールドへは帰れない\n・死んでもイフで生き返る（イフのベッドが使える）\n・日がたつほど死者が多く強くなる設定も選べる\n・感染はいつも進む。抑制薬が命綱",
+  "createWorld.nookofthedead.stranded.kit": "最初の物資",
+  "createWorld.nookofthedead.stranded.kit.none": "なし",
+  "createWorld.nookofthedead.stranded.kit.chest": "チェストで支給",
+  "createWorld.nookofthedead.stranded.rise": "難易度",
+  "createWorld.nookofthedead.stranded.rise.fixed": "固定",
+  "createWorld.nookofthedead.stranded.rise.rising": "変動",
+  "createWorld.nookofthedead.stranded.pace": "上昇の速さ",
+  "createWorld.nookofthedead.stranded.pace.slow": "おそい",
+  "createWorld.nookofthedead.stranded.pace.normal": "ふつう",
+  "createWorld.nookofthedead.stranded.pace.fast": "はやい",
+  "selectWorld.nookofthedead.stranded": "・帰れないイフ",
+  "message.nookofthedead.stranded.sealed": "鏡の向こうは暗いままだ。この町を救うまで、帰り道はない。",
+  "message.nookofthedead.stranded.opened": "最初の屋上に、帰り道の鏡が現れた。",
+  "message.nookofthedead.stranded.worse": "死者の気配が、また濃くなった。"
 }

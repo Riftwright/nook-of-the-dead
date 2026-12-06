@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "恢復原狀的變異殭屍",
   "stat.nookofthedead.screamers_silenced": "未讓其尖叫就擊殺的死者",
   "stat.nookofthedead.suppressants_brewed": "釀造的抑制藥",
-  "stat.nookofthedead.if_deaths": "在如果世界死亡的次數"
+  "stat.nookofthedead.if_deaths": "在如果世界死亡的次數",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "從殭屍世界開始",
+  "createWorld.nookofthedead.stranded.rules": "• 從死城的屋頂上開始\n• 散布疫苗之前，無法回到主世界\n• 死後在如果世界復活（可以使用那裡的床）\n• 可選擇讓死者隨時間越來越多越強\n• 感染從不停止：抑制藥就是生命線",
+  "createWorld.nookofthedead.stranded.kit": "初始物資",
+  "createWorld.nookofthedead.stranded.kit.none": "無",
+  "createWorld.nookofthedead.stranded.kit.chest": "用箱子發放",
+  "createWorld.nookofthedead.stranded.rise": "難度",
+  "createWorld.nookofthedead.stranded.rise.fixed": "固定",
+  "createWorld.nookofthedead.stranded.rise.rising": "隨天數上升",
+  "createWorld.nookofthedead.stranded.pace": "上升速度",
+  "createWorld.nookofthedead.stranded.pace.slow": "緩慢",
+  "createWorld.nookofthedead.stranded.pace.normal": "普通",
+  "createWorld.nookofthedead.stranded.pace.fast": "快速",
+  "selectWorld.nookofthedead.stranded": "，回不去的如果世界",
+  "message.nookofthedead.stranded.sealed": "鏡子那邊一片漆黑。在拯救這座城之前，沒有歸途。",
+  "message.nookofthedead.stranded.opened": "最初的屋頂上，出現了回家的鏡子。",
+  "message.nookofthedead.stranded.worse": "死者的氣息又濃了一些。"
 }

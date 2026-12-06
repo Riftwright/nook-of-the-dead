@@ -347,5 +347,22 @@
   "stat.nookofthedead.mutated_reverted": "Mutantes revertidos",
   "stat.nookofthedead.screamers_silenced": "Gritadores silenciados",
   "stat.nookofthedead.suppressants_brewed": "Supressores preparados",
-  "stat.nookofthedead.if_deaths": "Mortes no If"
+  "stat.nookofthedead.if_deaths": "Mortes no If",
+  "createWorld.tab.nookofthedead.title": "Nook of the Dead",
+  "createWorld.nookofthedead.stranded": "Começar no mundo zumbi",
+  "createWorld.nookofthedead.stranded.rules": "• Você começa num terraço da cidade morta\n• Não há volta à Superfície até a vacina ser dispersada\n• Se morrer, acorda no If (as camas de lá funcionam)\n• Você pode escolher que os mortos piorem com os dias\n• A infecção nunca para: os supressores mantêm você vivo",
+  "createWorld.nookofthedead.stranded.kit": "Itens iniciais",
+  "createWorld.nookofthedead.stranded.kit.none": "Nada",
+  "createWorld.nookofthedead.stranded.kit.chest": "Num baú",
+  "createWorld.nookofthedead.stranded.rise": "Dificuldade",
+  "createWorld.nookofthedead.stranded.rise.fixed": "Fixa",
+  "createWorld.nookofthedead.stranded.rise.rising": "Sobe com os dias",
+  "createWorld.nookofthedead.stranded.pace": "Ritmo de subida",
+  "createWorld.nookofthedead.stranded.pace.slow": "Devagar",
+  "createWorld.nookofthedead.stranded.pace.normal": "No ritmo normal",
+  "createWorld.nookofthedead.stranded.pace.fast": "Depressa",
+  "selectWorld.nookofthedead.stranded": ", Preso no If",
+  "message.nookofthedead.stranded.sealed": "O espelho só mostra escuridão. Não há caminho de volta até salvar esta cidade.",
+  "message.nookofthedead.stranded.opened": "No terraço onde tudo começou, surgiu um espelho de volta para casa.",
+  "message.nookofthedead.stranded.worse": "Os mortos parecem mais perto do que antes."
 }

@@ -85,6 +85,57 @@ public final class Rooftops {
         return level.getBlockState(camp.at(0, 0)).is(Blocks.CAMPFIRE) ? camp.at(1, 1) : null;
     }
 
+    /** How far above the street a roof camp must stand to be a start: three storeys or so, out of the dead's reach at first. */
+    public static final int START_HEIGHT = 12;
+
+    /**
+     * Where Stranded in the If starts (the user, 2026-11-30, a start on a one-storey roof overrun in two minutes: "高い建物の
+     * 屋上を選ぶ"): of the whole camps within {@code reach} town blocks of {@code x, z}, the nearest standing
+     * {@link #START_HEIGHT} or more above its street; with none so high, the highest. Loads the chunks of the camps it looks at.
+     */
+    public static @Nullable BlockPos startCamp(net.minecraft.server.level.ServerLevel level, int x, int z, int reach) {
+        long seed = level.getSeed();
+        int bx0 = Math.floorDiv(x, Town.BLOCK);
+        int bz0 = Math.floorDiv(z, Town.BLOCK);
+        BlockPos tall = null;
+        BlockPos highest = null;
+        double highestRise = Double.NEGATIVE_INFINITY;
+        for (int r = 0; r <= reach && tall == null; r++) {
+            for (int bx = bx0 - r; bx <= bx0 + r; bx++) {
+                for (int bz = bz0 - r; bz <= bz0 + r; bz++) {
+                    if (Math.max(Math.abs(bx - bx0), Math.abs(bz - bz0)) != r) {
+                        continue;
+                    }
+                    for (Town.Lot lot : Town.lots(seed, bx, bz)) {
+                        if (camp(lot) == null || Desert.on(seed, lot) || Traces.fall(lot, District.of(seed,
+                                Math.floorDiv(lot.corner().getX(), Town.BLOCK), Math.floorDiv(lot.corner().getZ(), Town.BLOCK))) != null) {
+                            continue;
+                        }
+                        BlockPos at = standing(level, lot);
+                        if (at == null) {
+                            continue;
+                        }
+                        double rise = at.getY() - Town.streetHeight(seed, at.getX(), at.getZ());
+                        if (rise >= START_HEIGHT && (tall == null || flat(at, x, z) < flat(tall, x, z))) {
+                            tall = at;
+                        }
+                        if (rise > highestRise) {
+                            highestRise = rise;
+                            highest = at;
+                        }
+                    }
+                }
+            }
+        }
+        return tall != null ? tall : highest;
+    }
+
+    private static long flat(BlockPos at, int x, int z) {
+        long dx = at.getX() - x;
+        long dz = at.getZ() - z;
+        return dx * dx + dz * dz;
+    }
+
     /** The camp on {@code lot}'s roof, inside {@code box}, the building placed at {@code origin}; none on one fallen in or worn by sand. */
     static void draw(WorldGenLevel level, Town.Lot lot, BlockPos origin, StructurePlaceSettings settings, BoundingBox box, boolean whole) {
         int[] c = camp(lot);

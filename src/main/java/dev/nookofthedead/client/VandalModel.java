@@ -348,7 +348,7 @@ public class VandalModel extends EntityModel<VandalRenderer.State> {
         float crouch = state.crouch;
         float rush = state.rush;
         float rage = state.rage;
-        float dying = Mth.clamp(state.deathTime / 16.0F, 0.0F, 1.0F);
+        float dying = Math.clamp(state.deathTime / 16.0F, 0.0F, 1.0F);
         float slump = dying * dying * (3.0F - 2.0F * dying);
         float breath = Mth.sin(age * (0.07F + rage * 0.05F));
 
@@ -428,7 +428,7 @@ public class VandalModel extends EntityModel<VandalRenderer.State> {
         }
 
         // the head: it looks where it means to go; a roar throws it back, the jaw wide and shaking; dying, it drops
-        float look = Mth.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD * (1.0F - slump);
+        float look = Math.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD * (1.0F - slump);
         this.neck.yRot = look * 0.5F;
         this.neck.xRot = NECK - roar * 0.45F + crouch * 0.05F + rush * 0.15F + slump * 0.9F;
         this.head.yRot = look * 0.35F;

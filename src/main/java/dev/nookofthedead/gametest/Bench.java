@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.LockSupport;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 
 import dev.nookofthedead.NookOfTheDead;
 import dev.nookofthedead.world.Capital;
@@ -56,22 +56,22 @@ final class Bench {
     }
 
     private static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("nzwbench").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("gen").then(Commands.argument("where", StringArgumentType.word())
-                        .then(Commands.argument("r", IntegerArgumentType.integer(1, 16))
-                                .executes(c -> gen(c.getSource(), StringArgumentType.getString(c, "where"), IntegerArgumentType.getInteger(c, "r"))))))
-                .then(Commands.literal("tick").then(Commands.argument("seconds", IntegerArgumentType.integer(1, 600))
+        event.getDispatcher().register(Commands.literal("nzwbench").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("gen").then(Commands.argument("where", StringArgument.word())
+                        .then(Commands.argument("r", IntegerArgument.integer(1, 16))
+                                .executes(c -> gen(c.getSource(), StringArgument.getString(c, "where"), IntegerArgument.getInteger(c, "r"))))))
+                .then(Commands.literal("tick").then(Commands.argument("seconds", IntegerArgument.integer(1, 600))
                         .executes(c -> {
                             ticks = new ArrayList<>();
-                            want = IntegerArgumentType.getInteger(c, "seconds") * 20;
+                            want = IntegerArgument.getInteger(c, "seconds") * 20;
                             asked = c.getSource();
                             return 1;
                         })))
-                .then(Commands.literal("crowd").then(Commands.argument("n", IntegerArgumentType.integer(1, 1000))
-                        .executes(c -> crowd(c.getSource(), IntegerArgumentType.getInteger(c, "n")))))
-                .then(Commands.literal("crows").then(Commands.argument("n", IntegerArgumentType.integer(1, 100))
+                .then(Commands.literal("crowd").then(Commands.argument("n", IntegerArgument.integer(1, 1000))
+                        .executes(c -> crowd(c.getSource(), IntegerArgument.getInteger(c, "n")))))
+                .then(Commands.literal("crows").then(Commands.argument("n", IntegerArgument.integer(1, 100))
                         .then(Commands.argument("at", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
-                                .executes(c -> crows(c.getSource(), IntegerArgumentType.getInteger(c, "n"),
+                                .executes(c -> crows(c.getSource(), IntegerArgument.getInteger(c, "n"),
                                         net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "at"))))))
                 .then(Commands.literal("heap").executes(c -> {
                     say(c.getSource(), "heap " + heapMb() + " MB in use after GC, of " + Runtime.getRuntime().maxMemory() / (1 << 20));

@@ -127,9 +127,7 @@ public final class Variants {
             }
         }
         tag.put("entities", things);
-        StructureTemplate patch = new StructureTemplate();
-        patch.load(blocks, tag);
-        return patch;
+        return StructureTemplate.load(blocks, tag);       // 26.4: a new template from the tag (load is static now)
     }
 
     private static BlockPos pos(ListTag xyz) {

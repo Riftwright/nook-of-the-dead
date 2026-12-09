@@ -15,8 +15,29 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  */
 @EventBusSubscriber(modid = NookOfTheDead.MODID, value = Dist.CLIENT)
 public final class ZwClient {
+    /**
+     * Every renderer, in the game's client registry (26.4: renderers are registered as the game's own are, keyed by the
+     * entity type's id - as Nookworks' ClientRenderers does).
+     */
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+    static void renderers(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER, entities -> {
+            Renderers out = new Renderers(entities);
+            renderers(out);
+            smallRenderers(out);
+        });
+    }
+
+    /** The registry's helper, taking renderers as the old event did. */
+    private record Renderers(net.neoforged.neoforge.registries.RegisterEvent.RegisterHelper<
+            net.minecraft.client.renderer.entity.EntityRendererProvider<?>> entities) {
+        <T extends net.minecraft.world.entity.Entity> void registerEntityRenderer(net.minecraft.world.entity.EntityType<? extends T> type,
+                net.minecraft.client.renderer.entity.EntityRendererProvider<T> renderer) {
+            this.entities.register(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), renderer);
+        }
+    }
+
+    private static void renderers(Renderers event) {
         event.registerEntityRenderer(ZwEntities.MUTATED_ZOMBIE.get(), MutatedRenderer::new);
         event.registerEntityRenderer(ZwEntities.MUTATED_ZOMBIE_VILLAGER.get(), ZombieVillagerRenderer::new);
         // the Vandal in its own look (VandalModel)
@@ -44,8 +65,7 @@ public final class ZwClient {
     }
 
     /** The small things: a bat gone rusty dark, the rat its own model and skin (RatModel). */
-    @SubscribeEvent
-    static void smallRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    private static void smallRenderers(Renderers event) {
         event.registerEntityRenderer(ZwEntities.INFECTED_BAT.get(), context -> new net.minecraft.client.renderer.entity.BatRenderer(context) {
             @Override
             protected int getModelTint(net.minecraft.client.renderer.entity.state.BatRenderState state) {

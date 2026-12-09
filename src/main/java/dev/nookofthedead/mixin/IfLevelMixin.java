@@ -54,8 +54,8 @@ abstract class IfLevelMixin {
     }
 
     @ModifyArg(method = "open", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerLevel;<init>(Lnet/minecraft/server/MinecraftServer;Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/dimension/LevelStem;ZJLjava/util/List;Z)V"),
-            index = 8)
+            target = "Lnet/minecraft/server/level/ServerLevel;<init>(Lnet/minecraft/server/MinecraftServer;Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/dimension/LevelStem;Ljava/util/List;Z)V"),
+            index = 6)                                           // 26.4: no isDebug and seed between the stem and the spawners
     private static List<CustomSpawner> nookofthedead$noSpawners(List<CustomSpawner> spawners) {
         return List.of();
     }

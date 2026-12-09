@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import dev.nookofthedead.NookOfTheDead;
 import dev.nookofthedead.registry.ZwItems;
 import net.minecraft.client.Minecraft;
@@ -56,10 +56,10 @@ public final class IconSheet extends Screen {
     @SubscribeEvent
     static void onCommands(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("nzwicons")
-                .then(Commands.argument("page", IntegerArgumentType.integer(0))
-                        .executes(c -> open(IntegerArgumentType.getInteger(c, "page"), false))
+                .then(Commands.argument("page", IntegerArgument.integer(0))
+                        .executes(c -> open(IntegerArgument.getInteger(c, "page"), false))
                         .then(Commands.literal("green")
-                                .executes(c -> open(IntegerArgumentType.getInteger(c, "page"), true)))));
+                                .executes(c -> open(IntegerArgument.getInteger(c, "page"), true)))));
     }
 
     private static int open(int page, boolean green) {
@@ -116,13 +116,13 @@ public final class IconSheet extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, this.width, this.height, this.key);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        this.extractBackground(graphics);
         // cells in window pixels: the GUI scale is undone, so the sheet is the same at any setting
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         float scale = 4.0F / gui;

@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 version = mod_version
@@ -92,12 +92,8 @@ configurations {
 dependencies {
     compileOnly nookworksJar
     localRuntime nookworksJar
-    // -Pfilming leaves both out (its ingredient list stood beside every container's screen and its Ctrl+O does not
-    // answer the agent's keys; Jade's label sat over a HUD shot - a review of the feature episode, 2026-10-29)
-    if (!project.hasProperty('filming')) {
-        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-        localRuntime "maven.modrinth:jade:${jade_version}"
-    }
+    // JEI and Jade (with -Pfilming leaving both out) have no 26.4 builds yet: not run here until they do, as in 26.3's
+    // build (git history) once they have
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

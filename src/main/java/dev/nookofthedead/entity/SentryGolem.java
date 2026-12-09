@@ -61,7 +61,7 @@ public class SentryGolem extends IronGolem implements RangedAttackMob, Quiet {
                 return super.canContinueToUse() && SentryGolem.this.close();
             }
         });
-        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 30, 45, 18.0F));
+        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, () -> 30, () -> 45, 18.0F));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));

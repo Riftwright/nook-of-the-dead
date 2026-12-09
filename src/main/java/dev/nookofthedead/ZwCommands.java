@@ -5,8 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import dev.nookworks.ifworld.IfLevel;
@@ -82,7 +82,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class ZwCommands {
     @SubscribeEvent
     static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("nzw").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        event.getDispatcher().register(Commands.literal("nzw").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("start").executes(c -> start(c.getSource(), false))
                         .then(Commands.literal("strong").executes(c -> start(c.getSource(), true))))
                 .then(Commands.literal("roll").executes(c -> roll(c.getSource())))
@@ -90,25 +90,25 @@ public final class ZwCommands {
                 .then(Commands.literal("infection")
                         .executes(c -> left(c.getSource().getPlayerOrException()))
                         .then(Commands.literal("clear").executes(c -> clear(c.getSource().getPlayerOrException())))
-                        .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 2 * 60 * ZwConfig.SUPPRESSANT_MOST))
-                                .executes(c -> infection(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "seconds")))))
-                .then(Commands.literal("variant").then(Commands.argument("building", StringArgumentType.word())
-                        .then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("from", BlockPosArgument.blockPos())
+                        .then(Commands.argument("seconds", IntegerArgument.integer(0, 2 * 60 * ZwConfig.SUPPRESSANT_MOST))
+                                .executes(c -> infection(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "seconds")))))
+                .then(Commands.literal("variant").then(Commands.argument("building", StringArgument.word())
+                        .then(Commands.argument("name", StringArgument.word()).then(Commands.argument("from", BlockPosArgument.blockPos())
                                 .then(Commands.argument("to", BlockPosArgument.blockPos()).executes(c -> variant(c.getSource(),
-                                        StringArgumentType.getString(c, "building"), StringArgumentType.getString(c, "name"),
+                                        StringArgument.getString(c, "building"), StringArgument.getString(c, "name"),
                                         BlockPosArgument.getLoadedBlockPos(c, "from"), BlockPosArgument.getLoadedBlockPos(c, "to"))))))))
                 .then(Commands.literal("ground").executes(c -> groundCheck(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("groundmap").executes(c -> groundMap(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("capgo").then(Commands.argument("dx", IntegerArgumentType.integer(-400, 400))
-                        .then(Commands.argument("dz", IntegerArgumentType.integer(-400, 400)).then(Commands.argument("yaw", IntegerArgumentType.integer(-360, 360))
-                                .executes(c -> capgo(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "dx"),
-                                        IntegerArgumentType.getInteger(c, "dz"), IntegerArgumentType.getInteger(c, "yaw")))))))
-                .then(Commands.literal("capin").then(Commands.argument("dx", IntegerArgumentType.integer(-400, 400))
-                        .then(Commands.argument("dz", IntegerArgumentType.integer(-400, 400)).then(Commands.argument("storey", IntegerArgumentType.integer(0, 9))
+                .then(Commands.literal("capgo").then(Commands.argument("dx", IntegerArgument.integer(-400, 400))
+                        .then(Commands.argument("dz", IntegerArgument.integer(-400, 400)).then(Commands.argument("yaw", IntegerArgument.integer(-360, 360))
+                                .executes(c -> capgo(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "dx"),
+                                        IntegerArgument.getInteger(c, "dz"), IntegerArgument.getInteger(c, "yaw")))))))
+                .then(Commands.literal("capin").then(Commands.argument("dx", IntegerArgument.integer(-400, 400))
+                        .then(Commands.argument("dz", IntegerArgument.integer(-400, 400)).then(Commands.argument("storey", IntegerArgument.integer(0, 9))
                                 .executes(c -> {
                                     String said = dev.nookofthedead.world.CapitalMap.into(c.getSource().getPlayerOrException(),
-                                            IntegerArgumentType.getInteger(c, "dx"), IntegerArgumentType.getInteger(c, "dz"),
-                                            IntegerArgumentType.getInteger(c, "storey"));
+                                            IntegerArgument.getInteger(c, "dx"), IntegerArgument.getInteger(c, "dz"),
+                                            IntegerArgument.getInteger(c, "storey"));
                                     c.getSource().sendSuccess(() -> Component.literal(said), false);
                                     return 1;
                                 })))))
@@ -128,36 +128,36 @@ public final class ZwCommands {
                     }
                 }))
                 .then(Commands.literal("seams").executes(c -> seams(c.getSource().getPlayerOrException(), 12))
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(1, 32))
-                                .executes(c -> seams(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "radius")))))
+                        .then(Commands.argument("radius", IntegerArgument.integer(1, 32))
+                                .executes(c -> seams(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "radius")))))
                 .then(Commands.literal("what").executes(c -> what(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("stock").executes(c -> stock(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("look").executes(c -> RoomView.around(c.getSource().getPlayerOrException(), 8)))
-                .then(Commands.literal("view").then(Commands.argument("name", StringArgumentType.word())
-                        .then(Commands.argument("k", IntegerArgumentType.integer(0, 99)).executes(c -> RoomView.run(c.getSource().getPlayerOrException(),
-                                StringArgumentType.getString(c, "name"), IntegerArgumentType.getInteger(c, "k"))))))
+                .then(Commands.literal("view").then(Commands.argument("name", StringArgument.word())
+                        .then(Commands.argument("k", IntegerArgument.integer(0, 99)).executes(c -> RoomView.run(c.getSource().getPlayerOrException(),
+                                StringArgument.getString(c, "name"), IntegerArgument.getInteger(c, "k"))))))
                 .then(Commands.literal("audit").executes(c -> Audit.run(c.getSource().getPlayerOrException(), 48))
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(4, 160))
-                                .executes(c -> Audit.run(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "radius")))))
-                .then(Commands.literal("film").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> film(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name")))))
-                .then(Commands.literal("find").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> find(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name")))))
-                .then(Commands.literal("inside").then(Commands.argument("name", StringArgumentType.word())
-                        .then(Commands.argument("k", IntegerArgumentType.integer(0, 999))
-                                .executes(c -> find(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"),
-                                        IntegerArgumentType.getInteger(c, "k"))))))
-                .then(Commands.literal("region").then(Commands.argument("kind", StringArgumentType.word())
-                        .executes(c -> region(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "kind")))))
-                .then(Commands.literal("quarter").then(Commands.argument("kind", StringArgumentType.word())
-                        .executes(c -> quarter(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "kind")))))
-                .then(Commands.literal("diary").then(Commands.argument("n", IntegerArgumentType.integer(1, Diaries.PAGES.length))
-                        .executes(c -> diary(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "n")))))
-                .then(Commands.literal("tidy").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> tidy(c.getSource(), StringArgumentType.getString(c, "name")))))
-                .then(Commands.literal("export").then(Commands.argument("name", StringArgumentType.word())
+                        .then(Commands.argument("radius", IntegerArgument.integer(4, 160))
+                                .executes(c -> Audit.run(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "radius")))))
+                .then(Commands.literal("film").then(Commands.argument("name", StringArgument.word())
+                        .executes(c -> film(c.getSource().getPlayerOrException(), StringArgument.getString(c, "name")))))
+                .then(Commands.literal("find").then(Commands.argument("name", StringArgument.word())
+                        .executes(c -> find(c.getSource().getPlayerOrException(), StringArgument.getString(c, "name")))))
+                .then(Commands.literal("inside").then(Commands.argument("name", StringArgument.word())
+                        .then(Commands.argument("k", IntegerArgument.integer(0, 999))
+                                .executes(c -> find(c.getSource().getPlayerOrException(), StringArgument.getString(c, "name"),
+                                        IntegerArgument.getInteger(c, "k"))))))
+                .then(Commands.literal("region").then(Commands.argument("kind", StringArgument.word())
+                        .executes(c -> region(c.getSource().getPlayerOrException(), StringArgument.getString(c, "kind")))))
+                .then(Commands.literal("quarter").then(Commands.argument("kind", StringArgument.word())
+                        .executes(c -> quarter(c.getSource().getPlayerOrException(), StringArgument.getString(c, "kind")))))
+                .then(Commands.literal("diary").then(Commands.argument("n", IntegerArgument.integer(1, Diaries.PAGES.length))
+                        .executes(c -> diary(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "n")))))
+                .then(Commands.literal("tidy").then(Commands.argument("name", StringArgument.word())
+                        .executes(c -> tidy(c.getSource(), StringArgument.getString(c, "name")))))
+                .then(Commands.literal("export").then(Commands.argument("name", StringArgument.word())
                         .then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
-                                .executes(c -> export(c.getSource(), StringArgumentType.getString(c, "name"),
+                                .executes(c -> export(c.getSource(), StringArgument.getString(c, "name"),
                                         BlockPosArgument.getLoadedBlockPos(c, "from"), BlockPosArgument.getLoadedBlockPos(c, "to"))))))));
     }
 
@@ -1183,12 +1183,10 @@ public final class ZwCommands {
             }
         }
         Vec3i size = new Vec3i(to.getX() - from.getX() + 1, top - from.getY() + 1, to.getZ() - from.getZ() + 1);
-        StructureTemplate template = new StructureTemplate();
         // with the things in it - frames, paintings, armour stands, posters (BUILDING.md 7) - but not what only passes
         // through: mobs, dropped items and the like (r1: everything was left out)
-        template.fillFromWorld(level, from, size, true, List.of(Blocks.STRUCTURE_VOID));
+        StructureTemplate template = StructureTemplate.createFromWorld(level, from, size, NookOfTheDead.MODID, true, List.of(Blocks.STRUCTURE_VOID));
         ((dev.nookofthedead.mixin.StructureTemplateAccessor) template).nookofthedead$entities().removeIf(info -> !kept(info.nbt));
-        template.setAuthor("nookofthedead");
         Path file = source.getServer().getWorldPath(LevelResource.GENERATED_DIR)
                 .resolve(NookOfTheDead.MODID).resolve("structure").resolve("town").resolve(name + ".nbt");
         try {
@@ -1241,8 +1239,8 @@ public final class ZwCommands {
                 break;
             }
         }
-        StructureTemplate copy = new StructureTemplate();
-        copy.fillFromWorld(level, from, new Vec3i(size.getX(), top - from.getY() + 1, size.getZ()), true, List.of(Blocks.STRUCTURE_VOID));
+        StructureTemplate copy = StructureTemplate.createFromWorld(level, from, new Vec3i(size.getX(), top - from.getY() + 1, size.getZ()),
+                NookOfTheDead.MODID, true, List.of(Blocks.STRUCTURE_VOID));
         ((dev.nookofthedead.mixin.StructureTemplateAccessor) copy).nookofthedead$entities().removeIf(info -> !kept(info.nbt));
         StructureTemplate patch = dev.nookofthedead.world.Variants.patch(base.get(), copy,
                 level.holderLookup(net.minecraft.core.registries.Registries.BLOCK));
@@ -1250,7 +1248,7 @@ public final class ZwCommands {
             source.sendFailure(Component.literal("Nothing differs from town/" + building));
             return 0;
         }
-        patch.setAuthor("nookofthedead");
+        ((dev.nookofthedead.mixin.StructureTemplateAccessor) patch).nookofthedead$author(NookOfTheDead.MODID);
         Path file = source.getServer().getWorldPath(LevelResource.GENERATED_DIR).resolve(NookOfTheDead.MODID).resolve("structure")
                 .resolve("town").resolve("variant").resolve(building).resolve(name + ".nbt");
         try {

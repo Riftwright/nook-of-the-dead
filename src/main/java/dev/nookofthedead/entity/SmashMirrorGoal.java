@@ -200,7 +200,7 @@ public class SmashMirrorGoal extends Goal {
         this.mob.getNavigation().stop();
         ServerLevel level = (ServerLevel) this.mob.level();
         if (this.mob.getRandom().nextInt(10) == 0) {
-            level.playSound(null, at, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 1.0F, 0.8F + this.mob.getRandom().nextFloat() * 0.3F);
+            level.playSound(null, at, SoundEvents.GLASS.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 0.8F + this.mob.getRandom().nextFloat() * 0.3F);
             if (!this.mob.isSwinging()) {
                 this.mob.swingForAttack(this.mob.getUsedItemHand());
             }
@@ -226,7 +226,7 @@ public class SmashMirrorGoal extends Goal {
         BlockState state = level.getBlockState(at);
         level.destroyBlock(at, false, by);
         level.destroyBlockProgress(by != null ? by.getId() : 0, at, -1);
-        level.playSound(null, at, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 2.0F, 0.6F);
+        level.playSound(null, at, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 2.0F, 0.6F);
         if (state.is(ModTravel.IF_MIRROR.get())) {
             // the way home (the one mirror over there): everyone over there has lost it (the quest book's, 2026-11-29)
             boolean home = at.equals(dev.nookworks.ifworld.IfWorld.get(level.getServer()).ifMirror())
@@ -237,7 +237,7 @@ public class SmashMirrorGoal extends Goal {
                     player.setData(dev.nookofthedead.Quests.MIRROR_LOST, true);
                 }
                 if (player.blockPosition().distSqr(at) > 32 * 32) {   // nearer, the smash itself is heard
-                    player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.GLASS_BREAK),
+                    player.connection.send(new ClientboundSoundPacket(SoundEvents.GLASS.breakSound().orElseThrow(),
                             SoundSource.AMBIENT, player.getX(), player.getY() + 8, player.getZ(), 0.35F, 0.5F, level.getRandom().nextLong()));
                 }
             }

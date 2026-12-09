@@ -20,7 +20,6 @@ public final class StrandedTab extends GridLayoutTab {
     private static final int WIDTH = 260;
 
     public StrandedTab(CreateWorldScreen screen) {
-        super(Component.translatable("createWorld.tab.nookofthedead.title"));
         Font font = Minecraft.getInstance().font;
         GridLayout.RowHelper rows = this.layout.rowSpacing(8).createRowHelper(1);
         rows.addChild(CycleButton.onOffBuilder(StrandedChoice.on)
@@ -50,7 +49,7 @@ public final class StrandedTab extends GridLayoutTab {
             kit.active = StrandedChoice.on;
             rise.active = StrandedChoice.on;
             pace.active = StrandedChoice.on;
-            pace.visible = StrandedChoice.rising;               // how fast, only where it rises
+            pace.setVisible(StrandedChoice.rising);             // how fast, only where it rises
         });
     }
 }

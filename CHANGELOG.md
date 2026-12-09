@@ -1,10 +1,13 @@
 # Changelog
 
-## 1.5.0 for Minecraft 26.3 - 2026-12
+## 1.5.0 for Minecraft 26.4 (beta) - 2026-12
 
-Requires Nookworks 1.12.0 or later (any 1.x), NeoForge 26.3. The same in play as 1.5.0 for Minecraft 26.4 (beta), which
-comes out beside it.
+Requires Nookworks 1.12.0 or later (any 1.x), NeoForge 26.4 (26.4.0.0-beta or later). The first Nook of the Dead for
+Minecraft 26.4, a beta as NeoForge for 26.4 is. 1.5.0 for Minecraft 26.3 comes out beside it, the same in play, and
+26.3 goes on being updated until 26.4 has settled.
 
+- Runs on Minecraft 26.4: everything 1.4.0 has, unchanged in play. A world from 1.4.0 opens in it, its If and town
+  as they were. Back up the world first: once opened in 26.4 it does not go back to 26.3.
 - The world list names a world started in the zombie world as the create-world screen does ("Started in the
   Zombie World"), not by a name of its own.
 

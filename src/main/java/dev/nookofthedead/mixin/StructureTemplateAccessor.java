@@ -18,4 +18,8 @@ public interface StructureTemplateAccessor {
 
     @Accessor("palettes")
     List<StructureTemplate.Palette> nookofthedead$palettes();
+
+    /** 26.4 sets a template's author only as it is taken from the world; a variant's patch is put together. */
+    @Accessor("author")
+    void nookofthedead$author(String author);
 }

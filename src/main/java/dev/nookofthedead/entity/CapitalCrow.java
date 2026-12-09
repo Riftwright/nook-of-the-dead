@@ -172,7 +172,7 @@ public class CapitalCrow extends AmbientCreature {
     }
 
     @Override
-    protected void checkFallDamage(double ya, boolean onGround, net.minecraft.world.level.block.state.BlockState onState, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, net.minecraft.world.level.block.state.BlockState onState, BlockPos pos) {
     }
 
     @Override

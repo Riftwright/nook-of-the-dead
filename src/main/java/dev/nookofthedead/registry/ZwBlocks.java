@@ -26,7 +26,7 @@ public final class ZwBlocks {
     /** The vaccine's dispersal console at the top of the way ({@link dev.nookofthedead.ending.VaccineBlock}): nothing breaks it. */
     public static final DeferredBlock<dev.nookofthedead.ending.VaccineBlock> VACCINE = BLOCKS.registerBlock("vaccine",
             dev.nookofthedead.ending.VaccineBlock::new, p -> p.noLootTable().strength(-1.0F, 3600000.0F).lightLevel(s -> 6).noOcclusion()
-                    .sound(net.minecraft.world.level.block.SoundType.METAL));
+                    .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.METAL));
 
     /** The vaccine's vessel and tanks behind the console ({@link dev.nookofthedead.ending.VaccineTankBlock}): lit while full. */
     public static final DeferredBlock<dev.nookofthedead.ending.VaccineTankBlock> VACCINE_TANK = BLOCKS.registerBlock("vaccine_tank",
@@ -34,7 +34,7 @@ public final class ZwBlocks {
                     .lightLevel(s -> s.getValue(dev.nookofthedead.ending.VaccineTankBlock.FULL) ? 12 : 0)
                     .pushReaction(PushReaction.IMMOVEABLE).isValidSpawn((s, l, at, type) -> false).isRedstoneConductor((s, l, at) -> false)
                     .isSuffocating((s, l, at) -> false)
-                    .sound(net.minecraft.world.level.block.SoundType.GLASS));
+                    .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.GLASS));
 
     /**
      * The plate the last researchers sealed their refuge in, all round it in the rock ({@link dev.nookofthedead.world.Refuge#hull}):
@@ -43,7 +43,7 @@ public final class ZwBlocks {
      */
     public static final DeferredBlock<net.minecraft.world.level.block.Block> BULKHEAD = BLOCKS.registerSimpleBlock("bulkhead",
             p -> p.noLootTable().strength(-1.0F, 3600000.0F).pushReaction(PushReaction.IMMOVEABLE).isValidSpawn((s, l, at, type) -> false)
-                    .mapColor(net.minecraft.world.level.material.MapColor.DEEPSLATE).sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK));
+                    .mapColor(net.minecraft.world.level.material.MapColor.DEEPSLATE).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.NETHERITE_BLOCK));
 
     private ZwBlocks() {}
 }

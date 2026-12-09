@@ -52,7 +52,7 @@ public final class Footing {
 
     /** The plague's floors beyond vanilla's ground: glass, and a bottom slab. */
     public static boolean floor(BlockState below) {
-        return below.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
+        return below.is(net.neoforged.neoforge.common.Tags.BlockItems.GLASS_BLOCKS.block())
                 || below.getBlock() instanceof SlabBlock && below.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
     }
 

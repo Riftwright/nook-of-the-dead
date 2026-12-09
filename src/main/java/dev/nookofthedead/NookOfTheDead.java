@@ -12,7 +12,6 @@ import dev.nookofthedead.registry.ZwEntities;
 import dev.nookofthedead.registry.ZwItems;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -44,11 +43,8 @@ public final class NookOfTheDead {
         ZwStats.STATS.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.SYNCED, ZwConfig.SPEC, "nookofthedead-server.toml");
         registerGameTests(modEventBus);
-        // a dispenser throws the grenade as the item says it can (the review, r4: it only dropped them)
-        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
-            DispenserBlock.registerProjectileBehavior(ZwItems.GRENADE.get());
-            ZwStats.formatters();
-        }));
+        // (a dispenser throws the grenade: 26.4 says so on the item, ZwItems.GRENADE - the review, r4: it only dropped them)
+        modEventBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(ZwStats::formatters));
     }
 
     /** The GameTests are in the dev build only (the jar leaves their package out): looked up by name, not linked. */

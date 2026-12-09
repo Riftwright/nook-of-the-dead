@@ -41,6 +41,17 @@ public final class ZwLoot {
         public MapCodec<SuppressantChance> codec() {
             return CODEC;
         }
+
+        /** Never fixed: the setting can change while the world is open (26.4 asks every condition). */
+        @Override
+        public @org.jspecify.annotations.Nullable Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+            return null;
+        }
+
+        /** Nothing in it to check: a number only (vanilla's random_chance is the same). */
+        @Override
+        public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {
+        }
     }
 
     public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<SuppressantChance>> SUPPRESSANT_CHANCE =

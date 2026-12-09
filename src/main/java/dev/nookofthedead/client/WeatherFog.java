@@ -66,7 +66,7 @@ public final class WeatherFog {
             return;
         }
         boolean desert = level.getBiome(mc.player.blockPosition()).is(Region.DESERT.biome);
-        storm = Mth.clamp(storm + (desert ? 0.02F : -0.02F), 0.0F, 1.0F);
+        storm = Math.clamp(storm + (desert ? 0.02F : -0.02F), 0.0F, 1.0F);
         float strength = storm * level.getRainLevel(1.0F);
         if (strength <= 0.05F || mc.isPaused()) {
             return;

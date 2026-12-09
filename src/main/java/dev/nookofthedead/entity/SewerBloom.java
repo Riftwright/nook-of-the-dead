@@ -228,7 +228,7 @@ public class SewerBloom extends Monster implements Quiet {
             taken = amount * (this.open() ? 2.0F : 0.25F);       // shut, the fire gets no more in than a blade (the review, 2026-10-19)
         }
         if (taken <= 0) {
-            this.playSound(SoundEvents.BIG_DRIPLEAF_HIT, 1.0F, 0.6F);
+            this.playSound(SoundEvents.BIG_DRIPLEAF.hitSound().orElseThrow(), 1.0F, 0.6F);
             return false;
         }
         boolean hurt = super.hurtServer(level, source, taken);
@@ -260,10 +260,20 @@ public class SewerBloom extends Monster implements Quiet {
         }
     }
 
-    /** A plant: its own spores, and any brewed thing, are nothing to it. */
-    @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
-        return false;
+    /**
+     * A plant: its own spores, and any brewed thing, are nothing to it. 26.4 made {@code canBeAffected} final; NeoForge's
+     * event is where an entity turns an effect away now.
+     */
+    @net.neoforged.fml.common.EventBusSubscriber(modid = dev.nookofthedead.NookOfTheDead.MODID)
+    static final class Unaffected {
+        @net.neoforged.bus.api.SubscribeEvent
+        static void applicable(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable event) {
+            if (event.getEntity() instanceof SewerBloom) {
+                event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            }
+        }
+
+        private Unaffected() {}
     }
 
     @Override

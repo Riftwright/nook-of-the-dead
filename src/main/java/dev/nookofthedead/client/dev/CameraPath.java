@@ -17,9 +17,9 @@ import java.util.concurrent.BlockingQueue;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.textures.GpuTexture;
@@ -164,21 +164,21 @@ public final class CameraPath {
     @SubscribeEvent
     static void onCommands(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("nzwcam")
-                .then(Commands.literal("play").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> play(StringArgumentType.getString(c, "name"), false))))
-                .then(Commands.literal("record").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> play(StringArgumentType.getString(c, "name"), true))))
+                .then(Commands.literal("play").then(Commands.argument("name", StringArgument.word())
+                        .executes(c -> play(StringArgument.getString(c, "name"), false))))
+                .then(Commands.literal("record").then(Commands.argument("name", StringArgument.word())
+                        .executes(c -> play(StringArgument.getString(c, "name"), true))))
                 .then(Commands.literal("stop").executes(c -> {
                     stop("stopped");
                     return 1;
                 }))
-                .then(Commands.literal("mark").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> mark(StringArgumentType.getString(c, "name"), -1))
-                        .then(Commands.argument("seconds", DoubleArgumentType.doubleArg(0))
-                                .executes(c -> mark(StringArgumentType.getString(c, "name"), DoubleArgumentType.getDouble(c, "seconds"))))))
-                .then(Commands.literal("go").then(Commands.argument("name", StringArgumentType.word())
-                        .then(Commands.argument("n", IntegerArgumentType.integer(0))
-                                .executes(c -> go(StringArgumentType.getString(c, "name"), IntegerArgumentType.getInteger(c, "n")))))));
+                .then(Commands.literal("mark").then(Commands.argument("name", StringArgument.word())
+                        .executes(c -> mark(StringArgument.getString(c, "name"), -1))
+                        .then(Commands.argument("seconds", DoubleArgument.doubleArg(0))
+                                .executes(c -> mark(StringArgument.getString(c, "name"), DoubleArgument.getDouble(c, "seconds"))))))
+                .then(Commands.literal("go").then(Commands.argument("name", StringArgument.word())
+                        .then(Commands.argument("n", IntegerArgument.integer(0))
+                                .executes(c -> go(StringArgument.getString(c, "name"), IntegerArgument.getInteger(c, "n")))))));
     }
 
     private static void say(String text) {
@@ -327,7 +327,7 @@ public final class CameraPath {
         // for cheating outside spectator ("moved wrongly"), the player kept where it was - and the dead go after it there
         Key first = path.keys().getFirst();
         if (!path.third()) mc.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.3f %.3f %.3f %.2f %.2f", first.x(), first.y(), first.z(),
-                Mth.wrapDegrees(first.yaw()), Mth.clamp(first.pitch(), -90, 90)));
+                Mth.wrapDegrees(first.yaw()), Math.clamp(first.pitch(), -90, 90)));
         if (record && path.slow() > 1) {
             mc.player.connection.sendCommand(String.format(Locale.ROOT, "tick rate %.3f", 20.0 / path.slow()));
         }
@@ -583,7 +583,7 @@ public final class CameraPath {
         double pitch = k.pitch() + amount * 0.7 * drift(time, 1) + jolt * 0.8 * Math.sin((time - kickAt) * 53.0 + 1.0);
         double roll = k.roll() + amount * 0.45 * drift(time, 2) + jolt * 0.3 * Math.sin((time - kickAt) * 37.0 + 2.0);
         double lift = amount * 0.02 * drift(time, 3);
-        now = new Key(time, k.x(), k.y() + lift, k.z(), yaw, Mth.clamp(pitch, -90, 90), roll, k.fov());
+        now = new Key(time, k.x(), k.y() + lift, k.z(), yaw, Math.clamp(pitch, -90, 90), roll, k.fov());
         if (playing.third()) {                                          // the camera on its own, the player left be, and seen
             Key at = now;
             dev.nookofthedead.client.FilmCamera.devView = partial -> new dev.nookofthedead.client.FilmCamera.View(
@@ -631,7 +631,7 @@ public final class CameraPath {
         if (shakeAt < 0) {
             return shakeTo;
         }
-        double u = Mth.clamp((time - shakeAt) / 0.4, 0, 1);
+        double u = Math.clamp((time - shakeAt) / 0.4, 0, 1);
         return Mth.lerp(u * u * (3 - 2 * u), shakeFrom, shakeTo);
     }
 
@@ -687,7 +687,8 @@ public final class CameraPath {
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "nzwcam frame", 9, size);
         frameNo += times;
         film.reading.incrementAndGet();
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> {
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, 0);
+        RenderSystem.queueFencedTask(() -> {      // 26.4: the copy is read once the GPU is past it, as vanilla's screenshots are
             try (GpuBufferSlice.MappedView read = buffer.map(true, false)) {
                 ByteBuffer data = read.data();
                 byte[] pixels = new byte[size];
@@ -699,6 +700,6 @@ public final class CameraPath {
             buffer.close();
             film.reading.decrementAndGet();
             film.endIfDone();
-        }, 0);
+        });
     }
 }

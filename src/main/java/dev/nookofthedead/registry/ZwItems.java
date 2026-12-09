@@ -1,6 +1,7 @@
 package dev.nookofthedead.registry;
 
 import dev.nookofthedead.NookOfTheDead;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -35,43 +36,43 @@ public final class ZwItems {
     public static final DeferredItem<net.minecraft.world.item.Item> CLEANSED_FLESH = ITEMS.registerSimpleItem("cleansed_flesh", p -> p);
     /** A makeshift grenade ({@link dev.nookofthedead.item.GrenadeItem}): the dead round where it lands, put down at once, loudly. */
     public static final DeferredItem<dev.nookofthedead.item.GrenadeItem> GRENADE = ITEMS.registerItem("grenade",
-            dev.nookofthedead.item.GrenadeItem::new, p -> p.stacksTo(8));
+            dev.nookofthedead.item.GrenadeItem::new, p -> p.stacksTo(8).dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 
     public static final DeferredItem<SpawnEggItem> MUTATED_ZOMBIE_SPAWN_EGG = ITEMS.registerItem("mutated_zombie_spawn_egg", SpawnEggItem::new,
-            p -> p.spawnEgg(ZwEntities.MUTATED_ZOMBIE.get()));
+            p -> p.spawns(ZwEntities.MUTATED_ZOMBIE.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
 
     public static final DeferredItem<SpawnEggItem> MUTATED_ZOMBIE_VILLAGER_SPAWN_EGG = ITEMS.registerItem("mutated_zombie_villager_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.MUTATED_ZOMBIE_VILLAGER.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.MUTATED_ZOMBIE_VILLAGER.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> VANDAL_SPAWN_EGG = ITEMS.registerItem("vandal_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.VANDAL.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.VANDAL.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> REMAINS_SPAWN_EGG = ITEMS.registerItem("remains_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.REMAINS.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.REMAINS.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> ZOMBIE_COW_SPAWN_EGG = ITEMS.registerItem("zombie_cow_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.ZOMBIE_COW.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.ZOMBIE_COW.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> ZOMBIE_WOLF_SPAWN_EGG = ITEMS.registerItem("zombie_wolf_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.ZOMBIE_WOLF.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.ZOMBIE_WOLF.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> INFECTED_CAT_SPAWN_EGG = ITEMS.registerItem("infected_cat_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.INFECTED_CAT.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.INFECTED_CAT.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> MUTATED_ZOMBIE_HORSE_SPAWN_EGG = ITEMS.registerItem("mutated_zombie_horse_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.MUTATED_ZOMBIE_HORSE.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.MUTATED_ZOMBIE_HORSE.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> INFECTED_BAT_SPAWN_EGG = ITEMS.registerItem("infected_bat_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.INFECTED_BAT.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.INFECTED_BAT.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> CAPITAL_CROW_SPAWN_EGG = ITEMS.registerItem("capital_crow_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.CAPITAL_CROW.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.CAPITAL_CROW.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> INFECTED_RAT_SPAWN_EGG = ITEMS.registerItem("infected_rat_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.INFECTED_RAT.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.INFECTED_RAT.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> MUTATED_HUSK_SPAWN_EGG = ITEMS.registerItem("mutated_husk_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.MUTATED_HUSK.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.MUTATED_HUSK.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> INFECTED_CAMEL_SPAWN_EGG = ITEMS.registerItem("infected_camel_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.INFECTED_CAMEL.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.INFECTED_CAMEL.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> SEWER_BLOOM_SPAWN_EGG = ITEMS.registerItem("sewer_bloom_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.SEWER_BLOOM.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.SEWER_BLOOM.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> THIN_AIR_ZOMBIE_SPAWN_EGG = ITEMS.registerItem("thin_air_zombie_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.THIN_AIR_ZOMBIE.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.THIN_AIR_ZOMBIE.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> SENTRY_GOLEM_SPAWN_EGG = ITEMS.registerItem("sentry_golem_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.SENTRY_GOLEM.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.SENTRY_GOLEM.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
     public static final DeferredItem<SpawnEggItem> INFECTED_SCORPION_SPAWN_EGG = ITEMS.registerItem("infected_scorpion_spawn_egg",
-            SpawnEggItem::new, p -> p.spawnEgg(ZwEntities.INFECTED_SCORPION.get()));
+            SpawnEggItem::new, p -> p.spawns(ZwEntities.INFECTED_SCORPION.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
 
     private static ResourceKey<CreativeModeTab> tab(String namespace, String path) {
         return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(namespace, path));

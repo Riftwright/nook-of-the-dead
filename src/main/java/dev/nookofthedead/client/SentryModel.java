@@ -154,8 +154,8 @@ public class SentryModel extends EntityModel<SentryRenderer.State> {
         float age = state.ageInTicks;
         float speed = Math.min(1.0F, state.walkAnimationSpeed);
         float wave = Mth.triangleWave(state.walkAnimationPos, 13.0F);
-        this.head.yRot = Mth.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD;
-        this.head.xRot = Mth.clamp(state.xRot, -30.0F, 35.0F) * Mth.DEG_TO_RAD;
+        this.head.yRot = Math.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD;
+        this.head.xRot = Math.clamp(state.xRot, -30.0F, 35.0F) * Mth.DEG_TO_RAD;
         // the legs: the knee bends as the leg swings back, the foot kept flat
         for (int s = 0; s < 2; s++) {
             float swing = (s == 0 ? -1.0F : 1.0F) * 0.9F * wave * speed;

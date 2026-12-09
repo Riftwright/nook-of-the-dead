@@ -337,16 +337,14 @@ final class TownTests {
             level.setBlockAndUpdate(at.offset(1, 1, 1), Blocks.OAK_LOG.defaultBlockState());
             level.setBlockAndUpdate(at.offset(0, 1, 0), Blocks.BARREL.defaultBlockState());
             var keep = List.of(Blocks.STRUCTURE_VOID);
-            StructureTemplate building = new StructureTemplate();
-            building.fillFromWorld(level, at, new net.minecraft.core.Vec3i(3, 3, 3), false, keep);
+            StructureTemplate building = StructureTemplate.createFromWorld(level, at, new net.minecraft.core.Vec3i(3, 3, 3), "?", false, keep);
             level.setBlockAndUpdate(at.offset(1, 1, 1), Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(at.offset(2, 1, 2), Blocks.LANTERN.defaultBlockState());
             level.setBlockAndUpdate(at.offset(1, 1, 0), Blocks.OAK_SIGN.defaultBlockState());
             if (level.getBlockEntity(at.offset(1, 1, 0)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
                 sign.updateText(text -> text.asMutable().setLine(0, net.minecraft.network.chat.Component.literal("[loot food]")).asImmutable(), net.minecraft.world.level.block.entity.SignTextSlot.FRONT);
             }
-            StructureTemplate copy = new StructureTemplate();
-            copy.fillFromWorld(level, at, new net.minecraft.core.Vec3i(3, 3, 3), false, keep);
+            StructureTemplate copy = StructureTemplate.createFromWorld(level, at, new net.minecraft.core.Vec3i(3, 3, 3), "?", false, keep);
             StructureTemplate patch = dev.nookofthedead.world.Variants.patch(building, copy,
                     level.holderLookup(net.minecraft.core.registries.Registries.BLOCK));
             check(helper, patch != null, "the copy differs");
@@ -739,8 +737,8 @@ final class TownTests {
             if (level.getBlockEntity(at.south(2).east(2)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity full) {
                 full.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD));
             }
-            StructureTemplate template = new StructureTemplate();
-            template.fillFromWorld(level, at, new net.minecraft.core.Vec3i(4, 1, 4), false, List.of(Blocks.STRUCTURE_VOID));
+            StructureTemplate template = StructureTemplate.createFromWorld(level, at, new net.minecraft.core.Vec3i(4, 1, 4), "?", false,
+                    List.of(Blocks.STRUCTURE_VOID));
             var brew = Markers.of(template).stream().filter(m -> m.text().equals("[brew]")).toList();
             check(helper, brew.size() == 1 && BlockPos.ZERO.equals(brew.getFirst().container()), "the [brew] sign finds its stand: " + brew);
             // and filled from the stash table, which is there (the review, 2026-10-19: unknown to table(), it fell back to general)

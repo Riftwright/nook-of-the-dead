@@ -562,22 +562,22 @@ public final class FilmCamera {
     }
 
     private static float smooth(float k) {
-        k = Mth.clamp(k, 0, 1);
+        k = Math.clamp(k, 0, 1);
         return k * k * (3 - 2 * k);
     }
 
     private static float smoother(float k) {
-        k = Mth.clamp(k, 0, 1);
+        k = Math.clamp(k, 0, 1);
         return k * k * k * (k * (k * 6 - 15) + 10);
     }
 
     private static float easeSine(float k) {
-        k = Mth.clamp(k, 0, 1);
+        k = Math.clamp(k, 0, 1);
         return (float) (0.5 - 0.5 * Math.cos(Math.PI * k));
     }
 
     private static float easeCubic(float k) {
-        k = Mth.clamp(k, 0, 1);
+        k = Math.clamp(k, 0, 1);
         return k < 0.5F ? 4 * k * k * k : 1 - (float) Math.pow(-2 * k + 2, 3) / 2;
     }
 
@@ -633,9 +633,9 @@ public final class FilmCamera {
             } else if (ticks == 262) {                           // and somewhere, a scream cut short
                 local(at.add(f.scale(40)).add(-f.z * 30, 0, f.x * 30), net.minecraft.sounds.SoundEvents.ZOMBIE_VILLAGER_HURT, 0.35F, 0.55F);
             } else if (ticks == 290) {
-                local(at.add(f.scale(-16)), net.minecraft.sounds.SoundEvents.GLASS_BREAK, 0.25F, 1.4F);
+                local(at.add(f.scale(-16)), net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value(), 0.25F, 1.4F);
             } else if (ticks == 362) {
-                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMBIENT_CAVE.value(),
+                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMBIENT_CAVE,
                         1.0F, 0.7F));
             } else if (ticks == 425) {                           // the dead, far ahead: they begin as play does
                 local(at.add(f.scale(25)), net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT, 0.5F, 0.7F);
@@ -663,7 +663,8 @@ public final class FilmCamera {
     }
 
     private static void ui(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
-        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(sound, pitch, volume));
+        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), pitch, volume));
     }
 
     private static void local(Vec3 at, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
@@ -836,7 +837,7 @@ public final class FilmCamera {
         GuiGraphicsExtractor g = event.getGuiGraphics();
         int w = g.guiWidth();
         int h = g.guiHeight();
-        View v = view(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        View v = view(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
         if (v == null) {
             if (after > 0) {                                     // out of a film: the black lifts, the bars draw back
                 float k = Math.min(1, after / (float) AFTER);
@@ -855,10 +856,10 @@ public final class FilmCamera {
             g.fill(0, h - bar, w, h, 0xFF000000);
         }
         if (v.white() > 0.01F) {                                 // between the bars: the words in them stay readable over it
-            g.fill(0, bar, w, h - bar, ((int) (Mth.clamp(v.white(), 0, 1) * 255) << 24) | 0xF4F8FA);
+            g.fill(0, bar, w, h - bar, ((int) (Math.clamp(v.white(), 0, 1) * 255) << 24) | 0xF4F8FA);
         }
         if (v.black() > 0.01F) {
-            g.fill(0, 0, w, h, ((int) (Mth.clamp(v.black(), 0, 1) * 255) << 24));
+            g.fill(0, 0, w, h, ((int) (Math.clamp(v.black(), 0, 1) * 255) << 24));
         }
         var mc = Minecraft.getInstance();
         var font = mc.font;
@@ -869,7 +870,7 @@ public final class FilmCamera {
         int gs = Math.max(1, (int) mc.getWindow().getGuiScale());
         int y = h - Math.max(bar, 28) / 2 - 4;
         for (Line line : v.lines()) {
-            int alpha = Mth.clamp((int) (line.alpha() * 255), 4, 255);
+            int alpha = Math.clamp((int) (line.alpha() * 255), 4, 255);
             float want = line.size() == 2 ? 2.0F : line.size() == 1 ? 1.5F : 1.25F;
             float scale = Math.max(1, Math.round(gs * want)) / (float) gs;   // whole screen pixels
             List<net.minecraft.util.FormattedCharSequence> rows = font.split(line.text(), (int) (w * 0.88F / scale));

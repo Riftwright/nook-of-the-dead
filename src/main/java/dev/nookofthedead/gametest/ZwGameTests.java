@@ -55,6 +55,7 @@ public final class ZwGameTests {
         CatTests.register();
         CapitalTests.register();
         RegressionTests.register();
+        CommandTests.register();
         PlayTests.register();
         EndingTests.registerLoopholes();
         ShelterTests.registerTraces();
@@ -89,7 +90,7 @@ public final class ZwGameTests {
     private static void onRegisterTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> shared = event.registerEnvironment(NookOfTheDead.id("default"));
         FUNCTIONS.getEntries().forEach(fn -> {
-            ResourceKey<Consumer<GameTestHelper>> key = fn.getKey();
+            ResourceKey<Consumer<GameTestHelper>> key = fn.key();
             String name = key.identifier().getPath();
             // the If and the runners' chases each run alone: the If is the server's, and a runner sees far past its arena (and a
             // bell, a scream or a grenade carries far past it: runner_); the refuge's machine room, set down whole: lab_

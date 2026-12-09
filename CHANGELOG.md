@@ -1,11 +1,19 @@
 # Changelog
 
+## 1.5.0 for Minecraft 26.3 - 2026-12
+
+Requires Nookworks 1.12.0 or later (any 1.x), NeoForge 26.3. The same in play as 1.5.0 for Minecraft 26.4 (beta), which
+comes out beside it.
+
+- The world list names a world started in the zombie world as the create-world screen does ("Started in the
+  Zombie World"), not by a name of its own.
+
 ## 1.4.0 - 2026-12
 
 Requires Nookworks 1.7.0 or later (any 1.x), NeoForge 26.3.
 
-- **Stranded in the If**, a mode of its own: the create-world screen has a fourth tab, "Nook of the Dead", where "Start
-  in the Zombie World" turns it on (the world list then says "Stranded in the If"). Everyone starts on a last
+- **Start in the Zombie World**, a mode of its own: the create-world screen has a fourth tab, "Nook of the Dead", where
+  "Start in the Zombie World" turns it on (the world list says so too). Everyone starts on a last
   holdout's roof camp in the dead town, with a chest of bare things (three suppressants, a worn sword, bread, torches;
   a handgun and rounds when Nook Arms is there) - or with nothing. Nothing crosses out of the If until the vaccine has
   gone out over it once, and then a mirror home stands on that roof; a death wakes one on the roof, or at a bed in the

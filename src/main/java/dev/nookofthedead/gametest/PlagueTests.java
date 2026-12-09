@@ -45,6 +45,106 @@ final class PlagueTests {
             helper.succeed();
         });
 
+        // 26.4: a zombie held in powder snow turns into a Frostbite (Zombie.convertsWhenFreezing: 140 ticks in the snow,
+        // then 300 converting). None of the plague's
+        // does, as none turns into a drowned in water: it would come out a vanilla mob, and a Vandal so taken would leave
+        // no death behind it for its refuge's door. A vanilla zombie beside them shows that the snow does turn one.
+        test("the_plague_does_not_freeze_into_a_frostbite", 700, helper -> {
+            var ours = java.util.List.of(ZwEntities.MUTATED_ZOMBIE.get(), ZwEntities.MUTATED_HUSK.get(),
+                    ZwEntities.THIN_AIR_ZOMBIE.get(), ZwEntities.MUTATED_ZOMBIE_VILLAGER.get(), ZwEntities.VANDAL.get());
+            BlockPos[] cells = {new BlockPos(1, 1, 1), new BlockPos(3, 1, 1), new BlockPos(5, 1, 1),
+                    new BlockPos(1, 1, 4), new BlockPos(3, 1, 4), new BlockPos(5, 1, 4)};
+            for (BlockPos cell : cells) {                                // a pit of powder snow two deep, walled and roofed
+                for (int y = 1; y <= 3; y++) {
+                    for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        helper.setBlock(cell.atY(y).relative(side), Blocks.BARRIER);
+                    }
+                }
+                helper.setBlock(cell, Blocks.POWDER_SNOW);
+                helper.setBlock(cell.above(), Blocks.POWDER_SNOW);
+                helper.setBlock(cell.above(2), Blocks.BARRIER);
+            }
+            var held = new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+            for (int i = 0; i < ours.size(); i++) {
+                var mob = helper.spawn(ours.get(i), cells[i]);
+                if (mob instanceof net.minecraft.world.entity.monster.zombie.Zombie zombie) {
+                    plain(zombie);
+                }
+                held.add(mob);
+            }
+            var plainZombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, cells[5]);
+            helper.runAfterDelay(140 + net.minecraft.world.entity.monster.zombie.Zombie.FREEZING_CONVERSION_TICKS + 100, () -> {
+                check(helper, !plainZombie.isAlive() && !helper.getLevel().getEntitiesOfClass(
+                        net.minecraft.world.entity.monster.zombie.Frostbite.class, new net.minecraft.world.phys.AABB(
+                        helper.absolutePos(cells[5])).inflate(1)).isEmpty(), "the snow turns a vanilla zombie into a Frostbite");
+                for (var mob : held) {
+                    check(helper, mob.isAlive() && !mob.isRemoved(), mob.getType().toShortString() + " is still itself in the snow");
+                }
+                check(helper, helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Frostbite.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(cells[0])).expandTowards(4, 0, 3).inflate(1)).size() == 1,
+                        "no other Frostbite came of the snow");
+                helper.succeed();
+            });
+        });
+
+        // NeoForge's 26.4.0.0-beta counts a blow from behind a raised shield as blocked, of nothing: the bite drew blood
+        // and counted, but the holder heard the shield, was shown no hurt and was hardly pushed, as by a blow the shield
+        // took part of (26.4's LivingEntity.blockedByItem first pushes the holder 0.5 towards the biter: 0.15 in all,
+        // against the blow's own 0.4; measured on Nookworks 1.12.0). Nookworks 1.12.0.1's ShieldBlockStopgap mends it for
+        // the series (hence 26.4's floor). From the front the bite is blocked - no blood, not counted, no push; from behind
+        // it is not - blood, counted, the blow's own push.
+        // The shield is the game's, but up at once (it is raised a quarter of a second before it blocks), as Nookworks' own
+        // test has it. On Normal for the two bites (the test server's Peaceful takes all of a mob's blow off a player), then
+        // back, within the one tick.
+        test("a_bite_from_behind_a_raised_shield_is_not_blocked", 40, helper -> {
+            ServerPlayer holder = player(helper, GameType.SURVIVAL);
+            var server = helper.getLevel().getServer();
+            var difficulty = server.getWorldData().getDifficulty();
+            try {
+                server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                holder.connection.markClientLoaded();       // a player just joined cannot be hurt until its client has loaded
+                var at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5));
+                holder.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);              // facing south (+z)
+                holder.setYHeadRot(0.0F);
+                ItemStack shield = new ItemStack(Items.SHIELD);
+                var blocks = shield.get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+                check(helper, blocks != null, "a shield blocks attacks");
+                shield.set(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS, new net.minecraft.world.item.component.BlocksAttacks(
+                        0.0F, blocks.disableCooldownScale(), blocks.damageReductions(), blocks.itemDamage(), blocks.bypassedBy(),
+                        blocks.blockSound(), blocks.disableSound()));
+                holder.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, shield);
+                holder.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+                check(helper, holder.isBlocking(), "the shield is up");
+                Infection.infect(holder);                                    // a bite counts only against the infected
+                int full = Infection.left(holder);
+                float health = holder.getHealth();
+
+                MutatedZombie runner = plain(helper.spawn(ZwEntities.MUTATED_ZOMBIE.get(), new BlockPos(2, 2, 4)));
+                runner.setNoAi(true);
+                holder.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                runner.doHurtTarget(helper.getLevel(), holder);                // in front of it
+                check(helper, holder.getHealth() == health, "a bite from the front is blocked: " + holder.getHealth() + " of " + health);
+                check(helper, Infection.left(holder) == full, "a blocked bite does not count");
+                check(helper, holder.getDeltaMovement().horizontalDistance() < 1.0E-3,
+                        "a bite the shield took all of pushes nobody: " + holder.getDeltaMovement());
+
+                holder.setInvulnerableTime(0);
+                holder.damageCooldownTime = 0;                                 // as if a second had gone by
+                runner.teleportTo(at.x, at.y, at.z - 1.5);                    // behind it
+                holder.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                runner.doHurtTarget(helper.getLevel(), holder);
+                check(helper, holder.getHealth() < health, "a bite from behind draws blood: " + holder.getHealth() + " of " + health);
+                check(helper, Infection.left(holder) < full, "a bite from behind counts: " + Infection.left(holder) + " of " + full);
+                double push = holder.getDeltaMovement().horizontalDistance();
+                check(helper, push > 0.3 && push < 0.5, "a bite from behind pushes as a blow does (0.4), not as a partly blocked one (0.15): " + push);
+                runner.discard();
+            } finally {
+                server.setDifficulty(difficulty, true);
+                leave(helper, holder);
+            }
+            helper.succeed();
+        });
+
         // quick, weaker than a zombie, never a baby, and the sun does not burn it
         test("runner_is_quick_and_the_sun_spares_it", 120, helper -> {
             helper.setTime(6000);

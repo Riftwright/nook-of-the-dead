@@ -1,9 +1,10 @@
 package dev.nookofthedead.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.nookofthedead.client.stranded.StrandedChoice;
@@ -23,12 +24,15 @@ abstract class CreateWorldScreenMixin {
         StrandedChoice.reset();
     }
 
-    /** 26.4: a tab's title is given with it to the tab bar, which is built after the game's three. */
-    @Redirect(method = "init", at = @At(value = "INVOKE",
+    /**
+     * 26.4: a tab's title is given with it to the tab bar, which is built after the game's three. Wrapped, not redirected,
+     * so that another mod may add a tab of its own there too (a second redirect of the same call would fail to apply).
+     */
+    @WrapOperation(method = "init", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/components/tabs/MenuTabBar$Builder;build()Lnet/minecraft/client/gui/components/tabs/MenuTabBar;"))
-    private MenuTabBar nookofthedead$tab(MenuTabBar.Builder tabs) {
-        return tabs.addTab(Component.translatable("createWorld.tab.nookofthedead.title"), new StrandedTab((CreateWorldScreen) (Object) this))
-                .build();
+    private MenuTabBar nookofthedead$tab(MenuTabBar.Builder tabs, Operation<MenuTabBar> build) {
+        return build.call(tabs.addTab(Component.translatable("createWorld.tab.nookofthedead.title"),
+                new StrandedTab((CreateWorldScreen) (Object) this)));
     }
 
     @Inject(method = "onCreate", at = @At("HEAD"))

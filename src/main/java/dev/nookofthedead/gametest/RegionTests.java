@@ -21,6 +21,29 @@ import net.minecraft.world.level.block.Blocks;
 /** The fallen world's regions (biomes): the town, the wilds, the players' settlement, the farmland, and their ground. */
 final class RegionTests {
     static void register() {
+        // the If's dimension type is the overworld's in all but its height (IfLevelMixin): its sky, light and attributes. 26.4
+        // gave the overworld a sky occluder (visual/has_sky_occluder, the sky below the horizon filled), which the If's
+        // went without until the 26.4 review
+        test("the_ifs_sky_is_the_overworlds", 20, helper -> {
+            var types = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE);
+            var fallen = types.getValue(dev.nookofthedead.NookOfTheDead.id("fallen"));
+            var overworld = types.getValue(net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD);
+            check(helper, fallen != null && overworld != null, "both dimension types are there");
+            var differ = new java.util.TreeSet<String>();
+            for (var key : java.util.Set.copyOf(java.util.stream.Stream.concat(fallen.attributes().keySet().stream(),
+                    overworld.attributes().keySet().stream()).toList())) {
+                if (!java.util.Objects.equals(fallen.attributes().get(key), overworld.attributes().get(key))) {
+                    differ.add(String.valueOf(key));
+                }
+            }
+            check(helper, differ.isEmpty() && fallen.attributes().equals(overworld.attributes()),
+                    "the If's attributes are the overworld's, but for " + differ);
+            check(helper, fallen.skybox() == overworld.skybox() && fallen.hasSkyLight() == overworld.hasSkyLight()
+                    && fallen.hasCeiling() == overworld.hasCeiling() && fallen.ambientLight() == overworld.ambientLight()
+                    && fallen.cardinalLightType() == overworld.cardinalLightType(), "its sky and light are the overworld's");
+            helper.succeed();
+        });
+
         // every region comes up, each over a run of blocks, the town where one comes in; the dead fewest in the wilds; the
         // country's quarters are its region's
         test("regions_come_in_patches_the_town_at_home", helper -> {

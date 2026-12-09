@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0.1 for Minecraft 26.4 (beta) - 2026-12
+
+Requires Nookworks 1.12.0.1 or later (any 1.x), NeoForge 26.4 (26.4.0.0-beta or later). Fixes for Minecraft 26.4 only:
+1.5.0 for Minecraft 26.3 stays as it is.
+
+- A bite from behind a raised shield is no longer taken as blocked. NeoForge's 26.4 beta counted any blow from behind a
+  raised shield as blocked: the bite still hurt and counted, but you heard the shield instead of the hurt and were
+  hardly pushed back. Nookworks 1.12.0.1 mends it, so it is needed now.
+- The dead stay themselves in powder snow. Minecraft 26.4 turns a zombie held in powder snow into a Frostbite, and it
+  did so to the runners, the husks, the sky base's dead and the Vandal too: they came out as vanilla Frostbites, and a
+  Vandal so lost left its refuge's door shut. Only vanilla zombies turn now.
+- The If's sky below the horizon is filled as the overworld's is in Minecraft 26.4, where the sun and moon now set.
+- The create-world screen's "Nook of the Dead" tab no longer stands in the way of another mod adding a tab there.
+
 ## 1.5.0 for Minecraft 26.4 (beta) - 2026-12
 
 Requires Nookworks 1.12.0 or later (any 1.x), NeoForge 26.4 (26.4.0.0-beta or later). The first Nook of the Dead for

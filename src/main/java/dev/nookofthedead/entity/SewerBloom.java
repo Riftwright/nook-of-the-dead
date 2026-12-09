@@ -262,13 +262,15 @@ public class SewerBloom extends Monster implements Quiet {
 
     /**
      * A plant: its own spores, and any brewed thing, are nothing to it. 26.4 made {@code canBeAffected} final; NeoForge's
-     * event is where an entity turns an effect away now.
+     * event is where an entity turns an effect away now. Last, and only where no one has decided: as {@code canBeAffected}
+     * was on 26.3, consulted only when the event was left at DEFAULT, so another mod that forces an effect on still does.
      */
     @net.neoforged.fml.common.EventBusSubscriber(modid = dev.nookofthedead.NookOfTheDead.MODID)
     static final class Unaffected {
-        @net.neoforged.bus.api.SubscribeEvent
+        @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
         static void applicable(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable event) {
-            if (event.getEntity() instanceof SewerBloom) {
+            if (event.getEntity() instanceof SewerBloom
+                    && event.getResult() == net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DEFAULT) {
                 event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             }
         }

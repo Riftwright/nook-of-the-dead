@@ -53,7 +53,12 @@ neoForge {
         agentClient {
             client()
             gameDirectory = project.file('run-agent')
-            programArguments.addAll '--quickPlaySingleplayer', project.findProperty('agentWorld') ?: 'Fallen Test'
+            // -PagentServer joins the local test server (runAgentServer, IPv4 only) instead of opening a world
+            if (project.hasProperty('agentServer')) {
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565'
+            } else {
+                programArguments.addAll '--quickPlaySingleplayer', project.findProperty('agentWorld') ?: 'Fallen Test'
+            }
             systemProperty 'nookworks.agentInput', 'true'
             systemProperty 'nookofthedead.fpsLog', 'true'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -66,6 +71,14 @@ neoForge {
                 def size = project.property('agentWindow').toString().split('x')
                 programArguments.addAll '--width', size[0], '--height', size[1]
             }
+        }
+        // A dedicated server for the agent's multiplayer checks, in its own folder: listens on 127.0.0.1 only, in
+        // offline mode, for the agent client (run-server/server.properties), as Nookworks' agentServer
+        agentServer {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+            jvmArguments.add '-Xmx3G'
         }
         gameTestServer {
             type = "gameTestServer"

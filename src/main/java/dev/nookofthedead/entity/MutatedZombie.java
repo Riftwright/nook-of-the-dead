@@ -135,6 +135,12 @@ public class MutatedZombie extends Zombie implements Mutated {
         return false;
     }
 
+    /** Nor into a Frostbite in powder snow (26.4): it would come out a vanilla mob. */
+    @Override
+    protected boolean convertsWhenFreezing() {
+        return false;
+    }
+
     @Override
     public void setBaby(boolean baby) {
         super.setBaby(false);

@@ -303,6 +303,12 @@ public class Vandal extends Zombie implements Quiet {
         return false;
     }
 
+    /** Nor into a Frostbite in powder snow (26.4): it would be gone with no death behind it to open its refuge's door. */
+    @Override
+    protected boolean convertsWhenFreezing() {
+        return false;
+    }
+
     @Override
     public void setBaby(boolean baby) {
         super.setBaby(false);

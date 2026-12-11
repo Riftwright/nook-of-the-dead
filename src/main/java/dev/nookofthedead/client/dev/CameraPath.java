@@ -37,10 +37,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 /**
  * Development only (this package stays out of the jar): a camera that flies along a path, for the trailer (the user,
@@ -644,7 +644,7 @@ public final class CameraPath {
 
     /** With the hand in view the HUD is not hidden, so it is not drawn instead - nor the outline on the block looked at. */
     @SubscribeEvent
-    static void onGui(RenderGuiEvent.Pre event) {
+    static void onGui(RenderHudEvent.Pre event) {
         if (playing != null && playing.hand() && !playing.hud()) {
             event.setCanceled(true);
         }
@@ -652,8 +652,8 @@ public final class CameraPath {
 
     /** In a HUD shot the chat is left out, unless the path shows it: the path's own commands would be read in it. */
     @SubscribeEvent
-    static void onGuiLayer(RenderGuiLayerEvent.Pre event) {
-        if (playing != null && playing.hud() && !playing.chat() && event.getName().equals(VanillaGuiLayers.CHAT)) {
+    static void onGuiLayer(RenderHudLayerEvent.Pre event) {
+        if (playing != null && playing.hud() && !playing.chat() && event.getName().equals(VanillaHudLayers.CHAT)) {
             event.setCanceled(true);
         }
     }

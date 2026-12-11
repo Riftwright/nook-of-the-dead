@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0.2 for Minecraft 26.4 (beta) - 2026-12
+
+Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4 (26.4.0.16-beta or later). For Minecraft 26.4 only:
+1.5.0 for Minecraft 26.3 stays as it is.
+
+- Runs on NeoForge's newer 26.4 betas (26.4.0.16-beta and later). They took away parts 1.5.0.1 was built on: with
+  them, 1.5.0.1 stopped the game as it loaded, and the If's buildings would have been placed bare, without their
+  furniture, loot and wear. Nothing changes in play.
+- Needs Nookworks 1.13.0, built for the same NeoForge.
+
 ## 1.5.0.1 for Minecraft 26.4 (beta) - 2026-12
 
 Requires Nookworks 1.12.0.1 or later (any 1.x), NeoForge 26.4 (26.4.0.0-beta or later). Fixes for Minecraft 26.4 only:

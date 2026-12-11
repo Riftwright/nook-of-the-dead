@@ -418,7 +418,7 @@ public final class Furnish {
         boolean fine = kind.map(k -> k.equals("shop") || k.equals("office") || k.equals("inn") || k.equals("church")).orElse(false);
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
             @Override
-            public StructureTemplate.@org.jspecify.annotations.Nullable StructureBlockInfo process(net.minecraft.world.level.LevelReader level,
+            public StructureTemplate.@org.jspecify.annotations.Nullable StructureBlockInfo processBlock(net.minecraft.world.level.LevelReader level,
                     BlockPos target, BlockPos reference, StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed,
                     StructurePlaceSettings settings, @org.jspecify.annotations.Nullable StructureTemplate template) {
                 return processed;

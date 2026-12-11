@@ -64,13 +64,13 @@ final class PropsTests {
             var pane = Blocks.GLASS_PANE.defaultBlockState().setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, true)
                     .setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, true);
             var info = new StructureTemplate.StructureBlockInfo(helper.absolutePos(new BlockPos(1, 1, 1)), pane, null);
-            var out = Props.boarded(100).process(helper.getLevel(), info.pos(), info.pos(), info, info, new StructurePlaceSettings(), null);
+            var out = Props.boarded(100).processBlock(helper.getLevel(), info.pos(), info.pos(), info, info, new StructurePlaceSettings(), null);
             check(helper, out != null && out.state().getBlock() instanceof dev.nookworks.recycling.CorrugatedSheetBlock, "a pane sheeted over");
             check(helper, out.state().getValue(dev.nookworks.recycling.CorrugatedSheetBlock.CENTERED)
                     && out.state().getValue(dev.nookworks.recycling.CorrugatedSheetBlock.FACING).getAxis() == Direction.Axis.Z,
                     "in the pane's place, across the same way");
             var bars = new StructureTemplate.StructureBlockInfo(info.pos(), Blocks.IRON_BARS.defaultBlockState(), null);
-            check(helper, Props.boarded(100).process(helper.getLevel(), info.pos(), info.pos(), bars, bars, new StructurePlaceSettings(), null)
+            check(helper, Props.boarded(100).processBlock(helper.getLevel(), info.pos(), info.pos(), bars, bars, new StructurePlaceSettings(), null)
                     .state().is(Blocks.IRON_BARS), "iron bars left as they are");
             helper.succeed();
         });

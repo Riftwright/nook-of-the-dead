@@ -134,7 +134,7 @@ public final class Repaint implements StructureProcessor {
     }
 
     @Override
-    public StructureTemplate.@Nullable StructureBlockInfo process(LevelReader level, BlockPos target, BlockPos reference,
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(LevelReader level, BlockPos target, BlockPos reference,
             StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings,
             @Nullable StructureTemplate template) {
         BlockState state = info.state();

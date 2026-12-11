@@ -221,7 +221,7 @@ public final class Props {
     public static net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor boarded(int percent) {
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
             @Override
-            public StructureTemplate.@org.jspecify.annotations.Nullable StructureBlockInfo process(net.minecraft.world.level.LevelReader level,
+            public StructureTemplate.@org.jspecify.annotations.Nullable StructureBlockInfo processBlock(net.minecraft.world.level.LevelReader level,
                     BlockPos target, BlockPos reference, StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed,
                     StructurePlaceSettings settings, @org.jspecify.annotations.Nullable StructureTemplate template) {
                 if (processed == null || !(processed.state().getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock)

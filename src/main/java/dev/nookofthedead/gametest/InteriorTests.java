@@ -32,7 +32,7 @@ final class InteriorTests {
             var three = dev.nookworks.registry.ModBlocks.PLACED_BOTTLES.get().defaultBlockState()
                     .setValue(dev.nookworks.decor.PlacedBottlesBlock.BOTTLES, 3).setValue(dev.nookworks.decor.PlacedBottlesBlock.FILLED.get(1), true);
             var info = new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, three, new CompoundTag());
-            var stocked = dev.nookofthedead.world.Stocked.STOCKED.process(level, BlockPos.ZERO, BlockPos.ZERO, info, info, new StructurePlaceSettings(), null);
+            var stocked = dev.nookofthedead.world.Stocked.STOCKED.processBlock(level, BlockPos.ZERO, BlockPos.ZERO, info, info, new StructurePlaceSettings(), null);
             check(helper, stocked != null && stocked.nbt() != null && stocked.nbt().getListOrEmpty("Items").size() == 3, "set down, it holds three: " + (stocked == null ? null : stocked.nbt()));
             BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
             level.setBlock(at, three, 2);
@@ -54,7 +54,7 @@ final class InteriorTests {
             int k = 0;
             for (var shown : List.of(books, bowls, shelf)) {
                 var raw = new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, shown, new CompoundTag());
-                var set = dev.nookofthedead.world.Stocked.STOCKED.process(level, BlockPos.ZERO, BlockPos.ZERO, raw, raw, new StructurePlaceSettings(), null);
+                var set = dev.nookofthedead.world.Stocked.STOCKED.processBlock(level, BlockPos.ZERO, BlockPos.ZERO, raw, raw, new StructurePlaceSettings(), null);
                 check(helper, set != null && set.nbt() != null && set.nbt().getListOrEmpty("Items").size() == wanted[k], shown.getBlock() + " set down holds " + wanted[k]);
                 level.setBlock(at, shown, 2);
                 check(helper, dev.nookofthedead.world.Stocked.stock(level, at), shown.getBlock() + " found empty is given what it shows");

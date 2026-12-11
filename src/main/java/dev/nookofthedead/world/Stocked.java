@@ -53,7 +53,7 @@ public final class Stocked {
     /** The processor: each stand's things kept with it, as many as it shows. */
     public static final StructureProcessor STOCKED = new StructureProcessor() {
         @Override
-        public StructureTemplate.@Nullable StructureBlockInfo process(LevelReader level, BlockPos target, BlockPos reference,
+        public StructureTemplate.@Nullable StructureBlockInfo processBlock(LevelReader level, BlockPos target, BlockPos reference,
                 StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed, StructurePlaceSettings settings,
                 @Nullable StructureTemplate template) {
             if (processed == null) {

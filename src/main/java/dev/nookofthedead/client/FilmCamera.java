@@ -20,8 +20,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -753,7 +753,7 @@ public final class FilmCamera {
     }
 
     @SubscribeEvent
-    static void onHud(RenderGuiLayerEvent.Pre event) {
+    static void onHud(RenderHudLayerEvent.Pre event) {
         if (playing()) {
             event.setCanceled(true);
         }
@@ -833,7 +833,7 @@ public final class FilmCamera {
      * were hidden by the film's own dips; long lines ran off the screen; scaled by halves, the pixels smeared).
      */
     @SubscribeEvent
-    static void onOverlay(RenderGuiEvent.Post event) {
+    static void onOverlay(RenderHudEvent.Post event) {
         GuiGraphicsExtractor g = event.getGuiGraphics();
         int w = g.guiWidth();
         int h = g.guiHeight();

@@ -2064,7 +2064,7 @@ public final class Town {
         private final java.util.Map<net.minecraft.world.level.block.Block, Optional<net.minecraft.world.level.block.Block>> out = new java.util.concurrent.ConcurrentHashMap<>();
 
         @Override
-        public StructureTemplate.@Nullable StructureBlockInfo process(net.minecraft.world.level.LevelReader level, BlockPos target, BlockPos reference,
+        public StructureTemplate.@Nullable StructureBlockInfo processBlock(net.minecraft.world.level.LevelReader level, BlockPos target, BlockPos reference,
                 StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed, StructurePlaceSettings settings,
                 @Nullable StructureTemplate template) {
             if (processed == null) {
@@ -2119,7 +2119,7 @@ public final class Town {
         }
 
         @Override
-        public StructureTemplate.@Nullable StructureBlockInfo process(net.minecraft.world.level.LevelReader level, BlockPos target, BlockPos reference,
+        public StructureTemplate.@Nullable StructureBlockInfo processBlock(net.minecraft.world.level.LevelReader level, BlockPos target, BlockPos reference,
                 StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed, StructurePlaceSettings settings,
                 @Nullable StructureTemplate template) {
             return processed;

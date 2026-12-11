@@ -562,7 +562,7 @@ public final class Traces {
     static StructureProcessor collapse(Fall fall) {
         return new StructureProcessor() {
             @Override
-            public StructureTemplate.@Nullable StructureBlockInfo process(net.minecraft.world.level.LevelReader level, BlockPos target, BlockPos reference,
+            public StructureTemplate.@Nullable StructureBlockInfo processBlock(net.minecraft.world.level.LevelReader level, BlockPos target, BlockPos reference,
                     StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed, StructurePlaceSettings settings,
                     @Nullable StructureTemplate template) {
                 return processed != null && fall.gone(processed.pos())

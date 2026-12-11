@@ -393,7 +393,7 @@ public final class Desert {
     static StructureProcessor erode(Town.Lot lot, boolean vanilla, int sheltered) {
         return new StructureProcessor() {
             @Override
-            public StructureTemplate.@Nullable StructureBlockInfo process(LevelReader level, BlockPos target, BlockPos reference,
+            public StructureTemplate.@Nullable StructureBlockInfo processBlock(LevelReader level, BlockPos target, BlockPos reference,
                     StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo processed, StructurePlaceSettings settings,
                     @Nullable StructureTemplate template) {
                 if (processed == null) {

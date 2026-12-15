@@ -133,9 +133,12 @@ public class CapitalCrow extends AmbientCreature {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return null;
         }
-        Player near = level.getNearestPlayer(this, DROP);
-        if (near == null || near.isCreative() || near.isSpectator() || near.getY() > this.getY() || !this.getSensing().hasLineOfSight(near)
-                || !level.canSeeSky(near.blockPosition().above())) {
+        // the nearest it may drop on: one in creative or under a roof, nearer, does not keep the others safe (the night review)
+        Player near = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), DROP,
+                net.minecraft.world.entity.EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(e -> e instanceof Player player
+                        && !dev.nookofthedead.ending.Film.watching(player) && player.getY() <= this.getY()
+                        && level.canSeeSky(player.blockPosition().above()) && this.getSensing().hasLineOfSight(player)));
+        if (near == null) {
             return null;
         }
         int already = level.getEntitiesOfClass(CapitalCrow.class, this.getBoundingBox().inflate(48), c -> c.prey == near).size();

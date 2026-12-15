@@ -178,7 +178,9 @@ public class BreakSoftBlocksGoal extends Goal {
                 && this.mind.breaks() != null && this.mob.level().getBlockState(this.target).is(this.mind.breaks())
                 && mirrorsBreak(this.mob.level().getBlockState(this.target))
                 && this.target.closerToCenterThan(this.mob.position(), 2.5)
-                && !dev.nookofthedead.world.Refuge.guarded(level, this.target);    // Dark Matter set down mid-blow stops it too
+                // Dark Matter set down mid-blow stops it too; looked for twice a second, not every tick: it goes through every
+                // block entity of the chunks about, for each of a horde at a wall (the night review, 2026-12-14)
+                && ((this.mob.tickCount + this.mob.getId()) % 10 != 0 || !dev.nookofthedead.world.Refuge.guarded(level, this.target));
     }
 
     @Override

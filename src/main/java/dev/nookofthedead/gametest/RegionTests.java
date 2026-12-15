@@ -490,16 +490,19 @@ final class RegionTests {
             ServerLevel ifLevel = IfLevel.open(server);
             long seed = ifLevel.getSeed();
             int[] found = null;
-            for (int r = 0; r <= 48 && found == null; r++) {
+            // one whose ground no mountain, sea or the ascent has (in about three worlds of a hundred the nearest has: no houses there)
+            for (int r = 0; r <= 64 && found == null; r++) {
                 for (int bx = -r; bx <= r && found == null; bx++) {
                     for (int bz = -r; bz <= r && found == null; bz++) {
-                        if (Math.max(Math.abs(bx), Math.abs(bz)) == r && dev.nookofthedead.world.Vanilla.villageAt(seed, bx, bz)) {
+                        if (Math.max(Math.abs(bx), Math.abs(bz)) == r && dev.nookofthedead.world.Vanilla.villageAt(seed, bx, bz)
+                                && dev.nookofthedead.world.Terrain.free(seed, bx * Town.BLOCK, bz * Town.BLOCK, Town.BLOCK)
+                                && !dev.nookofthedead.world.Ascent.near(seed, bx * Town.BLOCK, bz * Town.BLOCK, Town.BLOCK)) {
                             found = new int[] {bx, bz};
                         }
                     }
                 }
             }
-            check(helper, found != null, "a zombie village within forty-eight blocks of the grid");
+            check(helper, found != null, "a zombie village within sixty-four blocks of the grid");
             var lots = Town.lots(seed, found[0], found[1]);
             check(helper, lots.size() >= 4 && lots.stream().allMatch(l -> l.building().map(dev.nookofthedead.world.Vanilla::village).orElse(false)),
                     "the game's houses round a meeting point: " + lots.size());

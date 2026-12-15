@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -34,12 +35,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 final class LabTests {
     /** How long the line is watched, and the stretch at the end of it in which it must still be filling its chests. */
     static final int RUN = 3600, LATE = 1200;
+    /** How long at most its chunks may take to begin to tick, and a little over. */
+    private static final int WAIT = 4400;
 
     static void register() {
-        test("lab_the_refuges_line_runs_from_its_lever", RUN + 400, helper -> line(helper, false));
+        test("lab_the_refuges_line_runs_from_its_lever", RUN + WAIT, helper -> line(helper, false));
         // a room made before its towers were piped (a world from 1.1 or before) given them while it runs, as Refuge.towerRefit
         // does when a player comes near
-        test("lab_an_old_rooms_towers_piped_in_play", RUN + 400, helper -> line(helper, true));
+        test("lab_an_old_rooms_towers_piped_in_play", RUN + WAIT, helper -> line(helper, true));
     }
 
     private static void line(GameTestHelper helper, boolean old) {
@@ -74,37 +77,48 @@ final class LabTests {
         int[] chests = new int[3];      // the chests' items as the lever is pulled, LATE before the end, at the end
         int[] most = new int[1];        // the most mercury any Distiller holds at the end
         List<String> log = new ArrayList<>();
-        helper.runAfterDelay(20, () -> {
-            BlockState state = level.getBlockState(pulled);
-            ((LeverBlock) state.getBlock()).pull(state, level, pulled, null);
-            chests[0] = look(level, box, log, "pulled");
-        });
-        if (old) {
-            helper.runAfterDelay(200, () -> Refuge.towerPipes(level, under, settings, BoundingBox.infinite(), 3));
-        }
-        for (int t = 400; t < RUN; t += 400) {
-            int at = t;
-            helper.runAfterDelay(20 + at, () -> {
-                int now = look(level, box, log, at / 20 + " s");
-                if (at == RUN - LATE) {
-                    chests[1] = now;
-                }
-            });
-        }
-        helper.runAfterDelay(20 + RUN, () -> {
-            chests[2] = look(level, box, log, "end");
-            most[0] = held(level, box);
-            log.forEach(NookOfTheDead.LOGGER::info);
-            for (long[] c : forced) {
-                level.setChunkForced((int) c[0], (int) c[1], false);
+        // the line is watched from when its machines tick, not from when they are set down: the server here runs its ticks as
+        // fast as it can, and three minutes of them were over in nine seconds on a busy machine, the room's chunks not yet up
+        // (2026-12-14, all three runs of the night). The chunks round it are made at once: none ticks without them
+        for (int cx = (box.minX() >> 4) - 2; cx <= (box.maxX() >> 4) + 2; cx++) {
+            for (int cz = (box.minZ() >> 4) - 2; cz <= (box.maxZ() >> 4) + 2; cz++) {
+                level.getChunk(cx, cz);
             }
-            check(helper, chests[1] > chests[0], "the line filled nothing in its first " + (RUN - LATE) / 20 + " s: " + log.get(log.size() - 1));
-            check(helper, chests[2] > chests[1], "the line stood still in its last " + LATE / 20 + " s (" + chests[1] + " -> " + chests[2]
-                    + " items in its chests): " + log.get(log.size() - 1));
-            // a Distiller whose mercury does not go back to the line fills (4,000 mB) and stops: Nookworks 1.6 sends it out at the
-            // Condenser only (Refuge.towerPipes)
-            check(helper, most[0] < 500, "a Distiller kept its mercury (" + most[0] + " mB): it does not go back to the line");
-            helper.succeed();
+        }
+        helper.startSequence().thenWaitUntil(() -> check(helper, forced.stream().allMatch(c ->
+                level.isPositionTickingWithEntitiesLoaded(ChunkPos.pack((int) c[0], (int) c[1]))), "the room's chunks do not tick")).thenExecute(() -> {
+            helper.runAfterDelay(20, () -> {
+                BlockState state = level.getBlockState(pulled);
+                ((LeverBlock) state.getBlock()).pull(state, level, pulled, null);
+                chests[0] = look(level, box, log, "pulled");
+            });
+            if (old) {
+                helper.runAfterDelay(200, () -> Refuge.towerPipes(level, under, settings, BoundingBox.infinite(), 3));
+            }
+            for (int t = 400; t < RUN; t += 400) {
+                int at = t;
+                helper.runAfterDelay(20 + at, () -> {
+                    int now = look(level, box, log, at / 20 + " s");
+                    if (at == RUN - LATE) {
+                        chests[1] = now;
+                    }
+                });
+            }
+            helper.runAfterDelay(20 + RUN, () -> {
+                chests[2] = look(level, box, log, "end");
+                most[0] = held(level, box);
+                log.forEach(NookOfTheDead.LOGGER::info);
+                for (long[] c : forced) {
+                    level.setChunkForced((int) c[0], (int) c[1], false);
+                }
+                check(helper, chests[1] > chests[0], "the line filled nothing in its first " + (RUN - LATE) / 20 + " s: " + log.get(log.size() - 1));
+                check(helper, chests[2] > chests[1], "the line stood still in its last " + LATE / 20 + " s (" + chests[1] + " -> " + chests[2]
+                        + " items in its chests): " + log.get(log.size() - 1));
+                // a Distiller whose mercury does not go back to the line fills (4,000 mB) and stops: Nookworks 1.6 sends it out at the
+                // Condenser only (Refuge.towerPipes)
+                check(helper, most[0] < 500, "a Distiller kept its mercury (" + most[0] + " mB): it does not go back to the line");
+                helper.succeed();
+            });
         });
     }
 

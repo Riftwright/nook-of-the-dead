@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.5.1 for Minecraft 26.4 (beta) - 2026-12
+
+Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4 (26.4.0.16-beta or later). The same in play as
+1.5.1 for Minecraft 26.3, which comes out beside it.
+
+- The castle over the capital is built anew, outside and in: a gatehouse shut from within, the keep and the great stair up
+  it (no ladders now, but the last one, to the king), a great hall with its feast still on the tables and a tree up through
+  its fallen roof, a chapel, its crypt, kitchens, barracks, a smithy, a garden and graves - and years of weather on all
+  of it: cracked and mossy stone, roofs down, ivy, the king's cloths torn at the gate. Every room tells what happened in
+  it. A castle your world has already made stays as it was; one only partly made shows where the new begins.
+- The settings have a screen of their own (Mods > Nook of the Dead > Config), the Nook mods' shared one: all five at
+  once, each with its picture, a switch, arrows or a slider, a short explanation at the foot and a small arrow back to
+  the default. NeoForge's own list stays one button away.
+- Pictures of their own for the Map Scrap, the Scrawled Map, the Cleansed Flesh, the Vandal's Blood and the spawn eggs of
+  the Mutated Zombie, the Mutated Zombie Villager and the Vandal, which wore the game's.
+- The create-world tab says "Rising Difficulty: Off / With the Days" where it said "Difficulty: Fixed / Rises with the
+  Days": the game has a Difficulty of its own on the same screen.
+- In a world started in the zombie world with the difficulty rising, the infection's warnings came back: from the third
+  day on a bite could leave it past every moment the dizziness, the dark and the warnings wait for, and it killed
+  without a sign.
+- A suppressant drunk or splashed on you while a long one still holds no longer cuts the long one short.
+- A film (the opening, the ending) closes the bag or chest a player has open, so it is not played behind it. With others
+  on the server, one of them can start the ending at any moment.
+- Coming into the If, and starting a new world in it, no longer makes the ground under every roof camp for blocks around
+  at once: a shorter wait, most of all on a server.
+- A world started in the zombie world no longer sets you down in something standing at its roof camp: the spot beside it
+  is taken, or the next camp.
+- Lighter with many of the dead at a wall: each no longer looks for Dark Matter near it every moment.
+- The Vandal's door, should its Vandal be lost, waits as long with many players by it as with one.
+- An infected bat or one of the capital's crows no longer leaves everyone be because someone in Creative is nearest.
+- An infected cat is no longer hurt coming down from its own leap.
+- The walking dead are in the game's own `zombies` tag, so what other mods keep for zombies works on them.
+- Less to read: the infection warns once at three minutes and once at one, not every half minute; the create-world tab's
+  rules and the settings' notes are cut to what matters; the vaccine's apparatus no longer says in words what the mist and
+  the sky show.
+
 ## 1.5.0.2 for Minecraft 26.4 (beta) - 2026-12
 
 Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4 (26.4.0.16-beta or later). For Minecraft 26.4 only:

@@ -69,13 +69,18 @@ public class InfectedBat extends Bat implements Quiet, Enemy {
         }
     }
 
-    /** The player it goes for: one in sight, near enough, not in creative or spectating; none on Peaceful. */
+    /**
+     * The player it goes for: the nearest in sight that is not in creative, spectating or watching a film - not none, as it
+     * was, because one of those is nearer (the night review, 2026-12-14); none on Peaceful.
+     */
     private @Nullable Player prey(ServerLevel level) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return null;
         }
-        Player near = level.getNearestPlayer(this, HUNT);
-        if (near == null || near.isCreative() || near.isSpectator() || !this.getSensing().hasLineOfSight(near)) {
+        Player near = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), HUNT,
+                net.minecraft.world.entity.EntitySelector.NO_CREATIVE_OR_SPECTATOR
+                        .and(e -> e instanceof Player player && !dev.nookofthedead.ending.Film.watching(player) && this.getSensing().hasLineOfSight(player)));
+        if (near == null) {
             return null;
         }
         this.setTarget(near);

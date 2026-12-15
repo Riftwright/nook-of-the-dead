@@ -466,7 +466,8 @@ final class PlagueTests {
         });
 
         // a roof and a light keep them off; the open sky does not
-        test("runners_keep_off_roofed_lit_places", 200, helper -> {
+        // (some time to wait: the light is worked out on another thread, and the ticks here do not wait for it)
+        test("runners_keep_off_roofed_lit_places", 600, helper -> {
             for (int x = 1; x <= 5; x++) {
                 for (int z = 1; z <= 5; z++) {
                     helper.setBlock(new BlockPos(x, 4, z), Blocks.STONE);
@@ -474,6 +475,7 @@ final class PlagueTests {
             }
             helper.setBlock(new BlockPos(3, 3, 3), Blocks.GLOWSTONE);
             helper.succeedWhen(() -> {
+                ZwGameTests.layAgain(helper, new BlockPos(3, 3, 3), 1, 5, 4);
                 check(helper, MutatedZombie.safe(helper.getLevel(), helper.absolutePos(new BlockPos(3, 1, 3))), "under the lit roof is safe");
                 check(helper, !MutatedZombie.safe(helper.getLevel(), helper.absolutePos(new BlockPos(3, 5, 3))), "on the roof is not");
             });
@@ -497,6 +499,41 @@ final class PlagueTests {
             longOne.finishUsingItem(helper.getLevel(), player);
             check(helper, Infection.left(player) == Infection.LONG && Infection.LONG == 20 * 60 * 30, "a long suppressant gives thirty");
             leave(helper, player);
+            helper.succeed();
+        });
+
+        // the body's signs come however the bites have left the count: on no whole half minute (a bite of the third day is 73
+        // ticks or so), they never came again (the night review, 2026-12-14). And no dose shortens what is left
+        test("infection_warns_whatever_the_bites_took", 200, helper -> {
+            var server = helper.getLevel().getServer();
+            net.minecraft.server.level.ServerLevel there = dev.nookworks.ifworld.IfLevel.open(server);
+            check(helper, there != null, "the If");
+            there.getChunk(0, 0);
+            ServerPlayer player = player(helper, GameType.SURVIVAL);
+            try {
+                player.setData(dev.nookofthedead.ending.Opening.SEEN, true);
+                int y = there.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 8, 8) + 1;
+                dev.nookworks.ifworld.IfGates.passing(() -> player.teleportTo(there, 8.5, y, 8.5,
+                        java.util.Set.<net.minecraft.world.entity.Relative>of(), 0, 0, true));
+                check(helper, player.level() == there, "over there");
+                player.setData(Infection.LEFT, Infection.SYMPTOMS + 33);
+                Infection.second(player);
+                check(helper, !player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "not before three minutes");
+                Infection.second(player);
+                check(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "three minutes left, off the half minute: the head swims");
+                player.removeEffect(net.minecraft.world.effect.MobEffects.NAUSEA);
+                Infection.second(player);
+                check(helper, !player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "once a half minute, not every second");
+                player.setData(Infection.LEFT, Infection.LAST_MINUTE + 7);
+                Infection.second(player);
+                check(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA) && player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)
+                        && player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "the last minute, off the mark too");
+                player.setData(Infection.LEFT, Infection.LONG);
+                Infection.suppress(player);
+                check(helper, Infection.left(player) == Infection.LONG, "a plain dose after a long one takes nothing off it: " + Infection.left(player));
+            } finally {
+                leave(helper, player);
+            }
             helper.succeed();
         });
 

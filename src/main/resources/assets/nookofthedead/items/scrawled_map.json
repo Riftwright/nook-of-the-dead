@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "minecraft:item/map"
+    "model": "nookofthedead:item/scrawled_map"
   }
 }

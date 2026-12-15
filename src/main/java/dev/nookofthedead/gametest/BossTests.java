@@ -17,6 +17,7 @@ import dev.nookofthedead.world.Institute;
 import dev.nookofthedead.world.Region;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -178,7 +179,8 @@ final class BossTests {
 
         // a roofed, lit room keeps the newly come from being sent to one in it - but not on Hard or in Hardcore (the user,
         // 2026-10-19); out in the open, neither
-        test("a_room_shelters_but_not_on_hard", 100, helper -> {
+        // (some time to wait, for the light, and the lamp and roof laid again, as runners_keep_off_roofed_lit_places)
+        test("a_room_shelters_but_not_on_hard", 600, helper -> {
             for (int x = 0; x < 5; x++) {
                 for (int z = 0; z < 5; z++) {
                     for (int y = 1; y < 5; y++) {
@@ -191,7 +193,10 @@ final class BossTests {
             BlockPos in = helper.absolutePos(new BlockPos(2, 1, 2));
             BlockPos out = helper.absolutePos(new BlockPos(2, 6, 2));
             helper.succeedWhen(() -> {
-                check(helper, dev.nookofthedead.entity.Horde.sheltered(helper.getLevel(), in, false), "in the room: sheltered");
+                ZwGameTests.layAgain(helper, new BlockPos(1, 1, 1), 0, 4, 4);
+                if (!dev.nookofthedead.entity.Horde.sheltered(helper.getLevel(), in, false)) {
+                    throw helper.assertionException(net.minecraft.network.chat.Component.literal("in the room: sheltered; " + room(helper, in)));
+                }
                 check(helper, !dev.nookofthedead.entity.Horde.sheltered(helper.getLevel(), in, true), "on Hard, not");
                 check(helper, !dev.nookofthedead.entity.Horde.sheltered(helper.getLevel(), out, false), "out in the open, not");
             });
@@ -384,4 +389,29 @@ final class BossTests {
     }
 
     private BossTests() {}
+
+    /** What is amiss with the room of a_room_shelters_but_not_on_hard: the light inside, and each block that is not what was set. */
+    private static String room(GameTestHelper helper, BlockPos in) {
+        StringBuilder said = new StringBuilder("sky ").append(helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.SKY, in))
+                .append(", lamp ").append(helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, in));
+        var engine = helper.getLevel().getLightEngine();
+        var section = net.minecraft.core.SectionPos.of(in);
+        said.append("; ").append(in.toShortString()).append(", its chunk's light on ").append(engine.lightOnInColumn(
+                net.minecraft.core.SectionPos.getZeroNode(section.x(), section.z()))).append(", right ").append(helper.getLevel().getChunkAt(in).isLightCorrect())
+                .append(", sky section ").append(engine.getDebugSectionType(net.minecraft.world.level.LightLayer.SKY, section)).append(", lamp section ")
+                .append(engine.getDebugSectionType(net.minecraft.world.level.LightLayer.BLOCK, section)).append(", work left ").append(engine.hasLightWork());
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < 5; z++) {
+                for (int y = 0; y < 5; y++) {
+                    BlockPos at = new BlockPos(x, y, z);
+                    boolean wall = x == 0 || x == 4 || z == 0 || z == 4 || y == 4 || y == 0;
+                    var wanted = at.equals(new BlockPos(1, 1, 1)) ? Blocks.GLOWSTONE : wall ? Blocks.STONE : Blocks.AIR;
+                    if (!helper.getBlockState(at).is(wanted)) {
+                        said.append("; ").append(at.toShortString()).append(' ').append(helper.getBlockState(at));
+                    }
+                }
+            }
+        }
+        return said.toString();
+    }
 }

@@ -1,12 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "minecraft:item/paper",
-    "tints": [
-      {
-        "type": "minecraft:constant",
-        "value": -2504802
-      }
-    ]
+    "model": "nookofthedead:item/map_scrap"
   }
 }

@@ -93,8 +93,7 @@ public class VaccineBlock extends Block {
         } else if (Cure.cured(server.getServer())) {
             FilmPayloads.send(user, new FilmPayloads.AskStop(pos));
         } else if (Cure.released(server.getServer())) {
-            Ending.resume(server, user, pos);
-            user.sendOverlayMessage(Component.translatable("block.nookofthedead.vaccine.resumed"));
+            Ending.resume(server, user, pos);          // heard and seen: the console's hum, the mist, the sky clearing
         } else {
             Ending.start(server, user, pos);
         }
@@ -111,7 +110,6 @@ public class VaccineBlock extends Block {
         }
         Cure.stop(level.getServer());
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2.0F, 0.6F);
-        player.sendOverlayMessage(Component.translatable("block.nookofthedead.vaccine.stopped").withStyle(ChatFormatting.RED));
         dev.nookofthedead.NookOfTheDead.LOGGER.info("The vaccine stopped ({} stopped the console): the If is fallen again",
                 player.getName().getString());
     }

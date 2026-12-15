@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.storage.LevelSummary;
 
-/** In the world list, a world made Stranded in the If says so after its mode: "サバイバル・帰れないイフ". */
+/** In the world list, a world begun in the zombie world says so after its mode: "サバイバル・ゾンビの世界から開始". */
 @Mixin(LevelSummary.class)
 abstract class LevelSummaryMixin {
     @Shadow

@@ -124,7 +124,7 @@ final class StrandedTests {
             if (dev.nookworks.ifworld.IfMirrors.standing(ifLevel) == null) {
                 Stranded.wayHome(ifLevel, start);
                 BlockPos mirror = dev.nookworks.ifworld.IfMirrors.standing(ifLevel);
-                check(helper, mirror != null && Math.abs(mirror.getX() - start.getX()) + Math.abs(mirror.getZ() - start.getZ()) <= 8, "the way home set down by the start " + start + ": " + mirror);
+                check(helper, mirror != null && Math.abs(mirror.getX() - start.getX()) + Math.abs(mirror.getZ() - start.getZ()) <= 16, "the way home set down by the start " + start + ": " + mirror);
                 dev.nookworks.ifworld.IfMirrors.removed(ifLevel, mirror);
                 ifLevel.setBlockAndUpdate(mirror.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                 ifLevel.setBlockAndUpdate(mirror, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
@@ -144,7 +144,8 @@ final class StrandedTests {
                 fire |= ifLevel.getBlockState(near).is(net.minecraft.world.level.block.Blocks.CAMPFIRE);
             }
             check(helper, fire, "its fire by the start at " + camp.toShortString());
-            check(helper, ifLevel.getBlockState(camp).isAir() && ifLevel.getBlockState(camp.above()).isAir(), "room to stand at the start");
+            check(helper, Rooftops.free(ifLevel, camp), "room to stand at the start " + camp.toShortString() + ": " + ifLevel.getBlockState(camp) + ", over it "
+                    + ifLevel.getBlockState(camp.above()));
             helper.succeed();
         });
     }

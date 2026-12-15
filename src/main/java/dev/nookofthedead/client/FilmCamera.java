@@ -77,6 +77,11 @@ public final class FilmCamera {
         if (kind == Film.Kind.OPENING) {
             mc.getMusicManager().stopPlaying();                  // silence carries the words
         }
+        // one who had a bag or a chest open as another let the vaccine go: shut, or the film played behind it, start to end
+        // (onScreen only keeps one from being opened; the night review, 2026-12-14)
+        if (mc.player != null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
+            mc.player.closeContainer();
+        }
     }
 
     /**

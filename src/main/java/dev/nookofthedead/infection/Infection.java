@@ -110,7 +110,9 @@ public final class Infection {
         if (infected(player) && left(player) <= LAST_MINUTE) {
             ZwAdvancements.award(player, "close_call");
         }
-        player.setData(LEFT, ticks);
+        // never less than is left already: a plain one after a long one, or a splash of it caught while throwing it at them, cut
+        // the long one short (the night review, 2026-12-14)
+        player.setData(LEFT, Math.max(left(player), ticks));
         player.removeEffect(MobEffects.NAUSEA);
         player.removeEffect(MobEffects.DARKNESS);
         player.removeEffect(MobEffects.SLOWNESS);
@@ -135,7 +137,12 @@ public final class Infection {
         if (infected(player) && !player.isCreative() && !player.isSpectator()
                 && !dev.nookofthedead.world.Refuge.inside(player.level(), player.blockPosition())) {
             int bite = dev.nookofthedead.entity.Hardness.of(player.level()).bite();
-            player.setData(LEFT, Math.min(left(player), Math.max(20, left(player) - bite)));
+            int was = left(player);
+            int left = Math.min(was, Math.max(20, was - bite));
+            player.setData(LEFT, left);
+            if (NookOfTheDead.fallen(player.level())) {
+                symptoms(player, was, left);               // a bite past one of their marks brings it on at once
+            }
         }
     }
 
@@ -163,27 +170,43 @@ public final class Infection {
         if (dev.nookofthedead.world.Refuge.inside(player.level(), player.blockPosition())) {
             return;                         // in the institute's refuge it stands still (the user, 2026-10-19), told by nothing
         }
-        int left = Math.max(0, left(player) - 20);
+        int was = left(player);
+        int left = Math.max(0, was - 20);
         player.setData(LEFT, left);
-        symptoms(player, left);
+        symptoms(player, was, left);
         if (left == 0) {
             ServerLevel level = player.level();
             player.hurtServer(level, player.damageSources().source(DAMAGE), Float.MAX_VALUE);
         }
     }
 
-    private static void symptoms(ServerPlayer player, int left) {
+    /** Whether the time left, gone from {@code was} to {@code left}, has come to or past a mark {@code every} ticks apart. */
+    static boolean passed(int was, int left, int every) {
+        return Math.ceilDiv(was, every) != Math.ceilDiv(left, every);
+    }
+
+    /**
+     * The body's signs as the time left goes from {@code was} to {@code left}. By the marks passed, not landed on: a bite
+     * takes what the days have made it ({@link dev.nookofthedead.entity.Hardness#between}) - 73 ticks, say - and from then on
+     * the count never came to a whole half minute again, so one bitten on the third day of a world begun in the If died with
+     * no sign of it coming (the night review, 2026-12-14).
+     */
+    private static void symptoms(ServerPlayer player, int was, int left) {
         if (left > SYMPTOMS || left == 0) {
             return;
         }
-        if (left % (20 * 30) == 0) { // every half minute, the world tilts
+        if (passed(was, left, 20 * 30)) { // every half minute, the world tilts
             player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 9, 0, false, false, true));
-            player.sendOverlayMessage(Component.translatable(left > LAST_MINUTE ? "message.nookofthedead.dizzy" : "message.nookofthedead.dying")
-                    .withStyle(left > LAST_MINUTE ? ChatFormatting.GOLD : ChatFormatting.RED));
+        }
+        // said once as the head starts to swim, and once as the end comes; the half minutes between, the body says it alone
+        if (was > SYMPTOMS) {
+            player.sendOverlayMessage(Component.translatable("message.nookofthedead.dizzy").withStyle(ChatFormatting.GOLD));
+        } else if (was > LAST_MINUTE && left <= LAST_MINUTE) {
+            player.sendOverlayMessage(Component.translatable("message.nookofthedead.dying").withStyle(ChatFormatting.RED));
         }
         if (left <= LAST_MINUTE) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0, false, false, true));
-            if (left % (20 * 10) == 0) {
+            if (passed(was, left, 20 * 10)) {
                 player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 20 * 4, 0, false, false, true));
                 player.level().playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.PLAYERS, 0.4F, 0.6F);
             }

@@ -24,16 +24,10 @@ public final class CapitalRoosts {
         }
         Capital.Site s = Capital.site(seed);
         List<BlockPos> roosts = new ArrayList<>();
-        // the keep's spire, over the castle's axes (forward to the gate, across)
-        double g = s.gate(0) + Math.PI;
-        double f = CapitalCastle.KEEP_F;
-        int keepTop = Capital.TOP + CapitalCastle.KEEP_STOREY * CapitalCastle.KEEP_STOREYS + 30;
-        roosts.add(BlockPos.containing(s.x() + Math.cos(g) * f, keepTop, s.z() + Math.sin(g) * f));
-        // the castle's wall towers, four of them round
-        for (int k = 0; k < CapitalCastle.TOWERS; k += 3) {
-            double ta = g + Math.PI / CapitalCastle.TOWERS + k * 2 * Math.PI / CapitalCastle.TOWERS;
-            double tr = CapitalCastle.CURTAIN + CapitalCastle.CURTAIN_T / 2.0;
-            roosts.add(BlockPos.containing(s.x() + Math.cos(ta) * tr, Capital.TOP + CapitalCastle.CURTAIN_H + 16, s.z() + Math.sin(ta) * tr));
+        // the castle's: the great stair's tower, the keep's lantern, the gate's whole drum, the great tower at the back, the
+        // one at the front left
+        for (int[] tip : new int[][] {{-14, 84, 0}, {0, 79, -12}, {11, 34, 36}, {-14, 44, -35}, {-36, 29, 16}}) {
+            roosts.add(new BlockPos(s.x() + tip[0], Capital.TOP + tip[1], s.z() + tip[2]));
         }
         // the cathedral: its crossing, its towers
         CapitalLandmarks.Frame c = CapitalLandmarks.cathedral(s);

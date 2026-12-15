@@ -72,23 +72,27 @@ public final class Opening {
     static Vec3 camp(net.minecraft.server.level.ServerLevel level, Vec3 at, double reach) {
         int bx0 = Math.floorDiv((int) at.x, dev.nookofthedead.world.Town.BLOCK);
         int bz0 = Math.floorDiv((int) at.z, dev.nookofthedead.world.Town.BLOCK);
-        Vec3 best = null;
+        // where each would be first, and then, nearest first, whether it is there - which makes its chunk, the server waiting
+        // on it (the night review, 2026-12-14: one who had just come in had every camp for 160 blocks made at once)
+        java.util.Map<dev.nookofthedead.world.Town.Lot, Double> near = new java.util.HashMap<>();
         for (int bx = bx0 - 1; bx <= bx0 + 1; bx++) {
             for (int bz = bz0 - 1; bz <= bz0 + 1; bz++) {
                 for (var lot : dev.nookofthedead.world.Town.lots(level.getSeed(), bx, bz)) {
-                    var where = dev.nookofthedead.world.Rooftops.standing(level, lot);
+                    var where = dev.nookofthedead.world.Rooftops.where(level, lot);
                     if (where != null) {
                         Vec3 v = Vec3.atBottomCenterOf(where);
                         double across = Math.hypot(v.x - at.x, v.z - at.z);
                         // not one they stand at (the camera would have nowhere to come from)
-                        if (across > NEAREST && v.distanceTo(at) < reach && (best == null || v.distanceTo(at) < best.distanceTo(at))) {
-                            best = v;
+                        if (across > NEAREST && v.distanceTo(at) < reach) {
+                            near.put(lot, v.distanceTo(at));
                         }
                     }
                 }
             }
         }
-        return best;
+        return near.entrySet().stream().sorted(java.util.Map.Entry.comparingByValue())
+                .map(e -> dev.nookofthedead.world.Rooftops.standing(level, e.getKey())).filter(java.util.Objects::nonNull)
+                .findFirst().map(Vec3::atBottomCenterOf).orElse(null);
     }
 
     /** How near a roof's camp must be to come into the opening (and, from the town's middle, the ending). */

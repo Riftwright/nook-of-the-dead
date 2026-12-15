@@ -114,7 +114,11 @@ public final class Capital {
         return s;
     }
 
-    /** For commands: the capital's middle. */
+    /** What is wrong with the castle for {@code seed}'s capital, or null ({@link CapitalCastle#problem}). */
+    public static String castleProblem(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates, long seed) {
+        return CapitalCastle.problem(templates, seed);
+    }
+
     /**
      * What stops the road up the crag being walked, or null: from the main avenue at the crag's foot, along the road's
      * middle, to the castle's rim before its gate - every step at most a block, every column the road's (in game: it ran

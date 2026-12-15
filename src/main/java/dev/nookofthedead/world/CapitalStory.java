@@ -9,16 +9,13 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
@@ -31,8 +28,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  */
 final class CapitalStory {
     /** The diaries the capital's places hold, by number (46 on; STORY.md, "都"). */
-    static final int KING = 46;
-    static final int CHAMBERLAIN = 47;
     static final int GUARD = 48;
     static final int PETITION = 49;
     static final int PRIEST = 50;
@@ -55,14 +50,6 @@ final class CapitalStory {
         if (level.getBlockEntity(at) instanceof LecternBlockEntity stand) {
             stand.setBook(book);
         }
-    }
-
-    /**
-     * Whether castle coordinate {@code v} (the castle's axes run through its middle column's middle, so every column's is a
-     * half) is the one column at {@code n}: one king, one lectern - not the two or four a half-block's tolerance took in.
-     */
-    private static boolean one(double v, int n) {
-        return Math.floor(v) == n;
     }
 
     static void set(WorldGenLevel level, BoundingBox box, BlockPos at, BlockState state) {
@@ -187,224 +174,10 @@ final class CapitalStory {
     // --- the castle -----------------------------------------------------------------------------------------------
 
     /**
-     * A room of the keep, storey by storey: the stores at the bottom (full), the guard room, the kitchen, the chancery and
-     * its books, the royal rooms, the chapel; at the top, where the king shut himself in, the king.
-     */
-    static void keepRoom(WorldGenLevel level, Capital.Site s, int x, int z, double kf, double kl, int top, BoundingBox box,
-            BlockPos.MutableBlockPos at, RandomSource random, boolean ladder) {
-        if (ladder) {
-            return;
-        }
-        long h = Math.floorMod(Town.hash(s.seed(), x, z, 393), 1000L);
-        boolean byWall = Math.min(CapitalCastle.KEEP_HALF - 1.5 - Math.abs(kf), CapitalCastle.KEEP_HALF - 1.5 - Math.abs(kl)) < 1;
-        for (int storey = 0; storey < CapitalCastle.KEEP_STOREYS; storey++) {
-            int y = top + storey * CapitalCastle.KEEP_STOREY + 1;
-            long r = Math.floorMod(h * 31 + storey * 97, 1000L);
-            switch (storey) {
-                case 0 -> {                                                    // the stores: what the city was not given
-                    if (r < 420) {
-                        Block b = r < 140 ? Blocks.BARREL : r < 260 ? Blocks.HAY_BLOCK : r < 340 ? dev.nookworks.registry.ModBlocks.CRATE.get()
-                                : Blocks.BARREL;
-                        set(level, box, at.set(x, y, z), b.defaultBlockState());
-                        if (r < 200) {
-                            set(level, box, at.set(x, y + 1, z), (r < 100 ? Blocks.BARREL : Blocks.HAY_BLOCK).defaultBlockState());
-                        }
-                        if (r < 30) {
-                            CapitalDraw.container(level, box, at.set(x, y, z), Blocks.BARREL, "food", Town.hash(s.seed(), x, y, z));
-                        }
-                    }
-                }
-                case 1 -> {                                                    // the guard room
-                    if (byWall && r < 120) {
-                        CapitalDraw.container(level, box, at.set(x, y, z), Blocks.CHEST, "weapon", Town.hash(s.seed(), x, y, z));
-                    } else if (one(kl, 0) && kf > -5 && kf < 4) {
-                        // the guards' long table, their stools along it, their dice and their cups left on it
-                        set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.DESKS.get("spruce").get().defaultBlockState()
-                                .setValue(dev.nookworks.furniture.DeskBlock.joined(CapitalCastle.forward(s)), kf < 3)
-                                .setValue(dev.nookworks.furniture.DeskBlock.joined(CapitalCastle.forward(s).getOpposite()), kf > -4));
-                        if (r < 250) {
-                            CapitalRooms.bottles(level, box, at.set(x, y + 1, z).immutable(), 1 + (int) (r % 3), random);
-                        } else if (r < 330) {
-                            set(level, box, at.set(x, y + 1, z), Blocks.CANDLE.defaultBlockState());
-                        }
-                    } else if ((one(kl, 1) || one(kl, -1)) && kf > -5 && kf < 4 && r < 700) {
-                        set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.STOOLS.get("spruce").get().defaultBlockState());
-                    } else if (r > 985) {
-                        set(level, box, at.set(x, y, z), ZombieMarkerBlock.of(2, false));
-                    }
-                }
-                case 2 -> {                                                    // the kitchen and the table
-                    if (byWall && r < 160) {
-                        set(level, box, at.set(x, y, z), (r < 50 ? Blocks.FURNACE : r < 90 ? Blocks.SMOKER : r < 130 ? Blocks.BARREL
-                                : Blocks.CAULDRON).defaultBlockState());
-                    } else if (!byWall && Math.abs(kl) < 1.6 && Math.abs(kf) < 6) {
-                        set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.DESKS.get("dark_oak").get().defaultBlockState()
-                                .setValue(dev.nookworks.furniture.DeskBlock.joined(CapitalCastle.forward(s)), kf < 5)
-                                .setValue(dev.nookworks.furniture.DeskBlock.joined(CapitalCastle.forward(s).getOpposite()), kf > -5));
-                        if (r < 200) {
-                            CapitalRooms.tray(level, box, at.set(x, y + 1, z).immutable(), random);
-                        } else if (r < 260) {
-                            set(level, box, at.set(x, y + 1, z), Blocks.CANDLE.defaultBlockState());
-                        }
-                    }
-                }
-                case 3 -> {                                                    // the chancery: shelves of records
-                    if (one(kf, -9) && one(kl, 0)) {
-                        // the hearth the petitions went into, and their ash (before the shelves, so it is always there)
-                        set(level, box, at.set(x, y, z), Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
-                    } else if (one(kf, -8) && Math.abs(kl) < 1.6) {
-                        set(level, box, at.set(x, y, z), Blocks.CARPET.lightGray().defaultBlockState());
-                    } else if (byWall && r < 760) {
-                        // the records to the ceiling, some shelves of the bound sort, some of the ledgers in their slots
-                        Direction into = CapitalCastleRooms.into(s, kf, kl);
-                        for (int k = 0; k < 3; k++) {
-                            if (into != null && Math.floorMod(r >> (k * 3), 3L) == 0) {
-                                CapitalRooms.chiseled(level, box, at.set(x, y + k, z).immutable(), into, random);
-                            } else {
-                                set(level, box, at.set(x, y + k, z), Blocks.BOOKSHELF.defaultBlockState());
-                            }
-                        }
-                    } else if (!byWall && Math.abs(kl) > 4 && Math.abs(kl) < 6 && Math.abs(kf) < 6 && r < 400) {
-                        // the clerks' desks down the room, papers on them
-                        set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.DESKS.get("dark_oak").get().defaultBlockState());
-                        if (r < 160) {
-                            Props.pile(level, box, at.set(x, y + 1, z).immutable(), 1 + (int) (r % 3), (float) (r * 7 % 360), random,
-                                    () -> Props.found(level, random));
-                        } else if (r < 200) {
-                            set(level, box, at.set(x, y + 1, z), Blocks.CANDLE.defaultBlockState());
-                        }
-                    } else if (one(kf, 0) && one(kl, 2)) {
-                        // his desk, his book on it
-                        set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.DESKS.get("dark_oak").get().defaultBlockState());
-                        Props.pile(level, box, at.set(x, y + 1, z).immutable(), 1, CapitalCastle.forward(s).toYRot(), random,
-                                () -> Diaries.book(CHAMBERLAIN));
-                    } else if (one(kf, 1) && one(kl, 2)) {
-                        set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.CHAIRS.get("dark_oak").get().defaultBlockState()
-                                .setValue(BlockStateProperties.HORIZONTAL_FACING, CapitalCastle.forward(s).getOpposite()));
-                    }
-                }
-                case 4 -> courtRoom(level, s, x, y, z, kf, kl, byWall, r, box, at, random);   // the room where he gave audience
-                case 5 -> {                                                    // the private chapel
-                    if (one(kf, 6) && one(kl, -8)) {
-                        // at the foot of the last ladder, under the shut hatch: the one who came up with the key, knocking
-                        set(level, box, at.set(x, y, z), ZombieMarkerBlock.of(1, false));
-                    } else if (!byWall || kf < -7.5 && Math.abs(kl) <= 7.5) {
-                        // the household's chapel: benches either side of the aisle, the altar at the back (the back wall's row)
-                        CapitalCastleRooms.chapelFloor(level, s, x, z, kf + 12, kl, y - 1, box, at, random);   // its altar the row by the back wall
-                    }
-                }
-                default -> kingsRoom(level, s, x, y, z, (int) Math.floor(kf), (int) Math.floor(kl), byWall, r, box, at, random);
-            }
-        }
-    }
-
-    /**
-     * The fifth storey, where he gave audience: a great rug to the chair of state at the back under its canopy, chairs
-     * along the sides for those let up, the court's chests by the walls; the hearth at the front.
-     */
-    private static void courtRoom(WorldGenLevel level, Capital.Site s, int x, int y, int z, double kf, double kl, boolean byWall, long r,
-            BoundingBox box, BlockPos.MutableBlockPos at, RandomSource random) {
-        Direction fwd = CapitalCastle.forward(s);
-        int fk = (int) Math.floor(kf);
-        int lk = (int) Math.floor(kl);
-        if (fk >= -7 && fk <= 5 && lk >= -3 && lk <= 2) {
-            // the rug, gold-bordered
-            boolean border = fk == -7 || fk == 5 || lk == -3 || lk == 2;
-            set(level, box, at.set(x, y, z), (border ? Blocks.CARPET.yellow() : Blocks.CARPET.red()).defaultBlockState());
-            if (fk == -7 && (lk == -1 || lk == 0)) {
-                // the chair of state, a step up at the rug's head
-                set(level, box, at.set(x, y, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-                set(level, box, at.set(x, y + 1, z), Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, fwd.getOpposite()));
-            }
-            return;
-        }
-        if (fk == -8 && lk >= -2 && lk <= 1) {
-            // its canopy: a dark frame over it
-            set(level, box, at.set(x, y, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-            set(level, box, at.set(x, y + 3, z), Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,
-                    net.minecraft.world.level.block.state.properties.SlabType.TOP));
-            if (lk == -2 || lk == 1) {
-                set(level, box, at.set(x, y + 1, z), Blocks.DARK_OAK_FENCE.defaultBlockState());
-                set(level, box, at.set(x, y + 2, z), Blocks.DARK_OAK_FENCE.defaultBlockState());
-            }
-            return;
-        }
-        if ((lk == -5 || lk == 4) && fk >= -6 && fk <= 4 && Math.floorMod(fk, 2) == 0) {
-            // chairs down both sides for those let up, facing across
-            set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.CHAIRS.get("dark_oak").get().defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, lk < 0 ? CapitalCastle.sideways(s, 1) : CapitalCastle.sideways(s, -1)));
-            return;
-        }
-        if (byWall && lk == 0 && fk > 0) {
-            set(level, box, at.set(x, y, z), Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
-            return;
-        }
-        if (byWall && r < 300) {
-            CapitalDraw.container(level, box, at.set(x, y, z), Blocks.CHEST, "general", Town.hash(s.seed(), x, y, z));
-            return;
-        }
-        if (r > 985) {
-            set(level, box, at.set(x, y, z), ZombieMarkerBlock.of(1, false));
-        }
-    }
-
-    /**
-     * The top of the keep, the king's own room ({@code fk}, {@code lk} the column from its middle, the door's way forward):
-     * he went up with his bed, the treasury and what food there was, boarded the windows and shut the hatch over the ladder
-     * behind him. His chair at the back, his book beside it; the rug he walked; and in the middle, him.
-     */
-    private static void kingsRoom(WorldGenLevel level, Capital.Site s, int x, int y, int z, int fk, int lk, boolean byWall, long r,
-            BoundingBox box, BlockPos.MutableBlockPos at, RandomSource random) {
-        Direction forward = CapitalCastle.forward(s);
-        if (fk == 0 && lk == 0) {
-            set(level, box, at.set(x, y, z), Blocks.CARPET.red().defaultBlockState());
-            king(level, s, at.set(x, y, z).immutable(), box);
-        } else if (fk == -8 && lk == 0) {
-            set(level, box, at.set(x, y, z), Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, forward.getOpposite()));
-        } else if (fk == -8 && Math.abs(lk) == 1) {
-            set(level, box, at.set(x, y, z), Blocks.CARPET.red().defaultBlockState());
-        } else if (fk == -7 && lk == 1) {
-            // the table by his chair, and his book on it, where he wrote it
-            set(level, box, at.set(x, y, z), dev.nookworks.registry.ModWoods.DESKS.get("dark_oak").get().defaultBlockState());
-            Props.pile(level, box, at.set(x, y + 1, z).immutable(), 1, forward.toYRot(), random, () -> Diaries.book(KING));
-        } else if (fk <= -7 && lk >= 4) {
-            // the treasury, all of it, for nothing: gold to the wall, what the realm had that was worth more at the back
-            Block heap = fk == -9 && lk == 8 || fk == -8 && lk == 8 ? Blocks.NETHERITE_BLOCK
-                    : fk == -9 && lk == 7 ? dev.nookworks.registry.ModBlocks.VELARIUM_BLOCK.get() : Blocks.GOLD_BLOCK;
-            set(level, box, at.set(x, y, z), heap.defaultBlockState());
-            if (fk == -9 || lk >= 7) {
-                set(level, box, at.set(x, y + 1, z), (r < 300 ? Blocks.RAW_GOLD_BLOCK : Blocks.GOLD_BLOCK).defaultBlockState());
-            }
-        } else if (fk == -6 && lk == 5) {
-            treasury(level, box, at.set(x, y, z).immutable(), forward);
-        } else if ((fk == -8 || fk == -7) && lk == -5) {
-            // his bed, carried up
-            set(level, box, at.set(x, y, z), Blocks.BED.red().defaultBlockState().setValue(BedBlock.FACING, forward.getOpposite())
-                    .setValue(BedBlock.PART, fk == -8 ? BedPart.HEAD : BedPart.FOOT));
-        } else if (fk == -8 && lk == -3) {
-            set(level, box, at.set(x, y, z), Blocks.BARREL.defaultBlockState());
-            set(level, box, at.set(x, y + 1, z), Blocks.CANDLE.defaultBlockState());
-        } else if (lk >= 6 && fk > -6 && fk < 7 && r < 520) {
-            // what food there was, along the wall: most of it opened, eaten
-            if (r < 90) {
-                CapitalDraw.container(level, box, at.set(x, y, z), Blocks.BARREL, "food", Town.hash(s.seed(), x, y, z));
-            } else {
-                set(level, box, at.set(x, y, z), (r < 300 ? Blocks.BARREL : dev.nookworks.registry.ModBlocks.CRATE.get()).defaultBlockState());
-                if (r < 160 && lk == 8) {
-                    set(level, box, at.set(x, y + 1, z), Blocks.BARREL.defaultBlockState());
-                }
-            }
-        } else if (fk >= -4 && fk <= 3 && Math.abs(lk + 0.5) <= 2.5) {
-            boolean border = fk == -4 || fk == 3 || lk == -3 || lk == 2;
-            set(level, box, at.set(x, y, z), (border ? Blocks.CARPET.yellow() : Blocks.CARPET.red()).defaultBlockState());
-        }
-    }
-
-    /**
      * The king's own chest: what he took up with him (the user, in game: reaching the top of the castle in survival is hard
      * going - something worth it there): tempered Velarium, netherite, a pair of wings no one ever flew away on.
      */
-    private static void treasury(WorldGenLevel level, BoundingBox box, BlockPos at, Direction facing) {
+    static void treasury(WorldGenLevel level, BoundingBox box, BlockPos at, Direction facing) {
         if (!box.isInside(at)) {
             return;
         }

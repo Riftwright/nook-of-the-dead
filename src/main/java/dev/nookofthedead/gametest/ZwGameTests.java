@@ -53,6 +53,7 @@ public final class ZwGameTests {
         HardnessTests.register();
         HardnessTests.registerVandal();
         CatTests.register();
+        SettingsScreenTests.register();
         CapitalTests.register();
         RegressionTests.register();
         PlayTests.register();
@@ -92,8 +93,11 @@ public final class ZwGameTests {
             ResourceKey<Consumer<GameTestHelper>> key = fn.getKey();
             String name = key.identifier().getPath();
             // the If and the runners' chases each run alone: the If is the server's, and a runner sees far past its arena (and a
-            // bell, a scream or a grenade carries far past it: runner_); the refuge's machine room, set down whole: lab_
-            Holder<TestEnvironmentDefinition<?>> batch = name.startsWith("if_") || name.startsWith("runner_") || name.startsWith("mutated_") || name.startsWith("lab_")
+            // bell, a scream or a grenade carries far past it: runner_, and runners_round: the stone hut's clears 31 blocks square
+            // and wiped whatever test stood beside it); the refuge's machine room, set down whole: lab_;
+            // its workshop's row of machines, fifteen long where the next arena begins at twelve
+            Holder<TestEnvironmentDefinition<?>> batch = name.startsWith("if_") || name.startsWith("runner_") || name.startsWith("runners_round") || name.startsWith("mutated_") || name.startsWith("lab_")
+                    || name.equals("the_refuge_workshop_is_wired")
                     ? event.registerEnvironment(NookOfTheDead.id(name)) : shared;
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key,
                     new TestData<>(batch, NookOfTheDead.id("arena"), TIMEOUTS.getOrDefault(name, 100), 0, true)));
@@ -107,6 +111,26 @@ public final class ZwGameTests {
             mind.set(dev.nookofthedead.entity.Traits.PLAIN);
         }
         return zombie;
+    }
+
+    /**
+     * Every hundredth tick, the glowstone at {@code lamp} and the stone roof over it ({@code from}..{@code to} both ways, at
+     * {@code top}) taken up and laid again. What a test sets down in the tick its arena is made the game's own light now and
+     * then passes over for good: blocks and chunk as they should be, no work left, and still sky 15 and lamp 0 in a shut room
+     * (2026-12-14, one run in three on a busy machine). Laid again, it is looked at again.
+     */
+    static void layAgain(GameTestHelper helper, net.minecraft.core.BlockPos lamp, int from, int to, int top) {
+        if (helper.getTick() % 100 != 99) {
+            return;
+        }
+        for (boolean back : new boolean[] {false, true}) {
+            for (int x = from; x <= to; x++) {
+                for (int z = from; z <= to; z++) {
+                    helper.setBlock(new net.minecraft.core.BlockPos(x, top, z), back ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR);
+                }
+            }
+            helper.setBlock(lamp, back ? net.minecraft.world.level.block.Blocks.GLOWSTONE : net.minecraft.world.level.block.Blocks.AIR);
+        }
     }
 
     static void check(GameTestHelper helper, boolean condition, String message) {

@@ -91,16 +91,17 @@ public final class Rooftops {
     /**
      * Where Stranded in the If starts (the user, 2026-11-30, a start on a one-storey roof overrun in two minutes: "高い建物の
      * 屋上を選ぶ"): of the whole camps within {@code reach} town blocks of {@code x, z}, the nearest standing
-     * {@link #START_HEIGHT} or more above its street; with none so high, the highest. Loads the chunks of the camps it looks at.
+     * {@link #START_HEIGHT} or more above its street; with none so high, the highest. How high each would stand is worked out
+     * from its lot; a chunk is made - the server waiting on it - only to see that the camp picked is there (the night
+     * review, 2026-12-14: every camp on the way out to the first tall one had its chunk made, whatever its height).
      */
     public static @Nullable BlockPos startCamp(net.minecraft.server.level.ServerLevel level, int x, int z, int reach) {
         long seed = level.getSeed();
         int bx0 = Math.floorDiv(x, Town.BLOCK);
         int bz0 = Math.floorDiv(z, Town.BLOCK);
-        BlockPos tall = null;
-        BlockPos highest = null;
-        double highestRise = Double.NEGATIVE_INFINITY;
-        for (int r = 0; r <= reach && tall == null; r++) {
+        java.util.List<Candidate> low = new java.util.ArrayList<>();
+        for (int r = 0; r <= reach; r++) {
+            java.util.List<Candidate> tall = new java.util.ArrayList<>();
             for (int bx = bx0 - r; bx <= bx0 + r; bx++) {
                 for (int bz = bz0 - r; bz <= bz0 + r; bz++) {
                     if (Math.max(Math.abs(bx - bx0), Math.abs(bz - bz0)) != r) {
@@ -111,23 +112,61 @@ public final class Rooftops {
                                 Math.floorDiv(lot.corner().getX(), Town.BLOCK), Math.floorDiv(lot.corner().getZ(), Town.BLOCK))) != null) {
                             continue;
                         }
-                        BlockPos at = standing(level, lot);
+                        BlockPos at = where(level, lot);
                         if (at == null) {
                             continue;
                         }
                         double rise = at.getY() - Town.streetHeight(seed, at.getX(), at.getZ());
-                        if (rise >= START_HEIGHT && (tall == null || flat(at, x, z) < flat(tall, x, z))) {
-                            tall = at;
-                        }
-                        if (rise > highestRise) {
-                            highestRise = rise;
-                            highest = at;
-                        }
+                        (rise >= START_HEIGHT ? tall : low).add(new Candidate(lot, rise, flat(at, x, z)));
                     }
                 }
             }
+            tall.sort(java.util.Comparator.comparingLong(Candidate::flat));
+            for (Candidate each : tall) {
+                BlockPos at = room(level, standing(level, each.lot));
+                if (at != null) {
+                    return at;
+                }
+            }
         }
-        return tall != null ? tall : highest;
+        low.sort(java.util.Comparator.comparingDouble(Candidate::rise).reversed());
+        for (Candidate each : low) {
+            BlockPos at = room(level, standing(level, each.lot));
+            if (at != null) {
+                return at;
+            }
+        }
+        return null;
+    }
+
+    /** A camp {@link #startCamp} may take: how far above its street it would stand, and how far off (squared, flat). */
+    private record Candidate(Town.Lot lot, double rise, long flat) {}
+
+    /** Where one can stand at a camp: its keeper's place, or the one nearest beside it, where something stands there; none, null. */
+    private static @Nullable BlockPos room(net.minecraft.server.level.ServerLevel level, @Nullable BlockPos camp) {
+        if (camp == null || free(level, camp)) {
+            return camp;
+        }
+        for (int apart = 1; apart <= 2; apart++) {                       // the four straight beside it, then the corners
+            for (BlockPos at : BlockPos.betweenClosed(camp.offset(-1, 0, -1), camp.offset(1, 0, 1))) {
+                if (at.distManhattan(camp) == apart && free(level, at)
+                        && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
+                    return at.immutable();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether nothing one would stand in is at {@code at} or over it, nor water or lava. */
+    public static boolean free(net.minecraft.server.level.ServerLevel level, BlockPos at) {
+        for (BlockPos p : new BlockPos[] {at, at.above()}) {
+            BlockState state = level.getBlockState(p);
+            if (!state.getCollisionShape(level, p).isEmpty() || !state.getFluidState().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static long flat(BlockPos at, int x, int z) {

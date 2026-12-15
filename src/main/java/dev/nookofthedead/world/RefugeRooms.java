@@ -763,8 +763,10 @@ public final class RefugeRooms {
     static final int WATCH = 32;
     /** How many looks in a row with no Vandal about before one is put back (five seconds apart). */
     static final int EMPTY_LOOKS = 3;
-    /** The looks in a row each shut door has had with no Vandal about (the server's thread only). */
-    private static final java.util.Map<Long, Integer> EMPTY = new java.util.HashMap<>();
+    /** The looks in a row each shut door has had with no Vandal about (the server's thread only), and when the last was. */
+    private static final java.util.Map<Long, Looks> EMPTY = new java.util.HashMap<>();
+
+    private record Looks(int count, long at) {}
 
     /**
      * Never shut for good, and never open for less than the Vandal's death (the user, 2026-10-23): a door still shut and a
@@ -815,8 +817,16 @@ public final class RefugeRooms {
             EMPTY.remove(look);
             return;
         }
-        int looks = EMPTY.merge(look, 1, Integer::sum);
-        if (looks >= EMPTY_LOOKS) {
+        // one look in five seconds for the door, not one for each player by it (the night review, 2026-12-14: with four there
+        // its three looks were over in four seconds)
+        long now = level.getGameTime();
+        Looks before = EMPTY.get(look);
+        if (before != null && now >= before.at && now - before.at < 100) {
+            return;
+        }
+        Looks looks = new Looks(before == null ? 1 : before.count + 1, now);
+        EMPTY.put(look, looks);
+        if (looks.count >= EMPTY_LOOKS) {
             EMPTY.remove(look);
             VandalKeeper.putBack(level, key, deep, under, settings);
         }

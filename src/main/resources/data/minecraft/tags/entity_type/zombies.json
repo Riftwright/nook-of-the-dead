@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "nookofthedead:mutated_zombie",
+    "nookofthedead:mutated_zombie_villager",
+    "nookofthedead:mutated_husk",
+    "nookofthedead:thin_air_zombie",
+    "nookofthedead:mutated_zombie_horse"
+  ]
+}

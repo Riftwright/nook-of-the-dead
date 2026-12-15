@@ -77,6 +77,16 @@ final class CapitalTests {
             helper.succeed();
         });
 
+        // the castle on it is one template, its gate where the road comes up, what the story needs each in its place: the king,
+        // his chest and his book in his room (the quest's), the chamberlain's book and the archer's once each
+        test("the_castle_stands_whole", helper -> {
+            for (long seed : new long[] {20261025L, -77L, 5150L, 621465L, 1L}) {
+                String problem = Capital.castleProblem(helper.getLevel().getServer().getStructureTemplateManager(), seed);
+                check(helper, problem == null, "seed " + seed + ": " + problem);
+            }
+            helper.succeed();
+        });
+
         // a crow wheeling over someone out in the open drops on them, pecks, and is off up again; the game's spawning never
         // brings one (they are the capital's own flocking's)
         test("a_crow_drops_on_someone_in_the_open", 400, helper -> {

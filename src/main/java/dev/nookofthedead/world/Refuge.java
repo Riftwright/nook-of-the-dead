@@ -64,7 +64,10 @@ public final class Refuge {
             Town.Lot lot = Town.lots(seed, bx, bz).stream().filter(l -> l.building().map(Town.INSTITUTE::equals).orElse(false))
                     .findFirst().orElse(null);
             StructureTemplate deep = level.getServer().getStructureTemplateManager().get(Town.INSTITUTE_DEEP).orElse(null);
-            if (lot == null || deep == null) {
+            if (deep == null) {
+                return null;                                        // not there now (a reload, say): asked again, never kept as none
+            }
+            if (lot == null) {
                 return NONE;
             }
             BlockPos under = Town.deepOrigin(lot, deep);

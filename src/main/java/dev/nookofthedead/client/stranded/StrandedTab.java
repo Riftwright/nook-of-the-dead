@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
  * …メニューのタブ足してもいいかもね"; named so on 2026-12-06): starting in the zombie world on or off, the rules it changes set
  * out under it, and its settings - the things to start with, and the difficulty fixed or rising, and only where it rises,
  * how fast (the user, 2026-12-06: "最初に固定・変動だけを選ばせて、変動を選んだときだけ、難度上昇の速さを選べる").
+ * Since 2026-12-14 the choice reads "難易度の上昇：なし／日ごとに上がる": the game's own "難易度" is on the same screen.
  */
 public final class StrandedTab extends GridLayoutTab {
     private static final int WIDTH = 260;
@@ -23,6 +24,7 @@ public final class StrandedTab extends GridLayoutTab {
         super(Component.translatable("createWorld.tab.nookofthedead.title"));
         Font font = Minecraft.getInstance().font;
         GridLayout.RowHelper rows = this.layout.rowSpacing(8).createRowHelper(1);
+        rows.defaultCellSetting().alignHorizontallyCenter();    // the rules may be wider than the buttons (in Spanish they are)
         rows.addChild(CycleButton.onOffBuilder(StrandedChoice.on)
                 .create(0, 0, WIDTH, 20, Component.translatable("createWorld.nookofthedead.stranded"), (button, value) -> {
                     StrandedChoice.on = value;
@@ -38,6 +40,7 @@ public final class StrandedTab extends GridLayoutTab {
         CycleButton<Boolean> rise = rows.addChild(CycleButton.<Boolean>builder(
                 r -> Component.translatable("createWorld.nookofthedead.stranded.rise." + (r ? "rising" : "fixed")), StrandedChoice.rising)
                 .withValues(false, true)
+                .withTooltip(r -> net.minecraft.client.gui.components.Tooltip.create(Component.translatable("createWorld.nookofthedead.stranded.rise.tooltip")))
                 .create(0, 0, WIDTH, 20, Component.translatable("createWorld.nookofthedead.stranded.rise"), (button, value) -> {
                     StrandedChoice.rising = value;
                     screen.getUiState().onChanged();

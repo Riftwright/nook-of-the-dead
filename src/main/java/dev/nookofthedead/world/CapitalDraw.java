@@ -117,15 +117,14 @@ final class CapitalDraw {
                         }
                         case CRAG, RAMP -> CapitalCastle.drawCrag(level, s, c, x, z, box, at);
                         case OLDWALL -> oldWall(level, s, w, a, b, c, x, z, box, at);
-                        case CASTLE -> {
-                            Diaries.at(Diaries.Place.CASTLE);
-                            CapitalCastle.draw(level, s, c, x, z, box, at);
-                            Diaries.at(Diaries.Place.CAPITAL);
-                        }
+                        case CASTLE -> CapitalCastle.draw(level, s, x, z, box, at);
                         case CATHEDRAL, HALL -> CapitalLandmarks.draw(level, s, c, x, z, box, at);
                     }
                 }
             }
+            Diaries.at(Diaries.Place.CASTLE);
+            CapitalCastle.place(level, s, box);                              // the castle on its rock, its part in this chunk
+            Diaries.at(Diaries.Place.CAPITAL);
             // what lost its hold as the chunk was drawn, a column at a time (the audit, 2026-11-15: shelves on walls that
             // were windows, lanterns hung from nothing, ladders with no wall behind, bells in the air) - before the bodies
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;           // the heights this chunk's columns stand at

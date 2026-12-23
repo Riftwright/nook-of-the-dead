@@ -50,6 +50,8 @@ public final class StrandedTab extends GridLayoutTab {
                 .withValues(Stranded.Pace.SLOW, Stranded.Pace.NORMAL, Stranded.Pace.FAST)
                 .create(0, 0, WIDTH, 20, Component.translatable("createWorld.nookofthedead.stranded.pace"), (button, value) -> StrandedChoice.pace = value));
         screen.getUiState().addListener(state -> {
+            // in Hardcore nobody wakes again in the If: dead is the game's own end (the user, 2026-12-22)
+            rules.setMessage(Component.translatable("createWorld.nookofthedead.stranded.rules" + (state.isHardcore() ? ".hardcore" : "")));
             kit.active = StrandedChoice.on;
             rise.active = StrandedChoice.on;
             pace.active = StrandedChoice.on;

@@ -88,7 +88,7 @@ public final class Vanilla {
         return is(id) && id.getPath().startsWith("village/");
     }
 
-    /** Whether block ({@code bx}, {@code bz}) of the grid is a zombie village. */
+    /** Whether block ({@code bx}, {@code bz}) of the grid is a zombie village's, wherever its houses find ground ({@link #stands}). */
     public static boolean villageAt(long seed, int bx, int bz) {
         if (Capital.near(seed, bx * Town.BLOCK, bz * Town.BLOCK, Town.BLOCK, 8)) {
             return false;                                                   // never under the capital (2026-10-24)
@@ -114,6 +114,11 @@ public final class Vanilla {
             }
         }
         return Terrain.lake(seed, bx, bz) == null && Terrain.cave(seed, bx, bz) == null && !Institute.at(seed, bx, bz);
+    }
+
+    /** Whether a zombie village stands in block ({@code bx}, {@code bz}): one is there, and not all its ground a mountain's, a sea's or the ascent's. */
+    public static boolean stands(long seed, int bx, int bz) {
+        return villageAt(seed, bx, bz) && !Town.lots(seed, bx, bz).isEmpty();
     }
 
     /**

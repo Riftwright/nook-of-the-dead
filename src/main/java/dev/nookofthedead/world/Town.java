@@ -1720,7 +1720,7 @@ public final class Town {
     static final Identifier S2_BARE = dev.nookofthedead.NookOfTheDead.id("town/s2_bare");
 
     /** Whether s2 on {@code lot} has its roof's camp: one time in five (the user, 2026-10-25: now and then, not every time). */
-    static boolean roofCamp(Lot lot) {
+    public static boolean roofCamp(Lot lot) {
         return Math.floorMod(lot.seed() >> 23, 5L) == 0;
     }
 
@@ -1816,6 +1816,7 @@ public final class Town {
             // review, 2026-10-19: bodies lay half in the sand)
             Desert.drift(level, lot, box, vanilla, sheltered);
         }
+        cutRopes(level, template, origin, settings, box);
         // the bodies laid last, once what the building is dressed with stands round them (the audit, 2026-11-15: a body lay
         // with its head in a block set down after it - a chair, a story's barricade, a shelf)
         Markers.defer(true);
@@ -1826,6 +1827,34 @@ public final class Town {
             Markers.release();
             Markers.defer(false);
         }
+    }
+
+    /**
+     * The ropes of {@code template}, thick and thin, left with nothing to hang from, taken out from the top down, a bulb on
+     * the end of one with it: what they hung from is gone with the camp on s2's roof, a roof fallen in, or what the sand wore
+     * away (the night review, 2026-12-22: they came down as things on the floors, sixteen in most s2; the user:
+     * "ロープは掛けるとこがないときは消して").
+     */
+    private static void cutRopes(WorldGenLevel level, StructureTemplate template, BlockPos origin, StructurePlaceSettings settings, BoundingBox box) {
+        // settings of its own: looking blocks up draws on the settings' random, which what is set down later draws on too
+        StructurePlaceSettings own = new StructurePlaceSettings().setRotation(settings.getRotation()).setMirror(settings.getMirror()).setBoundingBox(box);
+        List<StructureTemplate.StructureBlockInfo> ropes = new ArrayList<>();
+        for (Block rope : ropes()) {
+            ropes.addAll(template.filterBlocks(origin, own, rope));
+        }
+        ropes.sort(java.util.Comparator.comparingInt((StructureTemplate.StructureBlockInfo each) -> each.pos().getY()).reversed());
+        for (StructureTemplate.StructureBlockInfo each : ropes) {
+            BlockState state = level.getBlockState(each.pos());
+            if (ropes().contains(state.getBlock()) && !state.canSurvive(level, each.pos())) {
+                level.setBlock(each.pos(), state.getFluidState().createLegacyBlock(), 2);
+            }
+        }
+    }
+
+    /** What hangs by a rope: the rope, the thin one, and the bulb that goes on its end. */
+    public static List<Block> ropes() {
+        return List.of(dev.nookworks.registry.ModBlocks.ROPE.get(), dev.nookworks.registry.ModBlocks.THIN_ROPE.get(),
+                dev.nookworks.registry.ModRope.FILAMENT_BULB.get());
     }
 
     /** What goes in a building once it stands: its bodies (held back by the caller), markers, books, furnishing, story. */

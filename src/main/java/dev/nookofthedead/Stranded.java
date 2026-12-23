@@ -316,14 +316,21 @@ public final class Stranded extends SavedData {
         DaemonTravel.setTwoHigh(level, pos, lower, lower.setValue(IfMirrorBlock.HALF, DoubleBlockHalf.UPPER));
     }
 
-    /** A free spot on the roof by {@code camp}, on something solid, for the chest. */
-    private static @Nullable BlockPos chestSpot(ServerLevel level, BlockPos camp) {
-        for (int r = 1; r <= 3; r++) {
-            for (BlockPos at : BlockPos.betweenClosed(camp.offset(-r, -1, -r), camp.offset(r, 1, r))) {
-                if (Math.max(Math.abs(at.getX() - camp.getX()), Math.abs(at.getZ() - camp.getZ())) == r && level.getBlockState(at).isAir()
-                        && level.getBlockState(at.above()).isAir() && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
-                        && !level.getBlockState(at.below()).is(ModTravel.IF_MIRROR.get())) {
-                    return at.immutable();
+    /**
+     * A free cell by {@code camp} for the chest, on something solid: on the camp's own floor if there is one, never up on its
+     * barrel, and never where its keeper sits (the night review, 2026-12-22; the user: "空のますにおくように").
+     */
+    public static @Nullable BlockPos chestSpot(ServerLevel level, BlockPos camp) {
+        BlockPos keeper = Rooftops.keeper(level, camp);
+        for (int up : new int[] {0, -1, 1}) {
+            for (int r = 1; r <= 3; r++) {
+                for (BlockPos at : BlockPos.betweenClosed(camp.offset(-r, up, -r), camp.offset(r, up, r))) {
+                    if (Math.max(Math.abs(at.getX() - camp.getX()), Math.abs(at.getZ() - camp.getZ())) == r && !at.equals(keeper)
+                            && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()
+                            && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
+                            && level.getBlockEntity(at.below()) == null && !level.getBlockState(at.below()).is(ModTravel.IF_MIRROR.get())) {
+                        return at.immutable();
+                    }
                 }
             }
         }

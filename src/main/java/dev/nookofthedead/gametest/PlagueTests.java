@@ -366,8 +366,8 @@ final class PlagueTests {
         });
 
         // a roof and a light keep them off; the open sky does not
-        // (some time to wait: the light is worked out on another thread, and the ticks here do not wait for it)
-        test("runners_keep_off_roofed_lit_places", 600, helper -> {
+        // (time to wait: the light is worked out on another thread, and the ticks here do not wait for it)
+        test("runners_keep_off_roofed_lit_places", ZwGameTests.LIGHT, helper -> {
             for (int x = 1; x <= 5; x++) {
                 for (int z = 1; z <= 5; z++) {
                     helper.setBlock(new BlockPos(x, 4, z), Blocks.STONE);

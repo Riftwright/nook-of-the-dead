@@ -452,6 +452,29 @@ final class RegionTests {
             helper.succeed();
         });
 
+        // the quest book's mark for a zombie village only where one stands: a mountain, a sea or the ascent may have taken all
+        // its ground, and no house is there (about three worlds in a hundred have the nearest one so)
+        test("no_zombie_village_where_no_house_stands", 600, helper -> {
+            int bare = 0;
+            int standing = 0;
+            for (long seed = 1; seed <= 60; seed++) {
+                for (int bx = -40; bx <= 40; bx++) {
+                    for (int bz = -40; bz <= 40; bz++) {
+                        if (!dev.nookofthedead.world.Vanilla.villageAt(seed, bx, bz)) {
+                            continue;
+                        }
+                        boolean houses = !Town.lots(seed, bx, bz).isEmpty();
+                        bare += houses ? 0 : 1;
+                        standing += houses ? 1 : 0;
+                        check(helper, dev.nookofthedead.world.Places.village(seed, bx * Town.BLOCK + 40, bz * Town.BLOCK + 40) == houses,
+                                "seed " + seed + ", block " + bx + " " + bz + ": " + (houses ? "houses" : "no house") + ", and it says otherwise");
+                    }
+                }
+            }
+            check(helper, bare > 0 && standing > bare, "some of each looked at: " + standing + " standing, " + bare + " bare");
+            helper.succeed();
+        });
+
         // now and then a block of the country is a zombie village of the game's own houses, set down on the ground; the
         // templates it and the ruined portals take are all there
 

@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "좀비 세계에서 시작하기",
   "createWorld.nookofthedead.stranded.rules": "• 백신을 살포할 때까지 오버월드로 돌아갈 수 없다\n• 죽어도 이프에서 되살아난다 (이프의 침대를 쓸 수 있다)\n• 감염은 멈추지 않는다. 억제제가 생명줄이다",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "• 백신을 살포할 때까지 오버월드로 돌아갈 수 없다\n• 하드코어: 죽으면 되살아날 수 없다\n• 감염은 멈추지 않는다. 억제제가 생명줄이다",
   "createWorld.nookofthedead.stranded.kit": "처음 물자",
   "createWorld.nookofthedead.stranded.kit.none": "없음",
   "createWorld.nookofthedead.stranded.kit.chest": "상자로 지급",

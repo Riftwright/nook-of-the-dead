@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * class is touched here, so the GameTests read it on a server. Nothing of Nookworks either: the add-ons carry a copy of
  * this file beside their copy of the screen, so that their settings look and work the same with no newer Nookworks asked.
  * <p>
- * A copy of Nookworks' (its night of 2026-12-14; games/mine_mod_work/overnight_1214/SETTINGS_LOOK.md): mend it there first.
+ * A copy of Nookworks' own (2026-12-14): mend it there first.
  */
 public final class SettingsModel {
     private SettingsModel() {}

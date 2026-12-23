@@ -55,7 +55,7 @@ import net.neoforged.neoforge.common.TranslatableEnum;
  * Nothing here is Nookworks' own: a mod gives its groups and {@code texts} (the prefix of this screen's words in its
  * language files) and overrides what it does differently. The add-ons carry a copy.
  * <p>
- * A copy of Nookworks' (its night of 2026-12-14; games/mine_mod_work/overnight_1214/SETTINGS_LOOK.md): mend it there first.
+ * A copy of Nookworks' own (2026-12-14): mend it there first.
  */
 public abstract class SettingsScreen extends ListScreen {
     private static final int MAX_H = 330;
@@ -268,7 +268,7 @@ public abstract class SettingsScreen extends ListScreen {
         words.append('\n').append(Component.translatable(key).getString()).append('\n').append(explanation(entry).getString());
         words.append('\n').append(file).append('\n').append(file.replaceAll("([A-Z])", " $1"));
         String all = words.toString().toLowerCase(Locale.ROOT);
-        for (String word : wanted.split("\\s+")) {
+        for (String word : wanted.split("[\\s\\u3000]+")) {
             if (!all.contains(word)) {
                 return false;
             }
@@ -456,11 +456,11 @@ public abstract class SettingsScreen extends ListScreen {
 
     /** The rows made again where an arrow back came or went; the setting that had the keyboard keeps it. */
     private void freshen() {
-        this.later = false;
         GuiEventListener focused = this.getFocused();
         if (focused instanceof EditBox && focused != this.search) {
-            return; // a list being typed keeps its box, and its cursor
+            return; // a list being typed keeps its box, and its cursor; its arrow comes once the box is left
         }
+        this.later = false;
         Object kept = null;
         for (Line line : this.lines) {
             if (focused != null && (line.widget() == focused || line.reset() == focused)) {

@@ -18,6 +18,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
@@ -765,6 +766,14 @@ public final class FilmCamera {
 
     @SubscribeEvent
     static void onHand(RenderHandEvent event) {
+        if (playing()) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Nor the outline of the block looked at: in the opening's last view, back at one's own eyes, one is often within reach. */
+    @SubscribeEvent
+    static void onOutline(ExtractBlockOutlineRenderStateEvent event) {
         if (playing()) {
             event.setCanceled(true);
         }

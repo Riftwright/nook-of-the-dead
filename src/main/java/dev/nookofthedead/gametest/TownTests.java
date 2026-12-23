@@ -68,6 +68,31 @@ final class TownTests {
             check(helper, gaps.isEmpty(), "an empty layer under a template's top: " + gaps);
             helper.succeed();
         });
+        // what hangs in a building is something: a hook left with nothing on it can not be seen, and says so in the log each
+        // time its chunk is saved (m18 and s32 had one each, 2026-12-22)
+        test("town_templates_hang_nothing_empty", helper -> {
+            var manager = helper.getLevel().getServer().getStructureTemplateManager();
+            List<String> empty = new java.util.ArrayList<>();
+            int seen = 0;
+            for (Identifier id : manager.listTemplates().filter(id -> id.getNamespace().equals(dev.nookofthedead.NookOfTheDead.MODID)).toList()) {
+                StructureTemplate t = manager.get(id).orElse(null);
+                if (t == null) {
+                    continue;
+                }
+                for (var each : ((dev.nookofthedead.mixin.StructureTemplateAccessor) t).nookofthedead$entities()) {
+                    if (each.nbt.getStringOr("id", "").equals("nookworks:hung_item")) {
+                        seen++;
+                        if (each.nbt.getCompoundOrEmpty("item").isEmpty()) {
+                            empty.add(id.getPath() + " at " + each.blockPos.toShortString());
+                        }
+                    }
+                }
+            }
+            check(helper, seen > 300, "only " + seen + " hung things read");
+            check(helper, empty.isEmpty(), "hung, and nothing there: " + empty);
+            helper.succeed();
+        });
+
         // a flight a block short of its floor given its last stair, level with the floor; one that reaches it, or a stair
         // under a wall, left as it is (the user, 2026-11-18: "Bの方が自然"); the institute's flights drawn so
         test("stairs_reach_their_floors", helper -> {
@@ -721,6 +746,68 @@ final class TownTests {
                 }
             }
             throw helper.assertionException(net.minecraft.network.chat.Component.literal("no S1 found"));
+        });
+
+        // no building leaves a rope with nothing to hang from - s2 without its roof's camp did, sixteen of them on its floors
+        // as things, and one whose top fell in or wore away may (the night review, 2026-12-22; the user: "ロープは掛けるとこが
+        // ないときは消して") - and those that do hang from something stay
+        test("if_no_rope_is_left_with_nothing_to_hang_from", 1200, helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            IfWorld world = IfWorld.get(server);
+            while (!world.rolled()) {
+                world.addThrow(1 + helper.getLevel().getRandom().nextInt(6));
+            }
+            ServerLevel ifLevel = IfLevel.open(server);
+            long seed = ifLevel.getSeed();
+            java.util.Set<String> seen = new java.util.TreeSet<>();
+            java.util.Map<String, Integer> loose = new java.util.TreeMap<>();
+            int hanging = 0;
+            for (int r = 0; r <= 48 && seen.size() < 40; r++) {
+                for (int bx = -r; bx <= r; bx++) {
+                    for (int bz = -r; bz <= r; bz++) {
+                        if (Math.max(Math.abs(bx), Math.abs(bz)) != r) {
+                            continue;
+                        }
+                        for (Town.Lot lot : Town.lots(seed, bx, bz)) {
+                            String name = lot.building().map(Identifier::toString).orElse("");
+                            if (!name.startsWith("nookofthedead:town/")) {
+                                continue;
+                            }
+                            if (name.endsWith("/s2") && !Town.roofCamp(lot)) {
+                                name += "_bare";
+                            }
+                            StructureTemplate template = server.getStructureTemplateManager().get(Identifier.parse(name)).orElse(null);
+                            if (template == null) {
+                                continue;                               // one made in code
+                            }
+                            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                                    .setRotation(lot.rotation()).setMirror(lot.mirror());
+                            var ropes = Town.ropes().stream().flatMap(each -> template.filterBlocks(Town.origin(lot, template), settings, each).stream()).toList();
+                            String kind = name.substring("nookofthedead:town/".length()) + " " + (dev.nookofthedead.world.Desert.on(seed, lot) ? "SAND"
+                                    : dev.nookofthedead.world.Traces.ruin(lot, dev.nookofthedead.world.District.of(seed, bx, bz)));
+                            if (ropes.isEmpty() || !seen.add(kind)) {
+                                continue;
+                            }
+                            for (var each : ropes) {
+                                ifLevel.getChunk(each.pos());
+                                var state = ifLevel.getBlockState(each.pos());
+                                if (!Town.ropes().contains(state.getBlock())) {
+                                    continue;
+                                }
+                                if (state.canSurvive(ifLevel, each.pos())) {
+                                    hanging++;
+                                } else {
+                                    loose.merge(kind + " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            check(helper, seen.contains("s2_bare STANDING"), "s2 without its camp is in the town: " + seen);
+            check(helper, loose.isEmpty(), "ropes with nothing over them: " + loose + "; looked at " + seen);
+            check(helper, hanging > 0, "ropes that hang from something stay: " + seen);
+            helper.succeed();
         });
 
         // a [brew] sign marks the brewing stand beside it, which is left with bottles - a suppressant in about half of them;

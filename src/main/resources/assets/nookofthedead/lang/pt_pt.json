@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "Começar no mundo zumbi",
   "createWorld.nookofthedead.stranded.rules": "• Não há volta à Superfície até a vacina ser dispersada\n• Se morrer, acorda no If (as camas de lá funcionam)\n• A infecção nunca para: os supressores mantêm você vivo",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "• Não há volta à Superfície até a vacina ser dispersada\n• Modo Hardcore: se morreres, acabou\n• A infeção nunca para: os supressores mantêm-te vivo",
   "createWorld.nookofthedead.stranded.kit": "Itens iniciais",
   "createWorld.nookofthedead.stranded.kit.none": "Nada",
   "createWorld.nookofthedead.stranded.kit.chest": "Num baú",

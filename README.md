@@ -30,9 +30,7 @@ building templates.
 
 ## How it is made
 
-Nook of the Dead is made with AI (Claude, by Anthropic) under the author's direction: the author decides what goes in,
-plays it and judges it; the AI writes the code, the text and the textures (drawn by the scripts kept here), and drafts
-buildings to the author's brief - some of which the author built or reworked by hand.
+Nook of the Dead is made with the help of AI, under the author's direction.
 
 ## Licence
 

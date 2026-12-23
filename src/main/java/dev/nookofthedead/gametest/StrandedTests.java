@@ -11,7 +11,11 @@ import java.util.Set;
 import dev.nookofthedead.Stranded;
 import dev.nookofthedead.entity.Hardness;
 import dev.nookofthedead.registry.ZwEffects;
+import dev.nookofthedead.world.Desert;
+import dev.nookofthedead.world.District;
 import dev.nookofthedead.world.Rooftops;
+import dev.nookofthedead.world.Town;
+import dev.nookofthedead.world.Traces;
 import dev.nookworks.ifworld.IfGates;
 import dev.nookworks.ifworld.IfLevel;
 import dev.nookworks.ifworld.IfWorld;
@@ -146,6 +150,47 @@ final class StrandedTests {
             check(helper, fire, "its fire by the start at " + camp.toShortString());
             check(helper, Rooftops.free(ifLevel, camp), "room to stand at the start " + camp.toShortString() + ": " + ifLevel.getBlockState(camp) + ", over it "
                     + ifLevel.getBlockState(camp.above()));
+            helper.succeed();
+        });
+
+        // the kit's chest goes in a free cell of the camp's floor, whichever of the eight ways a camp one may start on lies: not where its
+        // keeper sits (a body, no block: the chest was set down in it), nor up on its barrel (the night review, 2026-12-22;
+        // the user: "空のますにおくように")
+        test("if_stranded_chest_goes_in_a_free_cell", 1200, helper -> {
+            ServerLevel ifLevel = open(helper.getLevel().getServer());
+            long seed = ifLevel.getSeed();
+            Set<String> ways = new java.util.HashSet<>();
+            List<String> wrong = new java.util.ArrayList<>();
+            for (int r = 0; r <= 16 && ways.size() < 8; r++) {
+                for (int bx = -r; bx <= r; bx++) {
+                    for (int bz = -r; bz <= r; bz++) {
+                        if (Math.max(Math.abs(bx), Math.abs(bz)) != r) {
+                            continue;
+                        }
+                        for (Town.Lot lot : Town.lots(seed, bx, bz)) {
+                            BlockPos camp = Rooftops.where(ifLevel, lot);
+                            if (camp == null || Desert.on(seed, lot) || Traces.fall(lot, District.of(seed, bx, bz)) != null
+                                    || camp.getY() - Town.streetHeight(seed, camp.getX(), camp.getZ()) < Rooftops.START_HEIGHT) {
+                                continue;
+                            }
+                            BlockPos keeper = Rooftops.cell(ifLevel, lot, 2, 1);
+                            BlockPos barrel = Rooftops.cell(ifLevel, lot, 2, 0);
+                            String way = keeper.subtract(camp).toShortString() + " / " + barrel.subtract(camp).toShortString();
+                            if (ways.contains(way) || Rooftops.standing(ifLevel, lot) == null || !Rooftops.free(ifLevel, camp)) {
+                                continue;
+                            }
+                            ways.add(way);
+                            BlockPos at = Stranded.chestSpot(ifLevel, camp);
+                            if (at == null || at.equals(keeper) || at.getY() != camp.getY() || !ifLevel.getBlockState(at).isAir()
+                                    || ifLevel.getBlockEntity(at.below()) != null) {
+                                wrong.add("[keeper / barrel " + way + "] chest " + (at == null ? "none" : at.subtract(camp).toShortString()));
+                            }
+                        }
+                    }
+                }
+            }
+            check(helper, ways.size() >= 6, "camps lying most ways: " + ways);
+            check(helper, wrong.isEmpty(), wrong.size() + " of " + ways.size() + " ways wrong: " + wrong);
             helper.succeed();
         });
     }

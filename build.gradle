@@ -20,7 +20,7 @@ def devJar = file('libs/nookworks-dev.jar')
 def nookworksJar = devJar.exists() ? files(devJar) : "curse.maven:nookworks-1712007:${nookworks_curse_file}"
 
 // The mods the user plays Nookworks 26.3 with, beside it in the dev runs as Nookworks' own build has them (its
-// gradle.properties' versions): JEI and Jade. Only run here, never a dependency of the published jar.
+// gradle.properties' versions): JEI and Jade. Never a dependency of the published jar; Jade is compiled against too, for compat/jade.
 repositories {
     maven {
         name = "JEI"
@@ -55,6 +55,14 @@ neoForge {
             gameDirectory = project.file('run-agent')
             programArguments.addAll '--quickPlaySingleplayer', project.findProperty('agentWorld') ?: 'Fallen Test'
             systemProperty 'nookworks.agentInput', 'true'
+            // The window stays hidden, as Nookworks' own agent client's is (no window, no taskbar button: it never
+            // takes the user's focus or mouse); the bridge drives it and takes its shots from the game's own frame.
+            // -PagentVisible shows it as a normal window; `mcwin.ps1 show` shows a hidden one for a while.
+            if (!project.hasProperty('agentVisible')) {
+                systemProperty 'nookworks.agentHidden', 'true'
+                // SDL shows a window without activating it, should it be shown
+                environment 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN', '0'
+            }
             systemProperty 'nookofthedead.fpsLog', 'true'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             jvmArguments.addAll '-Xmx4G'
@@ -91,6 +99,7 @@ configurations {
 
 dependencies {
     compileOnly nookworksJar
+    compileOnly "maven.modrinth:jade:${jade_version}"     // for compat/jade: loaded by Jade itself, when it is there
     localRuntime nookworksJar
     // -Pfilming leaves both out (its ingredient list stood beside every container's screen and its Ctrl+O does not
     // answer the agent's keys; Jade's label sat over a HUD shot - a review of the feature episode, 2026-10-29)
@@ -120,6 +129,24 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// NeoForge's loading screen is a window of its own, up from the start, before any mod is loaded: a hidden agent
+// client turns it off in its fml.toml (FML reads no switch for it from the command line), a visible one has it back.
+def agentFmlConfig = project.file('run-agent/config/fml.toml')
+def agentLoadingScreen = project.hasProperty('agentVisible')
+tasks.matching { it.name == 'runAgentClient' }.configureEach {
+    doFirst {
+        def line = "earlyWindowControl = ${agentLoadingScreen}".toString()
+        def text = agentFmlConfig.exists() ? agentFmlConfig.getText('UTF-8') : ''
+        def setting = /(?m)^earlyWindowControl[ \t]*=[^\r\n]*/
+        def changed = text =~ setting ? text.replaceAll(setting, line)
+                : text + (text.isEmpty() || text.endsWith('\n') ? '' : '\n') + line + '\n'
+        if (changed != text) {
+            agentFmlConfig.parentFile.mkdirs()
+            agentFmlConfig.setText(changed, 'UTF-8')
+        }
+    }
+}
 
 tasks.named('jar') {
     exclude 'dev/nookofthedead/gametest/**'

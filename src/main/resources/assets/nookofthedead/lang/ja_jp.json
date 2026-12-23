@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "ゾンビの世界から開始する",
   "createWorld.nookofthedead.stranded.rules": "・ワクチンを散布するまで、オーバーワールドへは帰れない\n・死んでもイフで生き返る（イフのベッドが使える）\n・感染はいつも進む。抑制薬が命綱",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "・ワクチンを散布するまで、オーバーワールドへは帰れない\n・ハードコアなので、死んだら生き返れない\n・感染はいつも進む。抑制薬が命綱",
   "createWorld.nookofthedead.stranded.kit": "最初の物資",
   "createWorld.nookofthedead.stranded.kit.none": "なし",
   "createWorld.nookofthedead.stranded.kit.chest": "チェストで支給",

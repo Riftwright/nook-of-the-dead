@@ -69,7 +69,7 @@ public final class Places {
         if (y >= Town.SURFACE - 8 && Traces.quarantined(seed, bx, bz) && Town.ground(seed, x, z) == Town.Ground.LOT) {
             ZwAdvancements.quest(player, "place_compound");
         }
-        if (y >= Town.SURFACE - 10 && Vanilla.villageAt(seed, bx, bz) && inVillage(x, z)) {
+        if (y >= Town.SURFACE - 10 && village(seed, x, z)) {
             ZwAdvancements.quest(player, "place_zombie_village");
         }
         if (Refuge.inside(level, player.blockPosition())) {
@@ -306,6 +306,11 @@ public final class Places {
         int dx = x - w.getX();
         int dz = z - w.getZ();
         return (Math.abs(dx) <= 3 && Math.abs(dz) <= 13 || Math.abs(dz) <= 3 && Math.abs(dx) <= 13) && y >= w.getY() + 1 && y <= w.getY() + 4;
+    }
+
+    /** Whether ({@code x}, {@code z}) is in a zombie village. */
+    public static boolean village(long seed, int x, int z) {
+        return Vanilla.stands(seed, Math.floorDiv(x, Town.BLOCK), Math.floorDiv(z, Town.BLOCK)) && inVillage(x, z);
     }
 
     /** Inside a village of the dead's ring of lots. */

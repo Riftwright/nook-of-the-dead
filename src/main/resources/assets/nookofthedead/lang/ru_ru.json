@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "Начать в мире зомби",
   "createWorld.nookofthedead.stranded.rules": "• Пути в Верхний мир нет, пока не распылена вакцина\n• Умерев, вы очнётесь в Ифе (его кровати работают)\n• Заражение не останавливается: ингибиторы держат вас в живых",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "• Пути в Верхний мир нет, пока не распылена вакцина\n• Хардкор: умерев, вы уже не вернётесь\n• Заражение не останавливается: ингибиторы держат вас в живых",
   "createWorld.nookofthedead.stranded.kit": "Вещи на старте",
   "createWorld.nookofthedead.stranded.kit.none": "Нет",
   "createWorld.nookofthedead.stranded.kit.chest": "В сундуке",

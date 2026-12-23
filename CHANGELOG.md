@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.2 for Minecraft 26.4 and 26.4.1 - 2026-12
+
+Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4.0.16-beta or later. The same file runs on Minecraft 26.4.1
+(tested on NeoForge 26.4.1.5-beta). The same in play as 1.5.2 for Minecraft 26.3, which comes out beside it. Mends only.
+
+- In a world started in the zombie world, the starting chest stands in a free cell of the roof camp. It could be set where
+  the camp's own dead sits, and then would not open from above, or on top of a barrel.
+- No rope, thin rope or light bulb is left in a ruined building with nothing to hang from: in one building sixteen ropes
+  lay about as items. Two hooks with nothing on them are gone too. Ground your world has already made stays as it is.
+- Nothing shows over a film (the opening, the ending) any more: neither the outline round the block in view nor Jade's box.
+- On Hardcore, the create-world tab says that to die once is the end. It said that you wake in the If, as in other worlds.
+- A suppressant's tooltip says how long it holds the infection back, by the world's own setting: "Suppression (15:00)".
+- A zombie village with no house left standing no longer counts as one found, and no cats keep to it.
+- The settings' search takes the full-width space of a Japanese keyboard between words.
+
 ## 1.5.1 for Minecraft 26.4 (beta) - 2026-12
 
 Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4 (26.4.0.16-beta or later). The same in play as

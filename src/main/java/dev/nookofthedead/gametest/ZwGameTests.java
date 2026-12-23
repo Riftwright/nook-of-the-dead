@@ -115,10 +115,16 @@ public final class ZwGameTests {
     }
 
     /**
+     * The ticks a test waits that wants light worked out. Light is worked out on a thread of its own, behind what the If's
+     * chunks being made have queued there, while the test server runs its ticks as fast as it can: six hundred of them were
+     * gone in a second, and a shut room still read sky 15 and lamp 0 (one run in three on a busy machine, 2026-12-14 and
+     * 12-22). A test that has its light succeeds at once, so the many cost nothing.
+     */
+    static final int LIGHT = 12000;
+
+    /**
      * Every hundredth tick, the glowstone at {@code lamp} and the stone roof over it ({@code from}..{@code to} both ways, at
-     * {@code top}) taken up and laid again. What a test sets down in the tick its arena is made the game's own light now and
-     * then passes over for good: blocks and chunk as they should be, no work left, and still sky 15 and lamp 0 in a shut room
-     * (2026-12-14, one run in three on a busy machine). Laid again, it is looked at again.
+     * {@code top}) taken up and laid again, to have their light looked at again (2026-12-14).
      */
     static void layAgain(GameTestHelper helper, net.minecraft.core.BlockPos lamp, int from, int to, int top) {
         if (helper.getTick() % 100 != 99) {

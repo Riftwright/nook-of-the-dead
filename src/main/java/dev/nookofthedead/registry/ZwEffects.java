@@ -62,5 +62,11 @@ public final class ZwEffects {
         return contents != null && (contents.is(SUPPRESSANT_POTION) || contents.is(LONG_SUPPRESSANT_POTION));
     }
 
+    /** Whether {@code stack} holds the long one. */
+    public static boolean isLong(ItemStack stack) {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        return contents != null && contents.is(LONG_SUPPRESSANT_POTION);
+    }
+
     private ZwEffects() {}
 }

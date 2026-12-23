@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "Empezar en el mundo zombi",
   "createWorld.nookofthedead.stranded.rules": "• No hay vuelta al mundo normal hasta dispersar la vacuna\n• Si mueres, despiertas en el If (sus camas sirven)\n• La infección nunca se detiene: los supresores te mantienen con vida",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "• No hay vuelta al mundo normal hasta dispersar la vacuna\n• Modo extremo: si mueres, se acabó\n• La infección nunca se detiene: los supresores te mantienen con vida",
   "createWorld.nookofthedead.stranded.kit": "Lo que llevas al empezar",
   "createWorld.nookofthedead.stranded.kit.none": "Nada",
   "createWorld.nookofthedead.stranded.kit.chest": "En un cofre",

@@ -61,13 +61,18 @@ public final class Rooftops {
 
     /** For commands: where on {@code lot} its camp stands, in the world (its keeper's place), if it has one. */
     public static @Nullable BlockPos where(net.minecraft.server.level.ServerLevel level, Town.Lot lot) {
+        return cell(level, lot, 1, 1);
+    }
+
+    /** Where cell ({@code i}, {@code j}) of {@code lot}'s camp is in the world ({@link #draw} says what stands in each); none, null. */
+    public static @Nullable BlockPos cell(net.minecraft.server.level.ServerLevel level, Town.Lot lot, int i, int j) {
         int[] c = camp(lot);
         StructureTemplate template = lot.building().flatMap(id -> level.getServer().getStructureTemplateManager().get(id)).orElse(null);
         if (c == null || template == null) {
             return null;
         }
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(lot.rotation()).setMirror(lot.mirror());
-        return new Camp(null, Town.placedAt(lot, template), settings, BoundingBox.infinite(), c).at(1, 1);
+        return new Camp(null, Town.placedAt(lot, template), settings, BoundingBox.infinite(), c).at(i, j);
     }
 
     /**
@@ -83,6 +88,23 @@ public final class Rooftops {
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(lot.rotation()).setMirror(lot.mirror());
         Camp camp = new Camp(null, Town.placedAt(lot, template), settings, BoundingBox.infinite(), c);
         return level.getBlockState(camp.at(0, 0)).is(Blocks.CAMPFIRE) ? camp.at(1, 1) : null;
+    }
+
+    /** Where the keeper of the camp {@code start} stands at sits, there or not (a body, no block, so a look at the blocks misses it); no camp, null. */
+    public static @Nullable BlockPos keeper(net.minecraft.server.level.ServerLevel level, BlockPos start) {
+        int bx = Math.floorDiv(start.getX(), Town.BLOCK);
+        int bz = Math.floorDiv(start.getZ(), Town.BLOCK);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (Town.Lot lot : Town.lots(level.getSeed(), bx + dx, bz + dz)) {
+                    BlockPos camp = where(level, lot);
+                    if (camp != null && camp.distManhattan(start) <= 2) {            // ({@link #room}: the start may stand beside it)
+                        return cell(level, lot, 2, 1);
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** How far above the street a roof camp must stand to be a start: three storeys or so, out of the dead's reach at first. */

@@ -30,7 +30,7 @@ import net.minecraft.world.item.Items;
  * keyboard, and a recess under the list for what the row under the pointer is about. The settings, a world's parts and
  * what switching them off takes are all laid out on it.
  * <p>
- * A copy of Nookworks' (its night of 2026-12-14; games/mine_mod_work/overnight_1214/SETTINGS_LOOK.md): mend it there first.
+ * A copy of Nookworks' own (2026-12-14): mend it there first.
  */
 public abstract class ListScreen extends Screen {
     protected static final int PAD = 8;

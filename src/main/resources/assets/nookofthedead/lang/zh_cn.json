@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "从僵尸世界开始",
   "createWorld.nookofthedead.stranded.rules": "• 散布疫苗之前，无法回到主世界\n• 死后在如果世界复活（可以使用那里的床）\n• 感染从不停止：抑制药就是生命线",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "• 散布疫苗之前，无法回到主世界\n• 极限模式：死后无法复活\n• 感染从不停止：抑制药就是生命线",
   "createWorld.nookofthedead.stranded.kit": "初始物资",
   "createWorld.nookofthedead.stranded.kit.none": "无",
   "createWorld.nookofthedead.stranded.kit.chest": "用箱子发放",

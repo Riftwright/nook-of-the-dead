@@ -179,8 +179,8 @@ final class BossTests {
 
         // a roofed, lit room keeps the newly come from being sent to one in it - but not on Hard or in Hardcore (the user,
         // 2026-10-19); out in the open, neither
-        // (some time to wait, for the light, and the lamp and roof laid again, as runners_keep_off_roofed_lit_places)
-        test("a_room_shelters_but_not_on_hard", 600, helper -> {
+        // (time to wait, for the light, and the lamp and roof laid again, as runners_keep_off_roofed_lit_places)
+        test("a_room_shelters_but_not_on_hard", ZwGameTests.LIGHT, helper -> {
             for (int x = 0; x < 5; x++) {
                 for (int z = 0; z < 5; z++) {
                     for (int y = 1; y < 5; y++) {

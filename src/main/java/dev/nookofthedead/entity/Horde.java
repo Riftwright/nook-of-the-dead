@@ -348,7 +348,7 @@ public final class Horde {
             type = random.nextInt(3) == 0 ? ZwEntities.MUTATED_ZOMBIE_HORSE.get() : ZwEntities.ZOMBIE_COW.get();
         } else if (region == dev.nookofthedead.world.Region.WILDS && random.nextInt(WILD_ANIMALS) == 0) {
             type = ZwEntities.ZOMBIE_WOLF.get();
-        } else if (dev.nookofthedead.world.Vanilla.villageAt(level.getSeed(), Math.floorDiv(at.getX(), dev.nookofthedead.world.Town.BLOCK),
+        } else if (dev.nookofthedead.world.Vanilla.stands(level.getSeed(), Math.floorDiv(at.getX(), dev.nookofthedead.world.Town.BLOCK),
                 Math.floorDiv(at.getZ(), dev.nookofthedead.world.Town.BLOCK)) && random.nextInt(cats(level)) == 0) {
             type = ZwEntities.INFECTED_CAT.get();                       // the village's cats (2026-10-23)
         } else if ((region == dev.nookofthedead.world.Region.CITY || region == dev.nookofthedead.world.Region.SETTLEMENT)

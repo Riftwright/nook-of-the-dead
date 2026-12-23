@@ -40,7 +40,7 @@ import net.minecraft.world.item.ItemStack;
  * over steps, a small arrow that puts a setting back. An add-on carries a copy of this file with its own {@link #STEEL}
  * and {@link #GLOW}.
  * <p>
- * A copy of Nookworks' (its night of 2026-12-14; games/mine_mod_work/overnight_1214/SETTINGS_LOOK.md): mend it there first.
+ * A copy of Nookworks' own (2026-12-14): mend it there first.
  */
 public final class SettingsLook {
     private SettingsLook() {}

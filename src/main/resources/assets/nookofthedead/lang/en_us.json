@@ -362,6 +362,7 @@
   "createWorld.tab.nookofthedead.title": "Nook of the Dead",
   "createWorld.nookofthedead.stranded": "Start in the Zombie World",
   "createWorld.nookofthedead.stranded.rules": "• No way back to the Overworld until the vaccine is out\n• Die, and you wake in the If (its beds work)\n• The infection never stops: suppressants keep you alive",
+  "createWorld.nookofthedead.stranded.rules.hardcore": "• No way back to the Overworld until the vaccine is out\n• Hardcore: die once, and it is over\n• The infection never stops: suppressants keep you alive",
   "createWorld.nookofthedead.stranded.kit": "Things to Start With",
   "createWorld.nookofthedead.stranded.kit.none": "None",
   "createWorld.nookofthedead.stranded.kit.chest": "Given in a Chest",

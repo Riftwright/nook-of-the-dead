@@ -93,13 +93,21 @@ final class SettingsTests {
                 check(helper, Infection.left(player) == 20 * 60 * 5, "five minutes set, a dose gave " + Infection.left(player) / 20 + "s");
                 ItemStack longOne = new ItemStack(Items.POTION);
                 longOne.set(DataComponents.POTION_CONTENTS, new PotionContents(ZwEffects.LONG_SUPPRESSANT_POTION));
+                check(helper, tooltip(helper, longOne).contains("(10:00)"), "the long one says " + tooltip(helper, longOne));
                 longOne.finishUsingItem(helper.getLevel(), player);
                 check(helper, Infection.left(player) == 20 * 60 * 10, "five minutes set, a long dose gave " + Infection.left(player) / 20 + "s");
+                // and the bottles say so, as the game's own potions do; only these
+                check(helper, tooltip(helper, ZwEffects.bottle(Items.SPLASH_POTION)).contains("(05:00)"), "five minutes set, the bottle says "
+                        + tooltip(helper, ZwEffects.bottle(Items.SPLASH_POTION)));
                 ZwConfig.SUPPRESSANT_MINUTES.set(15);
                 Infection.clear(player);
                 player.setData(Infection.LEFT, 1000);
                 Infection.suppress(player);
                 check(helper, Infection.left(player) == Infection.FULL, "fifteen set, a dose gives fifteen as it always did");
+                check(helper, tooltip(helper, ZwEffects.bottle(Items.POTION)).contains("(15:00)"), "the bottle says "
+                        + tooltip(helper, ZwEffects.bottle(Items.POTION)));
+                ItemStack healing = PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.HEALING);
+                check(helper, !tooltip(helper, healing).contains(":"), "another instant potion says no time: " + tooltip(helper, healing));
             } finally {
                 ZwConfig.SUPPRESSANT_MINUTES.set(was);
                 leave(helper, player);
@@ -188,6 +196,12 @@ final class SettingsTests {
         player.setOnGround(false);
         player.getAttribute(NeoForgeMod.GLIDING_FLIGHT).setBaseValue(1.0);
         return player.tryToStartFallFlying();
+    }
+
+    /** What a player reads on {@code stack}, its lines run together. */
+    private static String tooltip(net.minecraft.gametest.framework.GameTestHelper helper, ItemStack stack) {
+        return stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(helper.getLevel()), null, net.minecraft.world.item.TooltipFlag.NORMAL)
+                .stream().map(net.minecraft.network.chat.Component::getString).collect(java.util.stream.Collectors.joining(" | "));
     }
 
     private SettingsTests() {}

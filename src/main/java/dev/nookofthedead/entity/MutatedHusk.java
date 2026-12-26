@@ -1,9 +1,9 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -36,22 +36,22 @@ public class MutatedHusk extends MutatedZombie {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.HUSK_AMBIENT;
+        return ZwSounds.HUSK_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.HUSK_HURT;
+        return ZwSounds.HUSK_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.HUSK_DEATH;
+        return ZwSounds.HUSK_DEATH.get();
     }
 
     @Override
     protected SoundEvent getStepSound() {
-        return SoundEvents.HUSK_STEP;
+        return ZwSounds.HUSK_STEP.get();
     }
 
     @Override

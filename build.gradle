@@ -63,6 +63,11 @@ neoForge {
                 // SDL shows a window without activating it, should it be shown
                 environment 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN', '0'
             }
+            // Nothing reaches the speakers (the series' rule, 2026-12-26): the game plays its sounds as ever, to no
+            // output, whatever options.txt says of the volume. -PagentSound lets it be heard.
+            if (!project.hasProperty('agentSound')) {
+                environment 'ALSOFT_DRIVERS', 'null'
+            }
             systemProperty 'nookofthedead.fpsLog', 'true'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             jvmArguments.addAll '-Xmx4G'

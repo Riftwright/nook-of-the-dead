@@ -1,5 +1,6 @@
 package dev.nookofthedead;
 
+import dev.nookofthedead.registry.ZwSounds;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -40,6 +41,7 @@ public final class NookOfTheDead {
         dev.nookofthedead.registry.ZwLoot.CONDITIONS.register(modEventBus);
         ZwItems.TABS.register(modEventBus);
         ZwEntities.ENTITY_TYPES.register(modEventBus);
+        ZwSounds.SOUND_EVENTS.register(modEventBus);
         Infection.ATTACHMENT_TYPES.register(modEventBus);
         ZwStats.STATS.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.SYNCED, ZwConfig.SPEC, "nookofthedead-server.toml");

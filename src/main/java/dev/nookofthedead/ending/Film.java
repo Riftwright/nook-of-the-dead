@@ -109,8 +109,8 @@ public final class Film {
         }
     }
 
-    /** Night Vision for {@code player} while the film wants it (not over one of their own). */
-    static void nightVision(ServerPlayer player, boolean on) {
+    /** Night Vision for {@code player} while the film wants it (not over one of their own). Public for tests. */
+    public static void nightVision(ServerPlayer player, boolean on) {
         Session session = SESSIONS.get(player.getUUID());
         if (session == null) {
             return;
@@ -120,8 +120,16 @@ public final class Film {
                     session.kind.length + 40, 0, true, false, false));
             session.nightVision = true;
         } else if (!on && session.nightVision) {
-            player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            dim(player);
             session.nightVision = false;
+        }
+    }
+
+    /** The film's own Night Vision off {@code player}, not a potion's come over it meanwhile (the review, 2026-12-26). */
+    private static void dim(ServerPlayer player) {
+        var sight = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        if (sight != null && sight.isAmbient() && !sight.isVisible() && !sight.showIcon()) {
+            player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
         }
     }
 
@@ -171,7 +179,7 @@ public final class Film {
      */
     private static void release(ServerPlayer player, Session session) {
         if (session.nightVision) {
-            player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            dim(player);
         }
         player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
         player.onUpdateAbilities();

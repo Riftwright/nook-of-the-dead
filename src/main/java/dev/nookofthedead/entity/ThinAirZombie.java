@@ -1,7 +1,7 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -123,7 +123,7 @@ public class ThinAirZombie extends MutatedZombie {
         way = way.normalize();
         double strength = Math.min(0.9, 0.2 + across * 0.075);
         this.setDeltaMovement(way.x * strength, 0.55, way.z * strength);
-        this.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.0F, 0.6F);
+        this.playSound(ZwSounds.ZOMBIE_GROAN.get(), 1.0F, 0.75F);
     }
 
     @Override

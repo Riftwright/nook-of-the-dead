@@ -98,7 +98,7 @@ public final class Cure extends SavedData {
         }
     }
 
-    /** Forgets any cure, as if the vaccine had never been let go: for the tests, which leave the If as they found it. */
+    /** Forgets any cure, as if the vaccine had never been let go: for a new If, and the tests, which leave it as they found it. */
     public static void forget(MinecraftServer server) {
         Cure cure = get(server);
         cure.curedIf = "";

@@ -1,11 +1,11 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -92,7 +92,7 @@ public class CapitalCrow extends AmbientCreature {
                 this.prey = null;
                 this.nextDrop = this.tickCount + BETWEEN_DROPS + this.getRandom().nextInt(BETWEEN_DROPS);
                 this.scatter = 30;
-                this.playSound(SoundEvents.PARROT_AMBIENT, 1.0F, 0.55F);
+                this.playSound(ZwSounds.CROW_AMBIENT.get(), 1.0F, this.getVoicePitch());
             }
         } else {
             if (this.roost == null) {
@@ -180,7 +180,7 @@ public class CapitalCrow extends AmbientCreature {
 
     @Override
     public @Nullable SoundEvent getAmbientSound() {
-        return this.getRandom().nextInt(3) == 0 ? SoundEvents.PARROT_AMBIENT : null;
+        return this.getRandom().nextInt(3) == 0 ? ZwSounds.CROW_AMBIENT.get() : null;
     }
 
     @Override
@@ -190,17 +190,17 @@ public class CapitalCrow extends AmbientCreature {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PARROT_HURT;
+        return ZwSounds.CROW_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PARROT_DEATH;
+        return ZwSounds.CROW_DEATH.get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5F + this.getRandom().nextFloat() * 0.12F;                 // the parrot's call, low: a caw
+        return 0.95F + this.getRandom().nextFloat() * 0.1F;                 // its own calls, hardly bent
     }
 
     @Override

@@ -202,6 +202,42 @@ final class BossTests {
             });
         });
 
+        // a Vandal gone without dying is put back, the count up one and the old one taken away - but where the new one is refused
+        // (another mod's say), nothing is counted and the old one stays (the review, 2026-12-26)
+        test("if_a_vandal_put_back_or_refused", helper -> {
+            var level = helper.getLevel();
+            check(helper, level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL, "not on Peaceful");
+            var deep = level.getServer().getStructureTemplateManager().get(dev.nookofthedead.world.Town.INSTITUTE_DEEP).orElseThrow();
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+            BlockPos sign = dev.nookofthedead.world.Markers.of(deep).stream()
+                    .filter(m -> m.text().toLowerCase(java.util.Locale.ROOT).startsWith("[vandal")).findFirst().orElseThrow().local();
+            BlockPos under = helper.absolutePos(new BlockPos(3, 1, 3)).subtract(sign);
+            String key = "test:0,0";
+            Vandal old = helper.spawn(ZwEntities.VANDAL.get(), new BlockPos(1, 1, 3));
+            old.setNoAi(true);
+            old.home(key, dev.nookofthedead.world.VandalKeeper.count(level, key));
+            int before = dev.nookofthedead.world.VandalKeeper.count(level, key);
+            java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> no = event -> {
+                if (event.getEntity() instanceof Vandal) {
+                    event.setCanceled(true);
+                }
+            };
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+                    net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, no);
+            try {
+                check(helper, !dev.nookofthedead.world.VandalKeeper.putBack(level, key, deep, under, settings), "refused");
+            } finally {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(no);
+            }
+            check(helper, dev.nookofthedead.world.VandalKeeper.count(level, key) == before && old.isAlive() && !old.isRemoved(), "nothing counted, the old one there");
+            check(helper, dev.nookofthedead.world.VandalKeeper.putBack(level, key, deep, under, settings), "put back");
+            check(helper, dev.nookofthedead.world.VandalKeeper.count(level, key) == before + 1 && old.isRemoved(), "one more, the old one gone");
+            var there = level.getEntities(ZwEntities.VANDAL.get(), v -> key.equals(v.home()) && !v.isRemoved());
+            check(helper, there.size() == 1, "one, and only one: " + there.size());
+            there.forEach(net.minecraft.world.entity.Entity::discard);
+            helper.succeed();
+        });
+
         // the refuge sealed (0.3): its bulkheads unbreakable - no tool, no blast, no Vandal, no Wither, nothing moves them -
         // set round it in the rock; the passage from the hall left open, its plug of iron left to dig, its floor sealed
         test("the_refuge_is_sealed_but_from_the_hall", helper -> {

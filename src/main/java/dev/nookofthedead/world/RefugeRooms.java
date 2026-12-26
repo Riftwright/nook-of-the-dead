@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Set;
 
 import dev.nookofthedead.NookOfTheDead;
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -752,9 +752,7 @@ public final class RefugeRooms {
         Vec3 middle = Vec3.atCenterOf(door).add(Vec3.atCenterOf(rooms.at(38, 3, 35)).subtract(Vec3.atCenterOf(door)).scale(0.5));
         Vec3 view = Vec3.atCenterOf(rooms.at(37, 5, 26)).add(middle.subtract(Vec3.atCenterOf(door)));
         dev.nookofthedead.ending.Cuts.vandal(level, Vec3.atCenterOf(door), middle, view);
-        level.playSound(null, door, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 3.0F, 0.5F);
-        level.playSound(null, door, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 2.0F, 0.6F);
-        level.playSound(null, door, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.7F);
+        level.playSound(null, door, ZwSounds.REFUGE_DOOR_OPEN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);     // its buzzer, bolts and slab, in one
         NookOfTheDead.LOGGER.info("The refuge's door at {} opened (its Vandal dead)", door);
         return true;
     }

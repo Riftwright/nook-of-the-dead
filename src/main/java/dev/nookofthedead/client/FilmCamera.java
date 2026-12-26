@@ -8,6 +8,7 @@ import dev.nookofthedead.ending.Cure;
 import dev.nookofthedead.ending.Ending;
 import dev.nookofthedead.ending.Film;
 import dev.nookofthedead.ending.FilmPayloads;
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.particles.ParticleTypes;
@@ -62,6 +63,11 @@ public final class FilmCamera {
 
     public static boolean playing() {
         return kind != null && Minecraft.getInstance().player != null;
+    }
+
+    /** Whether the game's own notices keep off: while a film plays, and until its last black has lifted (ToastManagerMixin, HudMixin). */
+    public static boolean holdsNotices() {
+        return playing() || after > 0;
     }
 
     static void play(FilmPayloads.Play payload) {
@@ -619,7 +625,7 @@ public final class FilmCamera {
         }
     }
 
-    /** Vanilla's own sounds at the films' moments, heard only by the one watching. */
+    /** The sounds at the films' moments, heard only by the one watching. */
     private static void sounds() {
         var mc = Minecraft.getInstance();
         var player = mc.player;
@@ -631,39 +637,38 @@ public final class FilmCamera {
             Vec3 at = anchors.get(0);
             Vec3 f = facing((float) anchors.get(1).x);
             if (ticks == 20 || ticks == 230) {
-                ui(net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, 0.22F, 0.45F);
+                ui(ZwSounds.FILM_WIND.get(), 0.4F, 0.95F);
             } else if (ticks == 95) {                            // a bell, far off - once, and never again
-                local(at.add(f.scale(-60)).add(f.z * 40, 8, -f.x * 40), net.minecraft.sounds.SoundEvents.BELL_BLOCK, 0.6F, 0.7F);
+                local(at.add(f.scale(-60)).add(f.z * 40, 8, -f.x * 40), ZwSounds.FILM_BELL.get(), 1.0F, 1.0F);
             } else if (ticks == 150) {
-                local(at.add(f.scale(18)).add(f.z * 14, 0, -f.x * 14), net.minecraft.sounds.SoundEvents.WOODEN_DOOR_CLOSE, 0.5F, 0.6F);
+                local(at.add(f.scale(18)).add(f.z * 14, 0, -f.x * 14), ZwSounds.FILM_DOOR.get(), 1.0F, 1.0F);
             } else if (ticks == 262) {                           // and somewhere, a scream cut short
-                local(at.add(f.scale(40)).add(-f.z * 30, 0, f.x * 30), net.minecraft.sounds.SoundEvents.ZOMBIE_VILLAGER_HURT, 0.35F, 0.55F);
+                local(at.add(f.scale(40)).add(-f.z * 30, 0, f.x * 30), ZwSounds.FILM_SCREAM.get(), 1.0F, 1.0F);
             } else if (ticks == 290) {
-                local(at.add(f.scale(-16)), net.minecraft.sounds.SoundEvents.GLASS_BREAK, 0.25F, 1.4F);
+                local(at.add(f.scale(-16)), ZwSounds.FILM_GLASS.get(), 1.0F, 1.0F);
             } else if (ticks == 362) {
-                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMBIENT_CAVE.value(),
-                        1.0F, 0.7F));
+                ui(ZwSounds.FILM_DREAD.get(), 1.0F, 1.0F);
             } else if (ticks == 425) {                           // the dead, far ahead: they begin as play does
-                local(at.add(f.scale(25)), net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT, 0.5F, 0.7F);
+                local(at.add(f.scale(25)), ZwSounds.FILM_GROAN.get(), 1.0F, 0.8F);
             }
         } else if (kind == Film.Kind.ENDING) {
             if (ticks < Ending.BURST && ticks % 20 == 0) {       // the console's alarm: two notes, three times
-                ui(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(), 0.8F, 0.75F);
+                ui(ZwSounds.VACCINE_BEEP.get(), 0.8F, 1.0F);
             } else if (ticks < Ending.BURST && ticks % 20 == 8) {
-                ui(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(), 0.8F, 0.56F);
+                ui(ZwSounds.VACCINE_BEEP.get(), 0.8F, 0.75F);
             } else if (ticks == Ending.BURST + 2) {
-                ui(net.minecraft.sounds.SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.0F, 0.6F);
+                ui(ZwSounds.FILM_GUST.get(), 1.0F, 1.0F);
             } else if (ticks == 180 || ticks == 250) {
-                ui(net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, 0.4F, 0.5F);
+                ui(ZwSounds.FILM_WIND.get(), 0.7F, 1.0F);
             } else if (ticks == Ending.DIVE + 20) {               // carried away over the world
-                ui(net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, 0.35F, 0.55F);
+                ui(ZwSounds.FILM_WIND.get(), 0.6F, 1.05F);
             } else if (ticks == Ending.BURN + 8 || ticks == Ending.BURN + 40 || ticks == Ending.BURN + 72) {
                 Vec3 town = anchors.get(2);
                 var random = player.getRandom();
-                local(town.add(random.nextGaussian() * 5, 1, random.nextGaussian() * 5), net.minecraft.sounds.SoundEvents.FIRE_AMBIENT, 1.0F,
-                        0.8F + random.nextFloat() * 0.3F);
+                local(town.add(random.nextGaussian() * 5, 1, random.nextGaussian() * 5), ZwSounds.FILM_FIRE.get(), 1.0F,
+                        0.9F + random.nextFloat() * 0.2F);
             } else if (ticks == Ending.RISE + 30) {               // morning
-                ui(net.minecraft.sounds.SoundEvents.BELL_RESONATE, 0.5F, 0.8F);
+                ui(ZwSounds.FILM_RING.get(), 1.0F, 1.0F);
             }
         }
     }

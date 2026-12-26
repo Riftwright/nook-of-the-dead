@@ -1,10 +1,10 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -258,7 +258,7 @@ public final class Mind {
             if (this.traits.voice() == Traits.Voice.SCREAM && prey instanceof Player player) {
                 this.scream(level, player);
             } else {
-                this.mob.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.6F, 1.25F + this.mob.getRandom().nextFloat() * 0.2F);
+                this.mob.playSound(ZwSounds.ZOMBIE_GROAN.get(), 1.0F, 1.15F + this.mob.getRandom().nextFloat() * 0.15F);
             }
             this.unseen = 0;
             this.lastKnown = prey.position();
@@ -324,8 +324,8 @@ public final class Mind {
     public int scream(ServerLevel level, Player prey) {
         this.mob.addTag(SCREAMED);
         this.mob.getNavigation().stop();
-        level.playSound(null, this.mob.blockPosition(), SoundEvents.GHAST_HURT, net.minecraft.sounds.SoundSource.HOSTILE, 3.0F, 0.55F);
-        level.playSound(null, this.mob.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_AMBIENT, net.minecraft.sounds.SoundSource.HOSTILE, 3.0F, 1.6F);
+        level.playSound(null, this.mob.blockPosition(), ZwSounds.ZOMBIE_SCREAM.get(), net.minecraft.sounds.SoundSource.HOSTILE, 1.0F,
+                0.95F + this.mob.getRandom().nextFloat() * 0.1F);
         int n = 0;
         for (Zombie other : level.getEntitiesOfClass(Zombie.class, this.mob.getBoundingBox().inflate(SCREAM_REACH),
                 z -> z != this.mob && z.getTarget() == null && z instanceof Mutated && z.isAlive())) {

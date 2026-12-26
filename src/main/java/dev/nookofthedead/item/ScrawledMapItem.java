@@ -1,13 +1,13 @@
 package dev.nookofthedead.item;
 
 import dev.nookofthedead.NookOfTheDead;
+import dev.nookofthedead.registry.ZwSounds;
 import dev.nookofthedead.world.Institute;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -49,7 +49,7 @@ public class ScrawledMapItem extends Item {
             dev.nookofthedead.ZwAdvancements.quest(marker, "map_marked");     // the quest book's, 2026-11-29
         }
         map.set(DataComponents.ITEM_NAME, Component.translatable("item.nookofthedead.institute_map"));
-        level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
+        level.playSound(null, player.blockPosition(), ZwSounds.MAP_UNFOLD.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         ItemStack held = player.getItemInHand(hand);
         held.consume(1, player);
         if (held.isEmpty()) {

@@ -4,6 +4,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import dev.nookofthedead.NookOfTheDead;
+import dev.nookofthedead.registry.ZwSounds;
 import dev.nookworks.ifworld.IfWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -11,7 +12,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +54,7 @@ public final class Dowsing {
         double dz = institute.getZ() - player.getZ();
         long distance = Math.max(10, Math.round(Math.sqrt(dx * dx + dz * dz) / 10.0) * 10);
         player.sendOverlayMessage(Component.translatable("message.nookofthedead.dowsing", String.format(Locale.ROOT, "%,d", distance)));
-        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 0.9F);
+        level.playSound(null, player.blockPosition(), ZwSounds.DOWSING_INSTITUTE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         rod.hurtAndBreak(1, player, event.getHand());
         player.getCooldowns().addCooldown(rod, 60);
         event.setCancellationResult(InteractionResult.SUCCESS);

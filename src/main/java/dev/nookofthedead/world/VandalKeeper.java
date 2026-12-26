@@ -58,6 +58,14 @@ public final class VandalKeeper {
         }
     }
 
+    /** None dead and none put back: for a new If, whatever its number. */
+    public static void forget(net.minecraft.server.MinecraftServer server) {
+        Kept kept = server.getDataStorage().computeIfAbsent(Kept.TYPE);
+        kept.counts.clear();
+        kept.dead.clear();
+        kept.setDirty();
+    }
+
     static Kept kept(ServerLevel level) {
         return level.getServer().getDataStorage().computeIfAbsent(Kept.TYPE);
     }
@@ -147,9 +155,9 @@ public final class VandalKeeper {
     /**
      * The Vandal of {@code key}, gone without dying, put back where the first stood (its {@code [vandal]} marker in the
      * deep part placed at {@code under}): the count up one, and any of the old one's still about taken away. Not on
-     * Peaceful. Whether one was.
+     * Peaceful. Whether one was. Public for tests.
      */
-    static boolean putBack(ServerLevel level, String key, StructureTemplate deep, BlockPos under, StructurePlaceSettings settings) {
+    public static boolean putBack(ServerLevel level, String key, StructureTemplate deep, BlockPos under, StructurePlaceSettings settings) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
@@ -163,18 +171,21 @@ public final class VandalKeeper {
         if (vandal == null) {
             return false;
         }
-        Kept kept = kept(level);
         int count = count(level, key) + 1;
-        kept.counts.put(key, count);
-        kept.setDirty();
-        for (Vandal old : level.getEntities(dev.nookofthedead.registry.ZwEntities.VANDAL.get(), v -> key.equals(v.home()))) {
-            old.discard();
-        }
         vandal.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
         vandal.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.TRIGGERED, null);
         vandal.setPersistenceRequired();
         vandal.home(key, count);
-        level.addFreshEntity(vandal);
+        if (!level.addFreshEntity(vandal)) {                       // not let in (another mod's say): nothing counted, no old one taken away
+            NookOfTheDead.LOGGER.warn("The Vandal of {} gone without dying, and a new one refused at {}", key, at);
+            return false;
+        }
+        Kept kept = kept(level);
+        kept.counts.put(key, count);
+        kept.setDirty();
+        for (Vandal old : level.getEntities(dev.nookofthedead.registry.ZwEntities.VANDAL.get(), v -> v != vandal && key.equals(v.home()))) {
+            old.discard();
+        }
         NookOfTheDead.LOGGER.info("The Vandal of {} gone without dying: put back at {} (the {} since the first)", key, at, count);
         return true;
     }

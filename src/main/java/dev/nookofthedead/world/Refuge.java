@@ -542,6 +542,13 @@ public final class Refuge {
         dev.nookofthedead.NookOfTheDead.LOGGER.info("The refuge at {} sealed in bulkheads (made before them)", refuge.getCenter());
     }
 
+    /** None seen to: for a new If, whatever its number. */
+    public static void forget(net.minecraft.server.MinecraftServer server) {
+        Retrofitted done = server.getDataStorage().computeIfAbsent(Retrofitted.TYPE);
+        done.refuges.clear();
+        done.setDirty();
+    }
+
     /** The refuges already seen to (by If number and block). */
     static final class Retrofitted extends net.minecraft.world.level.saveddata.SavedData {
         static final com.mojang.serialization.Codec<Retrofitted> CODEC = com.mojang.serialization.Codec.STRING.listOf()

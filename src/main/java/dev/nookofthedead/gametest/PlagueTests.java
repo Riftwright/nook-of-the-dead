@@ -437,6 +437,25 @@ final class PlagueTests {
             helper.succeed();
         });
 
+        // a dose takes the plague's own signs off, and before there are any, nothing someone else has put on (the review, 2026-12-26)
+        test("suppressant_leaves_what_is_not_the_plagues", helper -> {
+            ServerPlayer player = player(helper, GameType.SURVIVAL);
+            player.setData(Infection.LEFT, Infection.SYMPTOMS + 200);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 600, 3));
+            Infection.suppress(player);
+            var slow = player.getEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+            check(helper, slow != null && slow.getAmplifier() == 3 && slow.getDuration() == 600, "no sign yet: a potion's slowness left as it was: " + slow);
+            check(helper, Infection.left(player) == Infection.full(), "the dose taken all the same");
+            player.setData(Infection.LEFT, Infection.LAST_MINUTE);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, 180, 0, false, false, true));
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 80, 0, false, false, true));
+            Infection.suppress(player);
+            check(helper, !player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA) && !player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)
+                    && !player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "ill: its signs off");
+            leave(helper, player);
+            helper.succeed();
+        });
+
         // a bed in the fallen world sets no respawn point: dying there takes one home (the user, 2026-10-13); an
         // operator's forced one is kept
         test("fallen_world_bed_sets_no_respawn_point", helper -> {

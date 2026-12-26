@@ -1,0 +1,771 @@
+{
+  "entity.capital_crow.ambient": {
+    "subtitle": "subtitles.nookofthedead.entity.capital_crow.ambient",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/capital_crow_ambient_1",
+        "volume": 0.89
+      },
+      {
+        "name": "nookofthedead:entity/capital_crow_ambient_2",
+        "volume": 0.89
+      },
+      {
+        "name": "nookofthedead:entity/capital_crow_ambient_3",
+        "volume": 0.89
+      }
+    ]
+  },
+  "entity.capital_crow.hurt": {
+    "subtitle": "subtitles.nookofthedead.entity.capital_crow.hurt",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/capital_crow_hurt_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/capital_crow_hurt_2",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/capital_crow_hurt_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.capital_crow.death": {
+    "subtitle": "subtitles.nookofthedead.entity.capital_crow.death",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/capital_crow_death_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/capital_crow_death_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.infected_scorpion.ambient": {
+    "subtitle": "subtitles.nookofthedead.entity.infected_scorpion.ambient",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/infected_scorpion_ambient_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/infected_scorpion_ambient_2",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/infected_scorpion_ambient_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.infected_scorpion.hurt": {
+    "subtitle": "subtitles.nookofthedead.entity.infected_scorpion.hurt",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/infected_scorpion_hurt_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/infected_scorpion_hurt_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.infected_scorpion.death": {
+    "subtitle": "subtitles.nookofthedead.entity.infected_scorpion.death",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/infected_scorpion_death_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/infected_scorpion_death_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.infected_scorpion.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/infected_scorpion_step_1",
+        "volume": 0.42
+      },
+      {
+        "name": "nookofthedead:entity/infected_scorpion_step_2",
+        "volume": 0.42
+      },
+      {
+        "name": "nookofthedead:entity/infected_scorpion_step_3",
+        "volume": 0.42
+      }
+    ]
+  },
+  "entity.mutated_husk.ambient": {
+    "subtitle": "subtitles.entity.husk.ambient",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_husk_ambient_1",
+        "volume": 0.56
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_ambient_2",
+        "volume": 0.56
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_ambient_3",
+        "volume": 0.56
+      }
+    ]
+  },
+  "entity.mutated_husk.hurt": {
+    "subtitle": "subtitles.entity.husk.hurt",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_husk_hurt_1",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_hurt_2",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_hurt_3",
+        "volume": 0.79
+      }
+    ]
+  },
+  "entity.mutated_husk.death": {
+    "subtitle": "subtitles.entity.husk.death",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_husk_death_1",
+        "volume": 0.84
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_death_2",
+        "volume": 0.84
+      }
+    ]
+  },
+  "entity.mutated_husk.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_husk_step_1",
+        "volume": 0.53
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_step_2",
+        "volume": 0.53
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_step_3",
+        "volume": 0.53
+      },
+      {
+        "name": "nookofthedead:entity/mutated_husk_step_4",
+        "volume": 0.53
+      }
+    ]
+  },
+  "entity.mutated_zombie.groan": {
+    "subtitle": "subtitles.entity.zombie.ambient",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_1",
+        "volume": 0.89,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_2",
+        "volume": 0.89,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_3",
+        "volume": 0.89,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_4",
+        "volume": 0.89,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "entity.mutated_zombie.scream": {
+    "subtitle": "subtitles.nookofthedead.entity.mutated_zombie.scream",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_zombie_scream_1",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_scream_2",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.remains.break": {
+    "subtitle": "subtitles.nookofthedead.entity.remains.break",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/remains_break_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/remains_break_2",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/remains_break_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.sentry_golem.shoot": {
+    "subtitle": "subtitles.nookofthedead.entity.sentry_golem.shoot",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/sentry_golem_shoot_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/sentry_golem_shoot_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.sewer_bloom.open": {
+    "subtitle": "subtitles.nookofthedead.entity.sewer_bloom.open",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/sewer_bloom_open_1",
+        "volume": 0.79,
+        "pitch": 0.97,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "nookofthedead:entity/sewer_bloom_open_1",
+        "volume": 0.79,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "nookofthedead:entity/sewer_bloom_open_1",
+        "volume": 0.79,
+        "pitch": 1.03,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "entity.sewer_bloom.lash": {
+    "subtitle": "subtitles.nookofthedead.entity.sewer_bloom.lash",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/sewer_bloom_lash_1",
+        "volume": 0.94
+      },
+      {
+        "name": "nookofthedead:entity/sewer_bloom_lash_2",
+        "volume": 0.94
+      }
+    ]
+  },
+  "entity.sewer_bloom.grab": {
+    "subtitle": "subtitles.nookofthedead.entity.sewer_bloom.grab",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/sewer_bloom_grab_1",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:entity/sewer_bloom_grab_2",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:entity/sewer_bloom_grab_3",
+        "volume": 0.79
+      }
+    ]
+  },
+  "entity.sewer_bloom.death": {
+    "subtitle": "subtitles.nookofthedead.entity.sewer_bloom.death",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/sewer_bloom_death_1",
+        "volume": 0.94,
+        "pitch": 1.818
+      },
+      {
+        "name": "nookofthedead:entity/sewer_bloom_death_2",
+        "volume": 0.84,
+        "pitch": 1.818
+      }
+    ]
+  },
+  "entity.vandal.roar": {
+    "subtitle": "subtitles.nookofthedead.entity.vandal.roar",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/vandal_roar_1",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:entity/vandal_roar_2",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:entity/vandal_roar_3",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.vandal.wind_up": {
+    "subtitle": "subtitles.nookofthedead.entity.vandal.wind_up",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/vandal_roar_1",
+        "volume": 0.6,
+        "pitch": 0.75,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:entity/vandal_roar_2",
+        "volume": 0.61,
+        "pitch": 0.75,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:entity/vandal_roar_3",
+        "volume": 0.6,
+        "pitch": 0.75,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.vandal.charge": {
+    "subtitle": "subtitles.nookofthedead.entity.vandal.charge",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/vandal_charge_1",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "nookofthedead:entity/vandal_charge_2",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.vandal.batter": {
+    "subtitle": "subtitles.nookofthedead.entity.vandal.batter",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/vandal_batter_1",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "nookofthedead:entity/vandal_batter_2",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.vandal.crash": {
+    "subtitle": "subtitles.nookofthedead.entity.vandal.crash",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/vandal_crash_1",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "nookofthedead:entity/vandal_crash_2",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.vandal.break_wall": {
+    "subtitle": "subtitles.nookofthedead.entity.vandal.break_wall",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/grenade_explode_1",
+        "volume": 0.88,
+        "pitch": 0.8,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "nookofthedead:entity/grenade_explode_2",
+        "volume": 0.92,
+        "pitch": 0.8,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "nookofthedead:entity/grenade_explode_3",
+        "volume": 0.94,
+        "pitch": 0.8,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "entity.grenade.throw": {
+    "subtitle": "subtitles.nookofthedead.entity.grenade.throw",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/grenade_throw_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/grenade_throw_2",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:entity/grenade_throw_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.grenade.explode": {
+    "subtitle": "subtitles.entity.generic.explode",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/grenade_explode_1",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "nookofthedead:entity/grenade_explode_2",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "nookofthedead:entity/grenade_explode_3",
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "block.if_mirror.pound": {
+    "subtitle": "subtitles.nookofthedead.block.if_mirror.pound",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/if_mirror_pound_1",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:block/if_mirror_pound_2",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:block/if_mirror_pound_3",
+        "volume": 0.79
+      }
+    ]
+  },
+  "block.if_mirror.smash": {
+    "subtitle": "subtitles.nookofthedead.block.if_mirror.smash",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/if_mirror_smash_1",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "nookofthedead:block/if_mirror_smash_2",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "block.vaccine.insert": {
+    "subtitle": "subtitles.nookofthedead.block.vaccine.insert",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/vaccine_insert_1",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:block/vaccine_insert_2",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:block/vaccine_insert_3",
+        "volume": 0.79
+      }
+    ]
+  },
+  "block.vaccine.ready": {
+    "subtitle": "subtitles.nookofthedead.block.vaccine.ready",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/vaccine_ready_1",
+        "volume": 0.79
+      },
+      {
+        "name": "nookofthedead:block/vaccine_ready_2",
+        "volume": 0.79
+      }
+    ]
+  },
+  "block.vaccine.beep": {
+    "subtitle": "subtitles.nookofthedead.block.vaccine.beep",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/vaccine_beep_1",
+        "volume": 0.5
+      }
+    ]
+  },
+  "block.vaccine.start": {
+    "subtitle": "subtitles.nookofthedead.block.vaccine.start",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/vaccine_start_1",
+        "volume": 0.79,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:block/vaccine_start_2",
+        "volume": 0.9,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "block.vaccine.stop": {
+    "subtitle": "subtitles.nookofthedead.block.vaccine.stop",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/vaccine_stop_1",
+        "volume": 0.48,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "nookofthedead:block/vaccine_stop_2",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "block.refuge_door.open": {
+    "subtitle": "subtitles.nookofthedead.block.refuge_door.open",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/refuge_door_open_1",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "nookofthedead:block/refuge_door_open_2",
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "item.scrawled_map.unfold": {
+    "subtitle": "subtitles.nookofthedead.item.scrawled_map.unfold",
+    "sounds": [
+      {
+        "name": "nookofthedead:item/scrawled_map_unfold_1",
+        "volume": 0.56
+      },
+      {
+        "name": "nookofthedead:item/scrawled_map_unfold_2",
+        "volume": 0.56
+      },
+      {
+        "name": "nookofthedead:item/scrawled_map_unfold_3",
+        "volume": 0.56
+      }
+    ]
+  },
+  "item.dowsing_rod.institute": {
+    "subtitle": "subtitles.nookofthedead.item.dowsing_rod.institute",
+    "sounds": [
+      {
+        "name": "nookofthedead:item/dowsing_rod_institute_1",
+        "volume": 0.32
+      },
+      {
+        "name": "nookofthedead:item/dowsing_rod_institute_2",
+        "volume": 0.32
+      }
+    ]
+  },
+  "film.wind": {
+    "subtitle": "subtitles.nookofthedead.film.wind",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/wind_1",
+        "volume": 0.79,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "nookofthedead:film/wind_2",
+        "volume": 0.79,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "film.gust": {
+    "subtitle": "subtitles.nookofthedead.film.gust",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/gust_1",
+        "volume": 1.0
+      },
+      {
+        "name": "nookofthedead:film/gust_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "film.dread": {
+    "subtitle": "subtitles.ambient.sound",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/dread_1",
+        "volume": 0.63
+      },
+      {
+        "name": "nookofthedead:film/dread_2",
+        "volume": 0.63
+      }
+    ]
+  },
+  "film.bell": {
+    "subtitle": "subtitles.block.bell.use",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/bell_1",
+        "volume": 0.79,
+        "attenuation_distance": 192
+      },
+      {
+        "name": "nookofthedead:film/bell_2",
+        "volume": 0.79,
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "film.ring": {
+    "subtitle": "subtitles.block.bell.resonate",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/ring_1",
+        "volume": 0.45
+      },
+      {
+        "name": "nookofthedead:film/ring_2",
+        "volume": 0.45
+      }
+    ]
+  },
+  "film.door": {
+    "subtitle": "subtitles.block.door.toggle",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/door_1",
+        "volume": 0.63,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "nookofthedead:film/door_2",
+        "volume": 0.63,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "film.glass": {
+    "subtitle": "subtitles.nookofthedead.block.if_mirror.smash",
+    "sounds": [
+      {
+        "name": "nookofthedead:block/if_mirror_smash_1",
+        "volume": 0.42,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "nookofthedead:block/if_mirror_smash_2",
+        "volume": 0.36,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "film.scream": {
+    "subtitle": "subtitles.entity.zombie_villager.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/zombie_villager/hurt1",
+        "volume": 0.5,
+        "pitch": 0.55,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/zombie_villager/hurt2",
+        "volume": 0.5,
+        "pitch": 0.55,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "film.groan": {
+    "subtitle": "subtitles.entity.zombie.ambient",
+    "sounds": [
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_1",
+        "volume": 0.64,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_2",
+        "volume": 0.63,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_3",
+        "volume": 0.64,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "nookofthedead:entity/mutated_zombie_groan_4",
+        "volume": 0.64,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "film.fire": {
+    "subtitle": "subtitles.block.fire.ambient",
+    "sounds": [
+      {
+        "name": "nookofthedead:film/fire_1",
+        "volume": 0.41,
+        "pitch": 0.97,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "nookofthedead:film/fire_1",
+        "volume": 0.41,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "nookofthedead:film/fire_1",
+        "volume": 0.41,
+        "pitch": 1.03,
+        "attenuation_distance": 64
+      }
+    ]
+  }
+}

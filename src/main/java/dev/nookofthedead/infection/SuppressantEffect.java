@@ -5,7 +5,6 @@ import org.jspecify.annotations.Nullable;
 import dev.nookofthedead.entity.Mutated;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.effect.InstantaneousMobEffect;
@@ -71,7 +70,6 @@ public class SuppressantEffect extends InstantaneousMobEffect {
             plain = zombie.convertTo(EntityTypes.ZOMBIE, ConversionParams.single(zombie, true, true), z -> {});
         }
         if (plain != null) {
-            level.playSound(null, plain.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.HOSTILE, 1.0F, 0.8F);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, plain.getX(), plain.getY() + 1.0, plain.getZ(), 12, 0.3, 0.6, 0.3, 0.0);
         }
         return plain;

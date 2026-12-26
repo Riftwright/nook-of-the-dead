@@ -2,9 +2,9 @@ package dev.nookofthedead.entity;
 
 import dev.nookofthedead.registry.ZwEntities;
 import dev.nookofthedead.registry.ZwItems;
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -103,7 +103,7 @@ public class Grenade extends ThrowableItemProjectile {
      */
     public void burst(ServerLevel level) {
         Vec3 at = this.position();
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4.0F, 0.9F + this.random.nextFloat() * 0.2F);
+        level.playSound(null, at.x, at.y, at.z, ZwSounds.GRENADE_EXPLODE.get(), SoundSource.BLOCKS, 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.3, at.z, 6, 1.2, 0.6, 1.2, 0.0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.3, at.z, 20, 1.0, 0.5, 1.0, 0.02);
         int killed = 0;

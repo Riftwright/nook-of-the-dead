@@ -121,6 +121,18 @@ final class RegressionTests {
                 throw new RuntimeException(e);
             }
         });
+
+        // every spawn egg of ours is in the series' tag for them, which the Precision Sorter sorts by (2026-12-25)
+        test("spawn_eggs_in_the_series_tag", helper -> {
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("nookworks", "spawn_eggs"));
+            for (var entry : dev.nookofthedead.registry.ZwItems.ITEMS.getEntries()) {
+                boolean egg = entry.get() instanceof net.minecraft.world.item.SpawnEggItem;
+                check(helper, egg == entry.get().builtInRegistryHolder().is(tag),
+                        entry.getId() + (egg ? " is a spawn egg out of the tag" : " is in the tag, no spawn egg"));
+            }
+            helper.succeed();
+        });
     }
 
     private RegressionTests() {}

@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "nookofthedead:capital_crow_spawn_egg",
+    "nookofthedead:infected_bat_spawn_egg",
+    "nookofthedead:infected_camel_spawn_egg",
+    "nookofthedead:infected_cat_spawn_egg",
+    "nookofthedead:infected_rat_spawn_egg",
+    "nookofthedead:infected_scorpion_spawn_egg",
+    "nookofthedead:mutated_husk_spawn_egg",
+    "nookofthedead:mutated_zombie_horse_spawn_egg",
+    "nookofthedead:mutated_zombie_spawn_egg",
+    "nookofthedead:mutated_zombie_villager_spawn_egg",
+    "nookofthedead:remains_spawn_egg",
+    "nookofthedead:sentry_golem_spawn_egg",
+    "nookofthedead:sewer_bloom_spawn_egg",
+    "nookofthedead:thin_air_zombie_spawn_egg",
+    "nookofthedead:vandal_spawn_egg",
+    "nookofthedead:zombie_cow_spawn_egg",
+    "nookofthedead:zombie_wolf_spawn_egg"
+  ]
+}

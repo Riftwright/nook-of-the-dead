@@ -1,10 +1,10 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -99,7 +99,8 @@ public class Remains extends Mob {
         if (!(source.getEntity() instanceof Player)) {
             return false;
         }
-        this.playSound(SoundEvents.SKELETON_DEATH, 0.6F, 0.7F);
+        // by the level: silent themselves, their own playSound says nothing (never heard until 1.6.0)
+        level.playSound(null, this.blockPosition(), ZwSounds.REMAINS_BREAK.get(), this.getSoundSource(), 1.0F, 1.0F);
         this.dropAllDeathLoot(level, source);
         for (EquipmentSlot slot : EquipmentSlot.values()) {               // some of what it wore, as worn as it was
             ItemStack worn = this.getItemBySlot(slot);

@@ -1,11 +1,11 @@
 package dev.nookofthedead.ending;
 
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -66,9 +66,9 @@ public class VaccineBlock extends Block {
             int keys = state.getValue(KEYS) + 1;
             server.setBlock(pos, state.setValue(KEYS, keys), Block.UPDATE_ALL);
             stack.consume(1, player);
-            server.playSound(null, pos, SoundEvents.VAULT_INSERT_ITEM, SoundSource.BLOCKS, 1.0F, 0.8F + 0.1F * keys);
+            server.playSound(null, pos, ZwSounds.VACCINE_INSERT.get(), SoundSource.BLOCKS, 1.0F, 0.8F + 0.1F * keys);
             if (keys == NEEDED) {
-                server.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.2F);
+                server.playSound(null, pos, ZwSounds.VACCINE_READY.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             player.sendOverlayMessage(Component.translatable("block.nookofthedead.vaccine.key_in", keys, NEEDED));
         }
@@ -87,7 +87,7 @@ public class VaccineBlock extends Block {
             return InteractionResult.SUCCESS;
         }
         if (state.getValue(KEYS) < NEEDED) {
-            server.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.6F, 0.5F);
+            server.playSound(null, pos, ZwSounds.VACCINE_BEEP.get(), SoundSource.BLOCKS, 0.6F, 0.6F);
             user.sendOverlayMessage(Component.translatable("block.nookofthedead.vaccine.keys", state.getValue(KEYS), NEEDED)
                     .withStyle(ChatFormatting.GRAY));
         } else if (Cure.cured(server.getServer())) {
@@ -109,7 +109,7 @@ public class VaccineBlock extends Block {
             return;
         }
         Cure.stop(level.getServer());
-        level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2.0F, 0.6F);
+        level.playSound(null, pos, ZwSounds.VACCINE_STOP.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         dev.nookofthedead.NookOfTheDead.LOGGER.info("The vaccine stopped ({} stopped the console): the If is fallen again",
                 player.getName().getString());
     }

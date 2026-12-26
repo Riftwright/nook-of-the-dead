@@ -1,9 +1,9 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -69,27 +69,27 @@ public class InfectedScorpion extends Monster implements Quiet {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SILVERFISH_AMBIENT;
+        return ZwSounds.SCORPION_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.SILVERFISH_HURT;
+        return ZwSounds.SCORPION_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SILVERFISH_DEATH;
+        return ZwSounds.SCORPION_DEATH.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SILVERFISH_STEP, 0.15F, 0.8F);
+        this.playSound(ZwSounds.SCORPION_STEP.get(), 0.15F, this.getVoicePitch());
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.6F;
+        return 0.95F + this.getRandom().nextFloat() * 0.1F;
     }
 
     @Override

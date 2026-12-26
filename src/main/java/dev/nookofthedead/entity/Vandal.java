@@ -2,6 +2,7 @@ package dev.nookofthedead.entity;
 
 import java.util.EnumSet;
 
+import dev.nookofthedead.registry.ZwSounds;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -12,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -179,7 +179,7 @@ public class Vandal extends Zombie implements Quiet {
         if (this.getTarget() != null && --this.roarIn <= 0) {
             this.roarIn = (int) Math.round((this.wounded() ? ROAR_EVERY_WOUNDED : ROAR_EVERY) * Hardness.of(level).roar());
             this.windUp = 25;
-            this.playSound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.6F);
+            this.playSound(ZwSounds.VANDAL_WIND_UP.get(), 1.0F, 1.0F);
         }
         // no way round to its prey (a wall right across): it walks straight at them, into the wall, and SmashGoal breaks it
         // (the review, 2026-10-18: with no path it only stood there)
@@ -247,7 +247,7 @@ public class Vandal extends Zombie implements Quiet {
      * notice them), and whoever stands close is shaken (slowed a moment).
      */
     void roar(ServerLevel level) {
-        this.playSound(SoundEvents.WARDEN_ROAR, 3.0F, 0.7F);
+        this.playSound(ZwSounds.VANDAL_ROAR.get(), 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.SONIC_BOOM, this.getX(), this.getEyeY(), this.getZ(), 1, 0, 0, 0, 0);
         LivingEntity prey = this.getTarget();
         for (Zombie dead : level.getEntitiesOfClass(Zombie.class, this.getBoundingBox().inflate(ROAR_REACH), z -> z instanceof Mutated)) {
@@ -502,7 +502,7 @@ public class Vandal extends Zombie implements Quiet {
         public void start() {
             this.time = 18;
             this.vandal.getNavigation().stop();
-            this.vandal.playSound(SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 2.0F, 0.5F);
+            this.vandal.playSound(ZwSounds.VANDAL_BATTER.get(), 1.0F, 1.0F);
         }
 
         @Override
@@ -520,7 +520,7 @@ public class Vandal extends Zombie implements Quiet {
                 for (BlockPos at : this.inTheWay()) {
                     level.destroyBlock(at, false, this.vandal);
                 }
-                level.playSound(null, this.vandal.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2F, 0.7F);
+                level.playSound(null, this.vandal.blockPosition(), ZwSounds.VANDAL_BREAK_WALL.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
             }
         }
 
@@ -597,7 +597,7 @@ public class Vandal extends Zombie implements Quiet {
         public void start() {
             this.phase = 50;                                             // 20 of wind-up, 30 of running
             this.vandal.getNavigation().stop();
-            this.vandal.playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
+            this.vandal.playSound(ZwSounds.VANDAL_CHARGE.get(), 1.0F, 1.0F);
             LivingEntity prey = this.vandal.getTarget();
             this.at = prey == null ? this.vandal.position() : prey.position();
         }
@@ -641,7 +641,7 @@ public class Vandal extends Zombie implements Quiet {
             }
             if (this.vandal.horizontalCollision) {                      // ran into a wall: stunned a moment
                 this.phase = 0;
-                this.vandal.playSound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 2.0F, 0.5F);
+                this.vandal.playSound(ZwSounds.VANDAL_CRASH.get(), 1.0F, 1.0F);
             }
         }
     }

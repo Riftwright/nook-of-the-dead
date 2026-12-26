@@ -2,6 +2,7 @@ package dev.nookofthedead.entity;
 
 import java.util.List;
 
+import dev.nookofthedead.registry.ZwSounds;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.particles.BlockParticleOption;
@@ -141,7 +142,11 @@ public class SewerBloom extends Monster implements Quiet {
         boolean near = target != null && target.isAlive() && this.distanceTo(target) < WAKE && this.hasLineOfSight(target);
         if (this.open() != near) {
             this.entityData.set(OPEN, near);
-            this.playSound(near ? SoundEvents.CREAKING_ACTIVATE : SoundEvents.CREAKING_DEACTIVATE, 1.2F, 0.6F);
+            if (near) {
+                this.playSound(ZwSounds.BLOOM_OPEN.get(), 1.0F, 1.0F);
+            } else {
+                this.playSound(SoundEvents.CREAKING_DEACTIVATE, 1.2F, 0.6F);
+            }
         }
         this.lashIn = Math.max(0, this.lashIn - 1);
         this.grabIn = Math.max(0, this.grabIn - 1);
@@ -180,7 +185,7 @@ public class SewerBloom extends Monster implements Quiet {
         float before = target instanceof LivingEntity living ? living.getHealth() : 0;
         boolean hit = super.doHurtTarget(level, target);
         if (hit) {
-            this.playSound(SoundEvents.CREAKING_ATTACK, 1.0F, 0.7F);
+            this.playSound(ZwSounds.BLOOM_LASH.get(), 1.0F, 1.0F);
         }
         Mind.bit(hit, target, before);
         return hit;
@@ -205,7 +210,7 @@ public class SewerBloom extends Monster implements Quiet {
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
         }
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1), this);
-        level.playSound(null, target.blockPosition(), SoundEvents.CREAKING_TWITCH, SoundSource.HOSTILE, 1.0F, 0.6F);
+        level.playSound(null, target.blockPosition(), ZwSounds.BLOOM_GRAB.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
     }
 
     /**
@@ -300,12 +305,12 @@ public class SewerBloom extends Monster implements Quiet {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CREAKING_DEATH;
+        return ZwSounds.BLOOM_DEATH.get();
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.55F;
+        return 0.55F;                       // the game's creaking, low; the death's own sound is set against it (sounds.json)
     }
 
     @Override

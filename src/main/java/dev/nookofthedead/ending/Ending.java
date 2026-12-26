@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.nookofthedead.NookOfTheDead;
+import dev.nookofthedead.registry.ZwSounds;
 import dev.nookofthedead.world.Ascent;
 import dev.nookofthedead.world.SkyBase;
 import dev.nookofthedead.world.Tower;
@@ -11,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -114,7 +114,7 @@ public final class Ending {
         Cure.cure(level.getServer());
         cured(level);
         burnAll(level);
-        level.playSound(null, vaccine, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0F, 0.6F);
+        level.playSound(null, vaccine, ZwSounds.VACCINE_START.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.CLOUD, vaccine.getX() + 0.5, vaccine.getY() + 1.5, vaccine.getZ() + 0.5, 80, 2.0, 1.5, 2.0, 0.04);
         NookOfTheDead.LOGGER.info("The vaccine goes out again ({} started the console)", by.getName().getString());
     }
@@ -221,8 +221,8 @@ public final class Ending {
         done = level.getGameTime();
         if (t == BURST) {
             Vec3 v = session.anchors.get(0);
-            level.playSound(null, BlockPos.containing(v), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 3.0F, 0.6F);
-            level.playSound(null, BlockPos.containing(v), SoundEvents.ELYTRA_FLYING, SoundSource.BLOCKS, 2.0F, 0.5F);
+            level.playSound(null, BlockPos.containing(v), ZwSounds.VACCINE_START.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, BlockPos.containing(v), ZwSounds.FILM_WIND.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
             level.sendParticles(ParticleTypes.CLOUD, v.x, v.y + 1.5, v.z, 200, 3.0, 2.0, 3.0, 0.05);
         }
         if (t >= BURST + 20 && t <= BURST + 68 && (t - BURST - 20) % 12 == 0) {

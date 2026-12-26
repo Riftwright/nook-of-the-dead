@@ -174,6 +174,66 @@ final class EndingTests {
             helper.succeed();
         });
 
+        // what the level will not take (another mod's say) is still owed: of the lost keys set down, only those that are there are struck off,
+        // and one a mob may not let fall is counted lost (the review, 2026-12-26). Alone: the count is the If's
+        test("if_a_launch_key_refused_is_still_owed", helper -> {
+            var level = helper.getLevel();
+            var server = level.getServer();
+            var there = new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+            int[] room = {1};
+            java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> one = event -> {
+                if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(ZwItems.LAUNCH_KEY.get())) {
+                    if (room[0]-- > 0) {
+                        there.add(item);
+                    } else {
+                        event.setCanceled(true);
+                    }
+                }
+            };
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+                    net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, one);
+            try {
+                int most = new ItemStack(ZwItems.LAUNCH_KEY.get()).getMaxStackSize();
+                int down = dev.nookofthedead.ending.LostKeys.setDown(level, helper.absolutePos(new BlockPos(3, 1, 3)), most + 5);
+                check(helper, down == most && there.size() == 1 && there.get(0).getItem().getCount() == most, "one stack down, five still owed: " + down);
+                int before = dev.nookofthedead.ending.LostKeys.waiting(server);
+                var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+                zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(ZwItems.LAUNCH_KEY.get()));
+                helper.runAfterDelay(5, () -> {
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(one);
+                    check(helper, zombie.getMainHandItem().isEmpty(), "not kept in its hand");
+                    check(helper, dev.nookofthedead.ending.LostKeys.waiting(server) == before + 1, "counted lost: "
+                            + (dev.nookofthedead.ending.LostKeys.waiting(server) - before));
+                    dev.nookofthedead.ending.LostKeys.forget(server);
+                    there.get(0).setItem(ItemStack.EMPTY);
+                    zombie.discard();
+                    helper.succeed();
+                });
+            } catch (RuntimeException e) {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(one);
+                throw e;
+            }
+        });
+
+        // the film's own night vision goes with it, a potion's come over it meanwhile stays (the review, 2026-12-26)
+        test("a_film_takes_only_its_own_night_vision", helper -> {
+            var sight = net.minecraft.world.effect.MobEffects.NIGHT_VISION;
+            var player = ZwGameTests.player(helper, net.minecraft.world.level.GameType.SURVIVAL);
+            player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 3))));
+            for (boolean potion : new boolean[] {false, true}) {
+                Film.start(player, Film.Kind.OPENING, java.util.List.of(player.position(), new Vec3(0, 0, 0)));
+                Film.nightVision(player, true);
+                check(helper, player.hasEffect(sight), "the film's");
+                if (potion) {
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(sight, 20 * 60 * 8));
+                }
+                Film.end(player);
+                check(helper, player.hasEffect(sight) == potion, potion ? "a potion's stays" : "the film's own goes");
+            }
+            ZwGameTests.leave(helper, player);
+            helper.succeed();
+        });
+
         // a death over there ends the infection; one at home leaves it as it stood
         test("only_a_death_there_ends_it", helper -> {
             var home = java.util.Optional.of(net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD, BlockPos.ZERO));

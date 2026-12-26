@@ -15,8 +15,11 @@
   "client": [
     "client.CameraMixin",
     "client.DaemonViewMixin",
+    "client.HudMixin",
     "client.SkyColourMixin",
     "client.CreateWorldScreenMixin",
-    "client.LevelSummaryMixin"
+    "client.LevelSummaryMixin",
+    "client.ToastInstanceAccessor",
+    "client.ToastManagerMixin"
   ]
 }

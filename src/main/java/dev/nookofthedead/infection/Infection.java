@@ -6,13 +6,13 @@ import com.mojang.serialization.Codec;
 
 import dev.nookofthedead.NookOfTheDead;
 import dev.nookofthedead.ZwAdvancements;
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -37,7 +37,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * does not add up, so a pocketful buys no more than one. Dying of anything ends it (the next step in starts it again).
  * <p>
  * Nothing is said of it in the chat or shown as a clock (the user, 2026-10-13: "感染タイマーとか…チャット欄や左上に出て
- * くる必要はないよ。説明的すぎる"): a zombie's groan as it takes hold, then the body's own signs - the head swimming in
+ * くる必要はないよ。説明的すぎる"), nor heard as it takes hold (2026-12-26: "音無くていい"): only the body's own signs - the head swimming in
  * the last five minutes, legs heavy and the light going in the last one.
  */
 @EventBusSubscriber(modid = NookOfTheDead.MODID)
@@ -87,7 +87,6 @@ public final class Infection {
             return;
         }
         player.setData(LEFT, full());
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.PLAYERS, 0.8F, 0.8F);
         dev.nookofthedead.Quests.firstIn(player);
         ZwAdvancements.award(player, "root");
     }
@@ -113,10 +112,11 @@ public final class Infection {
         // never less than is left already: a plain one after a long one, or a splash of it caught while throwing it at them, cut
         // the long one short (the night review, 2026-12-14)
         player.setData(LEFT, Math.max(left(player), ticks));
-        player.removeEffect(MobEffects.NAUSEA);
-        player.removeEffect(MobEffects.DARKNESS);
-        player.removeEffect(MobEffects.SLOWNESS);
         if (ill) {
+            // its own signs only: before them, slowness or the like is someone else's doing (the review, 2026-12-26)
+            player.removeEffect(MobEffects.NAUSEA);
+            player.removeEffect(MobEffects.DARKNESS);
+            player.removeEffect(MobEffects.SLOWNESS);
             player.sendOverlayMessage(Component.translatable("message.nookofthedead.suppressed").withStyle(ChatFormatting.GREEN));
         }
     }
@@ -208,7 +208,7 @@ public final class Infection {
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0, false, false, true));
             if (passed(was, left, 20 * 10)) {
                 player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 20 * 4, 0, false, false, true));
-                player.level().playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.PLAYERS, 0.4F, 0.6F);
+                player.level().playSound(null, player.blockPosition(), ZwSounds.ZOMBIE_GROAN.get(), SoundSource.PLAYERS, 0.4F, 0.75F);
             }
         }
     }

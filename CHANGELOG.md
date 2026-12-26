@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.6.0 for Minecraft 26.4 and 26.4.1 - 2026-12
+
+Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4.0.16-beta or later. The same file runs on Minecraft 26.4.1
+(tested on NeoForge 26.4.1.5-beta). The same in play as 1.6.0 for Minecraft 26.3, which comes out beside it.
+
+- Sounds of its own, where it borrowed the game's, slowed down or raised: the Carrion Crow, the Infected Scorpion, the
+  Mutated Husk, the Sewer Bloom, the Sentry Golem and the Vandal, the groan and the scream of the dead, the grenade, an If
+  Mirror pounded on and smashed, the vaccine's console, the refuge's door, the Scrawled Map, the dowsing rod's answer and
+  the two films. They were made with an AI sound model and picked by ear, one by one; each has its subtitle.
+- Remains struck apart are heard; they never were.
+- Catching the infection makes no sound any more, nor does a suppressant that turns a mutated one back.
+- The game's own notices (advancements, recipes, "Saving world") wait until a film is over.
+- When an operator resets the If, everything this mod kept of the old one goes with it: whether it was cured, its lost
+  launch keys, its Vandals and refuges, where a world started in the zombie world begins. Nobody is brought into the If
+  while a reset waits, and whoever is shut in it is sent home.
+- In a world started in the zombie world: where the roof you start on has been broken, built over or set on fire, you are
+  set down beside it, under the sky. The mirror home, once the vaccine is out, is tried again each minute until there is
+  room for it. The line that the dead have grown stronger is said neither after the thirtieth day, when they no longer
+  do, nor on Peaceful.
+- A launch key or a Vandal that could not be set down in the world is no longer counted as if it had been.
+- A suppressant takes away nausea, slowness and darkness only where the infection brought them, and a film no Night Vision
+  but its own.
+- Nookworks' Precision Sorter sorts this mod's spawn eggs with the others.
+
 ## 1.5.2 for Minecraft 26.4 and 26.4.1 - 2026-12
 
 Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4.0.16-beta or later. The same file runs on Minecraft 26.4.1

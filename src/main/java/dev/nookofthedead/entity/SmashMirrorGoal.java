@@ -3,6 +3,7 @@ package dev.nookofthedead.entity;
 import java.util.EnumSet;
 import java.util.function.Function;
 
+import dev.nookofthedead.registry.ZwSounds;
 import org.jspecify.annotations.Nullable;
 
 import dev.nookworks.ifworld.IfMirrors;
@@ -14,7 +15,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -200,7 +200,7 @@ public class SmashMirrorGoal extends Goal {
         this.mob.getNavigation().stop();
         ServerLevel level = (ServerLevel) this.mob.level();
         if (this.mob.getRandom().nextInt(10) == 0) {
-            level.playSound(null, at, SoundEvents.GLASS.hitSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 0.8F + this.mob.getRandom().nextFloat() * 0.3F);
+            level.playSound(null, at, ZwSounds.MIRROR_POUND.get(), SoundSource.BLOCKS, 1.0F, 0.9F + this.mob.getRandom().nextFloat() * 0.2F);
             if (!this.mob.isSwinging()) {
                 this.mob.swingForAttack(this.mob.getUsedItemHand());
             }
@@ -226,7 +226,7 @@ public class SmashMirrorGoal extends Goal {
         BlockState state = level.getBlockState(at);
         level.destroyBlock(at, false, by);
         level.destroyBlockProgress(by != null ? by.getId() : 0, at, -1);
-        level.playSound(null, at, SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 2.0F, 0.6F);
+        level.playSound(null, at, ZwSounds.MIRROR_SMASH.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         if (state.is(ModTravel.IF_MIRROR.get())) {
             // the way home (the one mirror over there): everyone over there has lost it (the quest book's, 2026-11-29)
             boolean home = at.equals(dev.nookworks.ifworld.IfWorld.get(level.getServer()).ifMirror())
@@ -237,8 +237,8 @@ public class SmashMirrorGoal extends Goal {
                     player.setData(dev.nookofthedead.Quests.MIRROR_LOST, true);
                 }
                 if (player.blockPosition().distSqr(at) > 32 * 32) {   // nearer, the smash itself is heard
-                    player.connection.send(new ClientboundSoundPacket(SoundEvents.GLASS.breakSound().orElseThrow(),
-                            SoundSource.AMBIENT, player.getX(), player.getY() + 8, player.getZ(), 0.35F, 0.5F, level.getRandom().nextLong()));
+                    player.connection.send(new ClientboundSoundPacket(ZwSounds.MIRROR_SMASH,
+                            SoundSource.AMBIENT, player.getX(), player.getY() + 8, player.getZ(), 0.35F, 0.85F, level.getRandom().nextLong()));
                 }
             }
         }

@@ -155,6 +155,8 @@ public class LaunchKeyItem extends Item {
         mob.setItemSlot(event.getSlot(), ItemStack.EMPTY);
         ItemEntity dropped = new ItemEntity(level, mob.getX(), mob.getY() + 0.5, mob.getZ(), key);
         dropped.setPickUpDelay(40);
-        level.addFreshEntity(dropped);
+        if (!level.addFreshEntity(dropped)) {                      // not let fall (another mod's say): lost, to turn up again
+            dev.nookofthedead.ending.LostKeys.lost(level.getServer(), key.getCount());
+        }
     }
 }

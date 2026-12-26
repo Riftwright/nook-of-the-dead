@@ -1,7 +1,7 @@
 package dev.nookofthedead.entity;
 
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
@@ -116,7 +116,7 @@ public class SentryGolem extends IronGolem implements RangedAttackMob, Quiet {
         double flat = Math.sqrt(dx * dx + dz * dz);
         bolt.shoot(dx, dy + flat * 0.12, dz, 2.2F, 6 - level.getDifficulty().getId());
         level.addFreshEntity(bolt);
-        level.playSound(null, this.blockPosition(), SoundEvents.DISPENSER_LAUNCH, SoundSource.HOSTILE, 1.0F, 0.7F);
+        level.playSound(null, this.blockPosition(), ZwSounds.SENTRY_SHOOT.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
     }
 
     @Override

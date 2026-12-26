@@ -93,7 +93,7 @@ final class StrandedTests {
             MinecraftServer server = helper.getLevel().getServer();
             ServerLevel ifLevel = open(server);
             ifLevel.getChunk(0, 0);
-            BlockPos at = new BlockPos(8, ifLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 8, 8) + 1, 8);
+            BlockPos at = new BlockPos(8, ifLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 8, 8), 8);
             ServerPlayer player = player(helper, GameType.SURVIVAL);
             try {
                 IfGates.passing(() -> player.teleportTo(ifLevel, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.<Relative>of(), 0, 0, true));
@@ -132,6 +132,36 @@ final class StrandedTests {
                 dev.nookworks.ifworld.IfMirrors.removed(ifLevel, mirror);
                 ifLevel.setBlockAndUpdate(mirror.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                 ifLevel.setBlockAndUpdate(mirror, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+            helper.succeed();
+        });
+
+        // the vaccine out, the mode itself sets the way home down, once: a mirror taken away since is not set down again
+        test("if_stranded_way_home_seen_to_once", 400, helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            ServerLevel ifLevel = open(server);
+            ifLevel.getChunk(72 >> 4, 72 >> 4);
+            BlockPos start = new BlockPos(72, ifLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 72, 72) + 1, 72);
+            check(helper, dev.nookworks.ifworld.IfMirrors.standing(ifLevel) == null, "none stands before");
+            ServerPlayer player = player(helper, GameType.CREATIVE);
+            try {
+                Stranded.trying(Stranded.Kit.NONE, Stranded.Pace.NONE, start, ifLevel.getDefaultClockTime());
+                second(player);
+                check(helper, dev.nookworks.ifworld.IfMirrors.standing(ifLevel) == null, "none while it is shut");
+                dev.nookofthedead.ending.Cure.cure(server);
+                second(player);
+                BlockPos mirror = dev.nookworks.ifworld.IfMirrors.standing(ifLevel);
+                check(helper, mirror != null && Math.abs(mirror.getX() - start.getX()) + Math.abs(mirror.getZ() - start.getZ()) <= 16,
+                        "set down by the start " + start + ": " + mirror);
+                dev.nookworks.ifworld.IfMirrors.removed(ifLevel, mirror);
+                ifLevel.setBlockAndUpdate(mirror.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                ifLevel.setBlockAndUpdate(mirror, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                second(player);
+                check(helper, dev.nookworks.ifworld.IfMirrors.standing(ifLevel) == null, "taken away, and not set down again");
+            } finally {
+                dev.nookofthedead.ending.Cure.forget(server);
+                Stranded.doneTrying(server);
+                leave(helper, player);
             }
             helper.succeed();
         });
@@ -193,6 +223,148 @@ final class StrandedTests {
             check(helper, wrong.isEmpty(), wrong.size() + " of " + ways.size() + " ways wrong: " + wrong);
             helper.succeed();
         });
+
+        // told as the dead grow, and no more once they have stopped growing (the review, 2026-12-26: each fifth day for good)
+        test("stranded_told_only_while_they_grow", helper -> {
+            check(helper, Stranded.stage(2.9) == 0 && Stranded.stage(3) == 1 && Stranded.stage(6) == 2 && Stranded.stage(10) == 3, "the first three");
+            check(helper, Stranded.stage(29.9) == 6 && Stranded.stage(30) == 7, "to the thirtieth: " + Stranded.stage(29.9) + ", " + Stranded.stage(30));
+            check(helper, Stranded.stage(35) == 7 && Stranded.stage(400) == 7, "none after: " + Stranded.stage(35) + ", " + Stranded.stage(400));
+            helper.succeed();
+        });
+
+        // the start's roof broken, built over, on fire or under water since: one is set down beside it, where one can stand
+        // (the review, 2026-12-26: always at the start itself, to fall or choke there death after death)
+        test("stranded_start_broken_up_sets_one_down_beside_it", helper -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos cell = new BlockPos(3, 1, 3);
+            BlockPos start = helper.absolutePos(cell);
+            check(helper, Stranded.footing(level, start).equals(start), "whole: the start itself");
+            helper.setBlock(cell.below(), net.minecraft.world.level.block.Blocks.AIR);
+            beside(helper, start, "its floor gone");
+            helper.setBlock(cell.east(), net.minecraft.world.level.block.Blocks.BARREL);
+            check(helper, Stranded.footing(level, start).getY() == start.getY(), "on the roof itself, not on the barrel by the hole: "
+                    + Stranded.footing(level, start).subtract(start).toShortString());
+            helper.setBlock(cell.east(), net.minecraft.world.level.block.Blocks.AIR);
+            helper.setBlock(cell.below(), net.minecraft.world.level.block.Blocks.MAGMA_BLOCK);
+            beside(helper, start, "its floor burning");
+            helper.setBlock(cell.below(), net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(cell.above(), net.minecraft.world.level.block.Blocks.STONE);
+            beside(helper, start, "walled in at the head");
+            helper.setBlock(cell.above(), net.minecraft.world.level.block.Blocks.AIR);
+            helper.setBlock(cell, net.minecraft.world.level.block.Blocks.FIRE);
+            beside(helper, start, "on fire");
+            helper.setBlock(cell, net.minecraft.world.level.block.Blocks.AIR);
+            check(helper, Stranded.footing(level, start).equals(start), "mended: the start again");
+            for (int x = 0; x < 7; x++) {
+                for (int z = 0; z < 7; z++) {
+                    helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.AIR);
+                }
+            }
+            beside(helper, start, "the whole roof gone");
+            helper.succeed();
+        });
+
+        // an operator's reset waiting for the next start: nobody is brought into the If, by a login or a death, and whoever is in it may
+        // go (the review, 2026-12-26: they were held in it, and those out of it brought back). Asked and undone within the step
+        test("if_stranded_nobody_let_in_while_a_reset_waits", 200, helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            ServerLevel ifLevel = open(server);
+            ifLevel.getChunk(0, 0);
+            BlockPos at = new BlockPos(8, ifLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 8, 8) + 1, 8);
+            ServerPlayer out = player(helper, GameType.SURVIVAL);
+            ServerPlayer in = player(helper, GameType.SURVIVAL);
+            try {
+                IfGates.passing(() -> in.teleportTo(ifLevel, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.<Relative>of(), 0, 0, true));
+                Stranded.trying(Stranded.Kit.CHEST, Stranded.Pace.NORMAL, at, ifLevel.getDefaultClockTime());
+                IfWorld.get(server).requestReset();
+                check(helper, Stranded.locked(server), "shut all the same");
+                check(helper, !leaving(in), "whoever is in it may go");
+                check(helper, Stranded.respawn(in) == null, "a death does not take one to the start");
+                Stranded.bring(out);
+                check(helper, out.level() == helper.getLevel(), "nobody brought in");
+                check(helper, !out.getData(Stranded.BROUGHT) && out.getInventory().isEmpty(), "nor taken for one who was, nor given their things");
+                second(out);
+                check(helper, out.level() == helper.getLevel(), "nor a second later");
+                second(in);
+                check(helper, !in.level().dimension().equals(IfWorld.KEY), "whoever was in it sent home, a second later");
+                IfWorld.get(server).forgetReset();
+                Stranded.bring(out);
+                check(helper, out.level() == ifLevel && out.getData(Stranded.BROUGHT) && !out.getInventory().isEmpty(), "no reset: brought in, with their things");
+            } finally {
+                IfWorld.get(server).forgetReset();
+                Stranded.doneTrying(server);
+                leave(helper, out);
+                leave(helper, in);
+            }
+            helper.succeed();
+        });
+
+        // the trip in refused (another mod's say): not taken for brought in, and given nothing, till one gets there
+        test("if_stranded_nothing_given_till_one_is_there", 200, helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            ServerLevel ifLevel = open(server);
+            ifLevel.getChunk(0, 0);
+            BlockPos at = new BlockPos(8, ifLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 8, 8) + 1, 8);
+            ServerPlayer player = player(helper, GameType.SURVIVAL);
+            java.util.function.Consumer<EntityTravelToDimensionEvent> no = event -> event.setCanceled(event.isCanceled() || event.getEntity() == player);
+            NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false, EntityTravelToDimensionEvent.class, no);
+            try {
+                Stranded.trying(Stranded.Kit.CHEST, Stranded.Pace.NORMAL, at, ifLevel.getDefaultClockTime());
+                Stranded.bring(player);
+                check(helper, player.level() == helper.getLevel(), "the trip refused");
+                check(helper, !player.getData(Stranded.BROUGHT) && player.getInventory().isEmpty(), "nothing given where they are");
+                NeoForge.EVENT_BUS.unregister(no);
+                Stranded.bring(player);
+                int breads = player.getInventory().countItem(Items.BREAD);
+                check(helper, player.level() == ifLevel && player.getData(Stranded.BROUGHT) && breads == 8, "then there, with their things: " + breads);
+                Stranded.bring(player);
+                check(helper, player.getInventory().countItem(Items.BREAD) == 8, "once: " + player.getInventory().countItem(Items.BREAD));
+            } finally {
+                NeoForge.EVENT_BUS.unregister(no);
+                Stranded.doneTrying(server);
+                leave(helper, player);
+            }
+            helper.succeed();
+        });
+
+        // a new If, whatever its number: what was kept of the old one is forgotten, the mode's start with it (the review, 2026-12-26)
+        test("if_reset_forgets_the_old_if", 200, helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            ServerLevel ifLevel = open(server);
+            check(helper, !dev.nookofthedead.IfAge.look(server), "the same If: nothing to forget");
+            Stranded stranded = Stranded.trying(Stranded.Kit.CHEST, Stranded.Pace.NORMAL, new BlockPos(8, 90, 8), ifLevel.getDefaultClockTime());
+            try {
+                dev.nookofthedead.ending.Cure.cure(server);
+                dev.nookofthedead.ending.LostKeys.lost(server, 2);
+                check(helper, !dev.nookofthedead.IfAge.look(server) && dev.nookofthedead.ending.Cure.released(server)
+                        && dev.nookofthedead.ending.LostKeys.waiting(server) >= 2 && stranded.start() != null, "all kept while it is the same");
+                dev.nookofthedead.IfAge.note(server, IfWorld.get(server).generation() - 1);
+                check(helper, dev.nookofthedead.IfAge.look(server), "another If");
+                check(helper, !dev.nookofthedead.ending.Cure.released(server), "not cured, though its number is the same");
+                check(helper, dev.nookofthedead.ending.LostKeys.waiting(server) == 0, "no key lost in it: " + dev.nookofthedead.ending.LostKeys.waiting(server));
+                check(helper, stranded.start() == null && Stranded.locked(server), "no start in it yet, and shut");
+                check(helper, !dev.nookofthedead.IfAge.look(server), "once");
+            } finally {
+                dev.nookofthedead.ending.Cure.forget(server);
+                Stranded.doneTrying(server);
+            }
+            helper.succeed();
+        });
+    }
+
+    /** One brought to {@code start} is set down somewhere else that one can stand. */
+    private static void beside(net.minecraft.gametest.framework.GameTestHelper helper, BlockPos start, String why) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = Stranded.footing(level, start);
+        check(helper, !at.equals(start), why + ": not the start itself");
+        check(helper, Rooftops.free(level, at) && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP),
+                why + ": where one can stand, not at " + at.subtract(start).toShortString() + " from it, on " + level.getBlockState(at.below()));
+    }
+
+    /** The mode's once a second for {@code player}: a mock player has no ticks of its own. */
+    private static void second(ServerPlayer player) {
+        player.tickCount = 20;
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
     }
 
     /** Whether a trip home from the If, by the mirror (which Nookworks lets cross), would be refused. */

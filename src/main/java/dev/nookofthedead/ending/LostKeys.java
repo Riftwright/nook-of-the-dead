@@ -64,6 +64,13 @@ public final class LostKeys extends SavedData {
         NookOfTheDead.LOGGER.info("{} launch key(s) lost; they will be found again before the vaccine's console", count);
     }
 
+    /** None lost: for a new If, whatever its number. */
+    public static void forget(MinecraftServer server) {
+        LostKeys keys = get(server);
+        keys.lost = 0;
+        keys.setDirty();
+    }
+
     /** How many are waiting to be set down again. */
     public static int waiting(MinecraftServer server) {
         return get(server).lost;
@@ -85,15 +92,31 @@ public final class LostKeys extends SavedData {
             return;
         }
         BlockPos at = v.south();                                  // before the console, where one stands to use it
-        int max = new ItemStack(ZwItems.LAUNCH_KEY.get()).getMaxStackSize();
-        for (int left = keys.lost; left > 0; left -= max) {      // no stack past what one can hold
-            ItemEntity key = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
-                    new ItemStack(ZwItems.LAUNCH_KEY.get(), Math.min(left, max)), 0, 0, 0);
-            key.setPickUpDelay(10);
-            level.addFreshEntity(key);
+        int down = setDown(level, at, keys.lost);
+        if (down > 0) {
+            NookOfTheDead.LOGGER.info("{} lost launch key(s) set down again before the console at {}", down, at);
+            keys.lost -= down;
+            keys.setDirty();
         }
-        NookOfTheDead.LOGGER.info("{} lost launch key(s) set down again before the console at {}", keys.lost, at);
-        keys.lost = 0;
-        keys.setDirty();
+    }
+
+    /**
+     * {@code count} keys set down at {@code at}. How many were: a stack the level would not take (another mod's say) is still owed, and
+     * waits with whatever was to follow it (the review, 2026-12-26: they were struck off all the same). Public for tests.
+     */
+    public static int setDown(ServerLevel level, BlockPos at, int count) {
+        int max = new ItemStack(ZwItems.LAUNCH_KEY.get()).getMaxStackSize();
+        int down = 0;
+        while (down < count) {                                    // no stack past what one can hold
+            int some = Math.min(count - down, max);
+            ItemEntity key = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
+                    new ItemStack(ZwItems.LAUNCH_KEY.get(), some), 0, 0, 0);
+            key.setPickUpDelay(10);
+            if (!level.addFreshEntity(key)) {
+                break;
+            }
+            down += some;
+        }
+        return down;
     }
 }

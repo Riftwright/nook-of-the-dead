@@ -1,10 +1,10 @@
 package dev.nookofthedead.item;
 
 import dev.nookofthedead.entity.Grenade;
+import dev.nookofthedead.registry.ZwSounds;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -31,8 +31,8 @@ public class GrenadeItem extends Item implements ProjectileItem {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 0.6F,
-                0.7F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ZwSounds.GRENADE_THROW.get(), SoundSource.PLAYERS, 1.0F,
+                0.9F + level.getRandom().nextFloat() * 0.2F);
         if (level instanceof ServerLevel server) {
             Projectile.spawnProjectileFromRotation(Grenade::new, server, stack, player, -10.0F, 0.9F, 1.0F);
         }

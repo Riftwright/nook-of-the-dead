@@ -17,6 +17,7 @@ import dev.nookworks.ifworld.IfGates;
 import dev.nookworks.ifworld.IfLevel;
 import dev.nookworks.ifworld.IfMirrorBlock;
 import dev.nookworks.ifworld.IfMirrors;
+import dev.nookworks.ifworld.IfTravel;
 import dev.nookworks.ifworld.IfWorld;
 import dev.nookworks.travel.DaemonTravel;
 import dev.nookworks.registry.ModTravel;
@@ -34,6 +35,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -125,7 +127,8 @@ public final class Stranded extends SavedData {
             Codec.LONG.optionalFieldOf("start_time", 0L).forGetter(s -> s.startTime),
             Codec.BOOL.optionalFieldOf("chest_set", false).forGetter(s -> s.chestSet),
             Codec.BOOL.optionalFieldOf("opened", false).forGetter(s -> s.opened),
-            Codec.INT.optionalFieldOf("stage", 0).forGetter(s -> s.stage)).apply(i, Stranded::new));
+            Codec.INT.optionalFieldOf("stage", 0).forGetter(s -> s.stage),
+            Codec.BOOL.optionalFieldOf("way_home").forGetter(s -> Optional.of(s.wayHome))).apply(i, Stranded::new));
     public static final SavedDataType<Stranded> TYPE = new SavedDataType<>(NookOfTheDead.id("stranded"), () -> new Stranded(Kit.CHEST, Pace.NORMAL),
             CODEC);
     /** The file it is kept in, under the world's folder: the world list reads the mode from its being there. */
@@ -150,14 +153,20 @@ public final class Stranded extends SavedData {
     private boolean chestSet;
     /** Whether the way home has been told to be open. */
     private boolean opened;
-    /** Of the stages the dead have grown to, the last told ({@link #STAGES}). */
+    /** Of the stages the dead have grown to, the last told ({@link #stage(double)}). */
     private int stage;
+    /** Whether the way home has been seen to ({@link #wayHome}): once, so a mirror broken since stays broken. */
+    private boolean wayHome;
+    /** When it is tried again (the If's game time), where it could not be set down; and whether that has been logged. */
+    private long wayHomeAgain;
+    private boolean wayHomeTold;
 
     private Stranded(Kit kit, Pace pace) {
-        this(kit, pace, Optional.empty(), 0L, false, false, 0);
+        this(kit, pace, Optional.empty(), 0L, false, false, 0, Optional.of(false));
     }
 
-    private Stranded(Kit kit, Pace pace, Optional<BlockPos> start, long startTime, boolean chestSet, boolean opened, int stage) {
+    private Stranded(Kit kit, Pace pace, Optional<BlockPos> start, long startTime, boolean chestSet, boolean opened, int stage,
+            Optional<Boolean> wayHome) {
         this.kit = kit;
         this.pace = pace;
         this.start = start.orElse(null);
@@ -165,6 +174,24 @@ public final class Stranded extends SavedData {
         this.chestSet = chestSet;
         this.opened = opened;
         this.stage = stage;
+        this.wayHome = wayHome.orElse(opened);             // a world from before this was kept: seen to as it was opened
+    }
+
+    /**
+     * Another If laid where the first was (an operator's reset, {@link IfAge}): all that was of the old ground goes, and the mode
+     * begins in the new one as in a new world, its camp found, its chest set, its days counted afresh. What each player has
+     * been given in hand is not given again ({@link #BROUGHT}).
+     */
+    public void anew() {
+        this.start = null;
+        this.startTime = 0L;
+        this.chestSet = false;
+        this.opened = false;
+        this.stage = 0;
+        this.wayHome = false;
+        this.wayHomeAgain = 0L;
+        this.wayHomeTold = false;
+        this.setDirty();
     }
 
     public Kit kit() {
@@ -215,7 +242,7 @@ public final class Stranded extends SavedData {
      * step, so that no other test sees it.
      */
     public static Stranded trying(Kit kit, Pace pace, BlockPos start, long startTime) {
-        Stranded data = new Stranded(kit, pace, Optional.of(start), startTime, true, false, 0);
+        Stranded data = new Stranded(kit, pace, Optional.of(start), startTime, true, false, 0, Optional.of(false));
         trying = data;
         current = data;
         return data;
@@ -297,16 +324,36 @@ public final class Stranded extends SavedData {
 
     /**
      * The way home, set down on the roof everyone started on once the vaccine is out (the user, 2026-11-30: "スタート時に
-     * 鏡持ってるのは変でしょ。外して"): none stands before, nor is carried in. Not if the If has a mirror of its own standing.
+     * 鏡持ってるのは変でしょ。外して"): none stands before, nor is carried in. Not if the If has a mirror of its own standing, nor
+     * where nobody has started. False if it should stand and there was no place for it.
      */
-    public static void wayHome(ServerLevel level, @Nullable BlockPos start) {
+    public static boolean wayHome(ServerLevel level, @Nullable BlockPos start) {
         if (start == null || IfMirrors.standing(level) != null) {
-            return;
+            return true;
         }
         level.getChunk(start);
         BlockPos mirror = DaemonTravel.setDown(level, start, true, Stranded::mirror);
-        if (mirror != null) {
-            IfMirrors.placed(level, mirror);
+        if (mirror == null) {
+            return false;
+        }
+        IfMirrors.placed(level, mirror);
+        return true;
+    }
+
+    /** Sees to the {@link #wayHome way home}, once; where there is no place for it now, again a minute later. */
+    private void seeToWayHome(@Nullable ServerLevel level) {
+        if (this.wayHome || level == null || level.getGameTime() < this.wayHomeAgain) {
+            return;
+        }
+        if (wayHome(level, this.start)) {
+            this.wayHome = true;
+            this.setDirty();
+        } else {
+            this.wayHomeAgain = level.getGameTime() + 1200;
+            if (!this.wayHomeTold) {
+                this.wayHomeTold = true;
+                NookOfTheDead.LOGGER.warn("No place for the mirror home in the If by the start at {}: tried again each minute", this.start);
+            }
         }
     }
 
@@ -364,8 +411,11 @@ public final class Stranded extends SavedData {
     public static void bring(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
         Stranded data = of(server);
+        if (data == null || IfWorld.get(server).resetPending()) {
+            return;                                        // the If goes at the next start: nobody is brought in to be left there
+        }
         ServerLevel level = theIf(server);
-        if (data == null || level == null) {
+        if (level == null) {
             return;
         }
         boolean chestWasSet = data.chestSet;
@@ -374,6 +424,9 @@ public final class Stranded extends SavedData {
             return;
         }
         toStart(player, level, start);
+        if (player.level() != level) {
+            return;                                        // the trip refused (another mod's say): tried again, nothing given yet
+        }
         if (!player.getData(BROUGHT)) {
             player.setData(BROUGHT, true);
             // the chest's are the first one's; one who comes after (or where no chest could stand) has them in hand
@@ -388,16 +441,58 @@ public final class Stranded extends SavedData {
     }
 
     private static void toStart(ServerPlayer player, ServerLevel level, BlockPos start) {
-        level.getChunk(start);
-        IfGates.passing(() -> player.teleportTo(level, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.<Relative>of(),
+        BlockPos at = footing(level, start);
+        IfGates.passing(() -> player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.<Relative>of(),
                 player.getYRot(), 0, true));
     }
 
-    /** Where a death takes {@code player} in this mode, without a bed in the If: the start. Null when it is not shut. */
+    /**
+     * Where one brought to {@code start} is set down: there, while there is room and something to stand on; once its roof has
+     * been broken or built over, the nearest place on that roof that has both, or else the nearest under the sky round it, down
+     * to the street. (It was the start whatever had become of it: with no bed one fell from there, or choked, death after death -
+     * the review, 2026-12-26.)
+     */
+    public static BlockPos footing(ServerLevel level, BlockPos start) {
+        level.getChunk(start);
+        if (stands(level, start, false)) {
+            return start;
+        }
+        // the roof's own level first: its barrels and the like, a step up, can stand over the very hole
+        for (int up : new int[] {0, -1, 1}) {
+            for (BlockPos column : BlockPos.spiralAround(start, 8, Direction.EAST, Direction.SOUTH)) {
+                BlockPos at = new BlockPos(column.getX(), start.getY() + up, column.getZ());
+                if (stands(level, at, true)) {
+                    return at;
+                }
+            }
+        }
+        for (BlockPos column : BlockPos.spiralAround(start, 24, Direction.EAST, Direction.SOUTH)) {
+            level.getChunk(column);                        // its height is read: an unloaded chunk's reads as the world's floor
+            BlockPos at = new BlockPos(column.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()),
+                    column.getZ());
+            if (stands(level, at, true)) {
+                return at;
+            }
+        }
+        return start;
+    }
+
+    /** Whether one can stand at {@code at}: room, no fire or the like in it or under it, and a floor - a {@code whole} one, or any. */
+    private static boolean stands(ServerLevel level, BlockPos at, boolean whole) {
+        BlockPos under = at.below();
+        BlockState floor = level.getBlockState(under);
+        return (whole ? floor.isFaceSturdy(level, under, Direction.UP) : !floor.getCollisionShape(level, under).isEmpty())
+                && Rooftops.free(level, at) && !EntityTypes.PLAYER.isBlockDangerous(floor) && !EntityTypes.PLAYER.isBlockDangerous(level.getBlockState(at));
+    }
+
+    /**
+     * Where a death takes {@code player} in this mode, without a bed in the If: the start. Null when it is not shut, or while the If
+     * waits to be reset (nobody is let in then).
+     */
     public static @Nullable TeleportTransition respawn(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
         Stranded data = of(server);
-        if (data == null || Cure.released(server)) {
+        if (data == null || Cure.released(server) || IfWorld.get(server).resetPending()) {
             return null;
         }
         ServerLevel level = theIf(server);
@@ -405,8 +500,7 @@ public final class Stranded extends SavedData {
         if (start == null) {
             return null;
         }
-        level.getChunk(start);
-        return new TeleportTransition(level, Vec3.atBottomCenterOf(start), Vec3.ZERO, player.getYRot(), 0, TeleportTransition.DO_NOTHING);
+        return new TeleportTransition(level, Vec3.atBottomCenterOf(footing(level, start)), Vec3.ZERO, player.getYRot(), 0, TeleportTransition.DO_NOTHING);
     }
 
     @SubscribeEvent
@@ -427,14 +521,20 @@ public final class Stranded extends SavedData {
         if (data == null) {
             return;
         }
+        if (IfWorld.get(server).resetPending()) {
+            // an operator's reset, to be carried out at the next start: Nookworks sends home whoever is in the If, before it notes the
+            // reset, while the way out is still shut to them. Now it is noted, and they go (the review, 2026-12-26: they stayed, and
+            // whoever was out was brought back in)
+            if (locked(server) && NookOfTheDead.fallen(player.level()) && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+                IfTravel.sendHome(player);
+            }
+            return;
+        }
         if (Cure.released(server)) {
+            data.seeToWayHome(server.getLevel(IfWorld.KEY));
             if (!data.opened) {
                 data.opened = true;
                 data.setDirty();
-                ServerLevel ifLevel = server.getLevel(IfWorld.KEY);
-                if (ifLevel != null) {
-                    wayHome(ifLevel, data.start);
-                }
                 for (ServerPlayer one : server.getPlayerList().getPlayers()) {
                     one.sendSystemMessage(Component.translatable("message.nookofthedead.stranded.opened").withStyle(ChatFormatting.AQUA));
                     one.level().playSound(null, one.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 0.8F);
@@ -449,7 +549,8 @@ public final class Stranded extends SavedData {
             bring(player);
             return;
         }
-        int stage = data.pace == Pace.NONE ? 0 : stage(days(data, player.level()));
+        // nor on Peaceful, where there are none to have grown: told once the difficulty is set back
+        int stage = data.pace == Pace.NONE || player.level().getDifficulty() == Difficulty.PEACEFUL ? 0 : stage(days(data, player.level()));
         if (stage > data.stage) {
             data.stage = stage;
             data.setDirty();
@@ -459,12 +560,15 @@ public final class Stranded extends SavedData {
         }
     }
 
-    /** Nothing out of the If while it is shut: the mirror, the door, a pearl, a command. Creative and spectator pass. */
+    /**
+     * Nothing out of the If while it is shut: the mirror, the door, a pearl, a command. Creative and spectator pass, and everyone
+     * while it waits to be reset.
+     */
     @SubscribeEvent
     static void onTravel(EntityTravelToDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.level().dimension().equals(IfWorld.KEY)
                 && !event.getDimension().equals(IfWorld.KEY) && !player.isCreative() && !player.isSpectator()
-                && locked(player.level().getServer())) {
+                && locked(player.level().getServer()) && !IfWorld.get(player.level().getServer()).resetPending()) {
             event.setCanceled(true);
             player.sendOverlayMessage(Component.translatable("message.nookofthedead.stranded.sealed").withStyle(ChatFormatting.GRAY));
         }
@@ -472,8 +576,11 @@ public final class Stranded extends SavedData {
 
     // ---- the dead, growing with the days
 
-    /** The days at which the dead are told to have grown: the third, sixth and tenth, and every fifth after. */
-    static int stage(double days) {
+    /**
+     * The days at which the dead are told to have grown: the third, sixth and tenth, and every fifth after, to the thirtieth: past it
+     * they grow no more ({@link #at}; it was still told each fifth day - the review, 2026-12-26).
+     */
+    public static int stage(double days) {
         if (days < 3) {
             return 0;
         }
@@ -483,7 +590,7 @@ public final class Stranded extends SavedData {
         if (days < 10) {
             return 2;
         }
-        return 3 + (int) ((days - 10) / 5);
+        return 3 + (int) ((Math.min(days, 30) - 10) / 5);
     }
 
     /** The days since the start, as the world's pace stretches them. */

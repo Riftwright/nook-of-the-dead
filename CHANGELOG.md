@@ -8,7 +8,7 @@ Requires Nookworks 1.13.0 or later (any 1.x), NeoForge 26.4.0.16-beta or later. 
 - Sounds of its own, where it borrowed the game's, slowed down or raised: the Carrion Crow, the Infected Scorpion, the
   Mutated Husk, the Sewer Bloom, the Sentry Golem and the Vandal, the groan and the scream of the dead, the grenade, an If
   Mirror pounded on and smashed, the vaccine's console, the refuge's door, the Scrawled Map, the dowsing rod's answer and
-  the two films. They were made with an AI sound model and picked by ear, one by one; each has its subtitle.
+  the two films. Each has its subtitle.
 - Remains struck apart are heard; they never were.
 - Catching the infection makes no sound any more, nor does a suppressant that turns a mutated one back.
 - The game's own notices (advancements, recipes, "Saving world") wait until a film is over.
